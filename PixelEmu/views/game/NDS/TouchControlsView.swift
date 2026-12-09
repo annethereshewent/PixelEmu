@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 9/22/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
+import SwiftUI
 
 struct TouchControlsView: View {
 
@@ -16,7 +16,7 @@ struct TouchControlsView: View {
     @Binding var audioManager: AudioManager?
     @Binding var workItem: DispatchWorkItem?
     @Binding var isRunning: Bool
-    @Binding var buttonStarted: [PressedButton:Bool]
+    @Binding var buttonStarted: [PressedButton: Bool]
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
     @Binding var firmwareData: Data?
@@ -28,9 +28,9 @@ struct TouchControlsView: View {
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
-    @State private var buttons: [PressedButton:CGRect] = [PressedButton:CGRect]()
-    @State private var controlPad: [PressedButton:CGRect] = [PressedButton:CGRect]()
-    @State private var buttonsMisc: [PressedButton:CGRect] = [PressedButton:CGRect]()
+    @State private var buttons: [PressedButton: CGRect] = [PressedButton: CGRect]()
+    @State private var controlPad: [PressedButton: CGRect] = [PressedButton: CGRect]()
+    @State private var buttonsMisc: [PressedButton: CGRect] = [PressedButton: CGRect]()
 
     @EnvironmentObject var orientationInfo: OrientationInfo
 
@@ -52,7 +52,7 @@ struct TouchControlsView: View {
         PressedButton.Right,
         PressedButton.Down,
         PressedButton.Select,
-        PressedButton.Start
+        PressedButton.Start,
     ]
 
     private var buttonScale: CGFloat {
@@ -76,7 +76,7 @@ struct TouchControlsView: View {
         buttonStarted[PressedButton.ButtonX] = false
     }
 
-    private func checkForHapticFeedback(point: CGPoint, entries: [PressedButton:CGRect]) {
+    private func checkForHapticFeedback(point: CGPoint, entries: [PressedButton: CGRect]) {
         for entry in entries {
             if entry.value.contains(point) && !buttonStarted[entry.key]! {
                 feedbackGenerator.impactOccurred()
@@ -110,7 +110,7 @@ struct TouchControlsView: View {
         self.handleInput(point: point, entries: controlPad)
     }
 
-    private func handleInput(point: CGPoint, entries: [PressedButton:CGRect]) {
+    private func handleInput(point: CGPoint, entries: [PressedButton: CGRect]) {
         if let emu = emulator {
             for entry in entries {
                 if entry.value.contains(point) {
@@ -152,7 +152,10 @@ struct TouchControlsView: View {
     }
 
     private func releaseButtons() {
-        let buttons = [PressedButton.ButtonA, PressedButton.ButtonB, PressedButton.ButtonY, PressedButton.ButtonX]
+        let buttons = [
+            PressedButton.ButtonA, PressedButton.ButtonB, PressedButton.ButtonY,
+            PressedButton.ButtonX,
+        ]
         if let emu = emulator {
             for button in buttons {
                 if !heldButtons.contains(button) {
@@ -234,7 +237,7 @@ struct TouchControlsView: View {
 
         let startButton = CGRect(x: 0, y: 0, width: width, height: height)
         let selectButton = CGRect(x: 0, y: selectY, width: width, height: height)
-        let homeButton = CGRect(x:0, y: homeY, width: width, height: height)
+        let homeButton = CGRect(x: 0, y: homeY, width: width, height: height)
 
         buttonsMisc[PressedButton.Start] = startButton
         buttonsMisc[PressedButton.Select] = selectButton
@@ -249,9 +252,11 @@ struct TouchControlsView: View {
         let height = imageHeight * 0.35
 
         let xButton = CGRect(x: imageWidth * 0.35, y: 0, width: width, height: height)
-        let yButton  = CGRect(x: 0, y: imageHeight * 0.35, width: width, height: height)
-        let aButton = CGRect(x: imageHeight * 0.69, y: imageHeight * 0.35, width: width, height: height)
-        let bButton = CGRect(x: imageWidth * 0.35, y: imageHeight * 0.69, width: width, height: height)
+        let yButton = CGRect(x: 0, y: imageHeight * 0.35, width: width, height: height)
+        let aButton = CGRect(
+            x: imageHeight * 0.69, y: imageHeight * 0.35, width: width, height: height)
+        let bButton = CGRect(
+            x: imageWidth * 0.35, y: imageHeight * 0.69, width: width, height: height)
 
         buttons[PressedButton.ButtonA] = aButton
         buttons[PressedButton.ButtonX] = xButton
@@ -271,10 +276,18 @@ struct TouchControlsView: View {
                             Color.clear
                                 .onAppear {
                                     let frame = geometry.frame(in: .local)
-                                    let up = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height / 3)
-                                    let down = CGRect(x: frame.minX, y: (frame.maxY / 3) * 2, width: frame.width, height: frame.height / 3)
-                                    let right = CGRect(x: (frame.maxX / 3) * 2, y: frame.minY, width: frame.width / 3, height: frame.height)
-                                    let left = CGRect(x: frame.minX, y: frame.minY, width: frame.width / 3, height: frame.height)
+                                    let up = CGRect(
+                                        x: frame.minX, y: frame.minY, width: frame.width,
+                                        height: frame.height / 3)
+                                    let down = CGRect(
+                                        x: frame.minX, y: (frame.maxY / 3) * 2, width: frame.width,
+                                        height: frame.height / 3)
+                                    let right = CGRect(
+                                        x: (frame.maxX / 3) * 2, y: frame.minY,
+                                        width: frame.width / 3, height: frame.height)
+                                    let left = CGRect(
+                                        x: frame.minX, y: frame.minY, width: frame.width / 3,
+                                        height: frame.height)
 
                                     controlPad[PressedButton.Up] = up
                                     controlPad[PressedButton.Down] = down
@@ -285,7 +298,7 @@ struct TouchControlsView: View {
                     )
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 0)
-                            .onChanged() { result in
+                            .onChanged { result in
                                 // you can use any of the control pad buttons here and it'll work ok
                                 // the choice to use up is arbitrary
                                 if !buttonStarted[PressedButton.Up]! {
@@ -294,23 +307,26 @@ struct TouchControlsView: View {
                                 }
                                 handleControlPad(point: result.location)
                             }
-                            .onEnded() { result in
+                            .onEnded { result in
                                 buttonStarted[PressedButton.Up] = false
                                 releaseControlPad()
                             }
                     )
-                    .frame(width: controlPadImage!.size.width * buttonScale, height: controlPadImage!.size.height * buttonScale)
+                    .frame(
+                        width: controlPadImage!.size.width * buttonScale,
+                        height: controlPadImage!.size.height * buttonScale)
                 Spacer()
                 VStack {
                     Image("Buttons Misc")
                         .padding(.bottom, 10)
                         .simultaneousGesture(
                             DragGesture(minimumDistance: 0)
-                                .onChanged() { result in
-                                    checkForHapticFeedback(point: result.location, entries: buttonsMisc)
+                                .onChanged { result in
+                                    checkForHapticFeedback(
+                                        point: result.location, entries: buttonsMisc)
                                     handleMiscButtons(point: result.location)
                                 }
-                                .onEnded() { result in
+                                .onEnded { result in
                                     buttonStarted[PressedButton.Start] = false
                                     buttonStarted[PressedButton.Select] = false
                                     buttonStarted[PressedButton.Home] = false
@@ -318,7 +334,7 @@ struct TouchControlsView: View {
                                     releaseMiscButtons()
                                 }
                         )
-                    Button() {
+                    Button {
                         isMenuPresented = !isMenuPresented
                         if let emu = emulator {
                             emu.setPaused(isMenuPresented)
@@ -334,16 +350,18 @@ struct TouchControlsView: View {
                     .resizable()
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 0)
-                            .onChanged() { result in
+                            .onChanged { result in
                                 checkForHapticFeedback(point: result.location, entries: buttons)
                                 handleButtons(point: result.location)
                             }
-                            .onEnded() { result in
+                            .onEnded { result in
                                 releaseButtons()
                                 releaseHapticFeedback()
                             }
                     )
-                    .frame(width: buttonImage!.size.width * buttonScale, height: buttonImage!.size.height * buttonScale)
+                    .frame(
+                        width: buttonImage!.size.width * buttonScale,
+                        height: buttonImage!.size.height * buttonScale)
                 Spacer()
             }
             Spacer()
@@ -361,7 +379,9 @@ struct TouchControlsView: View {
                 }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)
+        ) { _ in
             recalculateButtonCoordinates()
         }
         .onAppear {

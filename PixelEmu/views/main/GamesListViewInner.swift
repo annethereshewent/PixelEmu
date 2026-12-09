@@ -55,7 +55,6 @@ struct GamesListViewInner: View {
     var filteredGbcGames: [GBCGame]? = nil
     var filteredGbaGames: [GBAGame]? = nil
 
-
     var callback: () -> Void
 
     private func updateLastPlayed() {
@@ -233,7 +232,7 @@ struct GamesListViewInner: View {
                         }
                     }
                 }
-                .onAppear() {
+                .onAppear {
                     switch gameType {
                     case .nds:
                         dsGame = game as! Game?
@@ -268,9 +267,7 @@ struct GamesListViewInner: View {
 
                                 }
 
-                                if bios7Data != nil &&
-                                    bios9Data != nil
-                                {
+                                if bios7Data != nil && bios9Data != nil {
                                     let dsGame = self.game as! Game?
                                     if dsGame != nil && dsGame! == game {
                                         updateLastPlayed()
@@ -396,7 +393,6 @@ struct GamesListViewInner: View {
                 )
             }
         }
-        
+
     }
 }
-

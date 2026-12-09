@@ -5,12 +5,12 @@
 //  Created by Anne Castrillon on 9/15/24.
 //
 
-import SwiftUI
-import UniformTypeIdentifiers
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
 import GoogleSignIn
+import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @State private var showSettings = false
@@ -56,7 +56,7 @@ struct ContentView: View {
     @State private var backupFile: BackupFile? = nil
     @State private var gbBackupFile: GBBackupFile? = nil
 
-    @State private var buttonDict: [ButtonMapping:PressedButton] = getDefaultMappings()
+    @State private var buttonDict: [ButtonMapping: PressedButton] = getDefaultMappings()
 
     @State private var isMenuPresented = false
 
@@ -84,7 +84,7 @@ struct ContentView: View {
         self.checkForBinaries(currentFile: .gba)
     }
 
-    static func getDefaultMappings() -> [ButtonMapping:PressedButton] {
+    static func getDefaultMappings() -> [ButtonMapping: PressedButton] {
         return [
             .cross: .ButtonB,
             .circle: .ButtonA,
@@ -100,10 +100,10 @@ struct ContentView: View {
             .right: .Right,
             .leftStick: .QuickSave,
             .rightStick: .QuickLoad,
-            .l2: .ControlStickMode
+            .l2: .ControlStickMode,
         ]
     }
-    
+
     mutating func checkForBinaries(currentFile: CurrentFile) {
         if let applicationUrl = try? FileManager.default.url(
             for: .applicationSupportDirectory,
@@ -118,7 +118,8 @@ struct ContentView: View {
                         _bios7Data = State(initialValue: data)
                         _bios7Loaded = State(initialValue: true)
                     } else {
-                        let filePath = Bundle.main.path(forResource: "drastic_bios_arm7", ofType: "bin")!
+                        let filePath = Bundle.main.path(
+                            forResource: "drastic_bios_arm7", ofType: "bin")!
                         do {
                             let data = try Data(contentsOf: URL(fileURLWithPath: filePath))
                             _bios7Data = State(initialValue: data)
@@ -134,7 +135,8 @@ struct ContentView: View {
                         _bios9Data = State(initialValue: data)
                         _bios9Loaded = State(initialValue: true)
                     } else {
-                        let filePath = Bundle.main.path(forResource: "drastic_bios_arm9", ofType: "bin")!
+                        let filePath = Bundle.main.path(
+                            forResource: "drastic_bios_arm9", ofType: "bin")!
                         do {
                             let data = try Data(contentsOf: URL(fileURLWithPath: filePath))
                             _bios9Data = State(initialValue: data)
@@ -361,10 +363,10 @@ struct ContentView: View {
             do {
                 if let data = defaults.object(forKey: "buttonMappings") as? Data {
                     let decodedButtonMappings = try JSONDecoder()
-                        .decode([ButtonMapping:String].self, from: data)
+                        .decode([ButtonMapping: String].self, from: data)
 
                     buttonDict = Dictionary(
-                        uniqueKeysWithValues: decodedButtonMappings.map{ key, value in
+                        uniqueKeysWithValues: decodedButtonMappings.map { key, value in
                             (key, PressedButton(rawValue: Int(value) ?? 0) ?? .ButtonL)
                         }
                     )

@@ -38,8 +38,10 @@ class Game: Playable {
     @Transient
     var gbcSaveStates: [GBCSaveState]? = nil
 
-
-    init(gameName: String, bookmark: Data, gameIcon: [UInt8], saveStates: [SaveState], lastPlayed: Date) {
+    init(
+        gameName: String, bookmark: Data, gameIcon: [UInt8], saveStates: [SaveState],
+        lastPlayed: Date
+    ) {
         self.bookmark = bookmark
         self.gameName = gameName
         self.gameIcon = Data(gameIcon)
@@ -51,20 +53,20 @@ class Game: Playable {
         // store bookmark for later use
         if isZip {
             if let bookmark = try? url.bookmarkData(options: []) {
-                return Game(gameName: gameName, bookmark: bookmark, gameIcon: [], saveStates: [], lastPlayed: Date.now) as any Playable
+                return Game(
+                    gameName: gameName, bookmark: bookmark, gameIcon: [], saveStates: [],
+                    lastPlayed: Date.now) as any Playable
             }
-        }
-        else {
+        } else {
             if url.startAccessingSecurityScopedResource() {
                 if let bookmark = try? url.bookmarkData(options: []) {
-                    return Game(gameName: gameName, bookmark: bookmark, gameIcon: [], saveStates: [], lastPlayed: Date.now) as any Playable
+                    return Game(
+                        gameName: gameName, bookmark: bookmark, gameIcon: [], saveStates: [],
+                        lastPlayed: Date.now) as any Playable
                 }
             }
         }
 
-
         return nil
     }
 }
-
-

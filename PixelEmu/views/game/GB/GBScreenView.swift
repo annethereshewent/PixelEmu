@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 11/29/24.
 //
 
-import SwiftUI
 import GBAEmulatorMobile
+import SwiftUI
 
 struct GBScreenView: View {
     let gameType: GameType
@@ -34,7 +34,8 @@ struct GBScreenView: View {
                 return gameType == .gba ? GBA_LANDSCAPE_RATIO : GBC_LANDSCAPE_RATIO
             }
 
-            return gameType == .gba ? GBA_LANDSCAPE_FULLSCREEN_RATIO : GBC_LANDSCAPE_FULLSCREEN_RATIO
+            return gameType == .gba
+                ? GBA_LANDSCAPE_FULLSCREEN_RATIO : GBC_LANDSCAPE_FULLSCREEN_RATIO
         }
     }
 

@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 10/14/24.
 //
 
-import SwiftUI
-import SwiftData
 import DSEmulatorMobile
+import SwiftData
+import SwiftUI
 
 enum SaveStateAction {
     case none
@@ -129,10 +129,10 @@ struct SaveStateEntriesView: View {
                 Button("+") {
                     createSaveState()
                 }
-                    .font(.largeTitle)
-                    .foregroundColor(.green)
-                    .padding(.trailing, 25)
-                    .padding(.top, 25)
+                .font(.largeTitle)
+                .foregroundColor(.green)
+                .padding(.trailing, 25)
+                .padding(.top, 25)
             }
             Text("Save States")
                 .font(.custom("Departure Mono", size: 24))
@@ -174,10 +174,12 @@ struct SaveStateEntriesView: View {
             }
             Spacer()
         }
-        .onAppear() {
+        .onAppear {
             switch game!.type {
             case .nds:
-                if let emu = emulator, let game = game, let bios7Data = bios7Data, let bios9Data = bios9Data, let romData = romData {
+                if let emu = emulator, let game = game, let bios7Data = bios7Data,
+                    let bios9Data = bios9Data, let romData = romData
+                {
                     stateManager = StateManager(
                         emu: emu,
                         game: game,
@@ -190,7 +192,9 @@ struct SaveStateEntriesView: View {
                     )
                 }
             case .gba:
-                if let emu = emulator, let game = game, let biosData = biosData, let romData = romData {
+                if let emu = emulator, let game = game, let biosData = biosData,
+                    let romData = romData
+                {
                     stateManager = StateManager(
                         emu: emu,
                         game: game,

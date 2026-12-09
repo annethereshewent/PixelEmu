@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 @Model
-class GBCSaveState : Snapshottable {
+class GBCSaveState: Snapshottable {
     var saveName: String
     var screenshot: Data
     var bookmark: Data
@@ -22,7 +22,9 @@ class GBCSaveState : Snapshottable {
 
     var timestamp: Int
 
-    init(saveName: String, screenshot: [UInt8], bookmark: Data, timestamp: Int, game: GBCGame? = nil) {
+    init(
+        saveName: String, screenshot: [UInt8], bookmark: Data, timestamp: Int, game: GBCGame? = nil
+    ) {
         self.saveName = saveName
         self.screenshot = Data(screenshot)
         self.bookmark = bookmark

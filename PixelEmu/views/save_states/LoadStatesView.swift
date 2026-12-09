@@ -5,10 +5,10 @@
 //  Created by Anne Castrillon on 10/20/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
+import SwiftUI
 
 struct LoadStatesView: View {
     @Binding var emulator: (any EmulatorWrapper)?
@@ -32,11 +32,13 @@ struct LoadStatesView: View {
     private func loadGbState(saveState: any Snapshottable, _ gameType: GameType) throws {
         if let emu = emulator, let selectedGame = selectedGame {
             var isStale = false
-            let url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
+            let url = try URL(
+                resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
             let data = try Array(Data(contentsOf: url))
 
             var isStale2 = false
-            let romUrl = try URL(resolvingBookmarkData: selectedGame.bookmark, bookmarkDataIsStale: &isStale2)
+            let romUrl = try URL(
+                resolvingBookmarkData: selectedGame.bookmark, bookmarkDataIsStale: &isStale2)
             let romData = try Data(contentsOf: romUrl)
 
             data.withUnsafeBufferPointer { ptr in
@@ -90,7 +92,8 @@ struct LoadStatesView: View {
 
         var isStale2 = false
 
-        let romUrl = try URL(resolvingBookmarkData: saveState.game!.bookmark, bookmarkDataIsStale: &isStale2)
+        let romUrl = try URL(
+            resolvingBookmarkData: saveState.game!.bookmark, bookmarkDataIsStale: &isStale2)
         let romData = try Data(contentsOf: romUrl)
 
         if let emu = emulator, let bios7 = bios7Data, let bios9 = bios9Data {
@@ -145,7 +148,8 @@ struct LoadStatesView: View {
             workItem = nil
 
             var isStale = false
-            let url = try URL(resolvingBookmarkData: selectedGame!.bookmark, bookmarkDataIsStale: &isStale)
+            let url = try URL(
+                resolvingBookmarkData: selectedGame!.bookmark, bookmarkDataIsStale: &isStale)
 
             gameUrl = url
 
@@ -192,7 +196,8 @@ struct LoadStatesView: View {
                     switch selectedGame.type {
                     case .nds:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.saveStates!.sorted { $0.compare($1) }) { saveState in
+                            ForEach(selectedGame.saveStates!.sorted { $0.compare($1) }) {
+                                saveState in
                                 LoadStateEntryView(
                                     gameType: selectedGame.type,
                                     saveState: saveState,
@@ -202,14 +207,20 @@ struct LoadStatesView: View {
                         }
                     case .gba:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.gbaSaveStates!.sorted { $0.compare($1) }) { saveState in
-                                LoadStateEntryView(gameType: selectedGame.type, saveState: saveState, currentState: $currentState)
+                            ForEach(selectedGame.gbaSaveStates!.sorted { $0.compare($1) }) {
+                                saveState in
+                                LoadStateEntryView(
+                                    gameType: selectedGame.type, saveState: saveState,
+                                    currentState: $currentState)
                             }
                         }
                     case .gbc:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.gbcSaveStates!.sorted { $0.compare($1) }) { saveState in
-                                LoadStateEntryView(gameType: selectedGame.type, saveState: saveState, currentState: $currentState)
+                            ForEach(selectedGame.gbcSaveStates!.sorted { $0.compare($1) }) {
+                                saveState in
+                                LoadStateEntryView(
+                                    gameType: selectedGame.type, saveState: saveState,
+                                    currentState: $currentState)
                             }
                         }
                     }

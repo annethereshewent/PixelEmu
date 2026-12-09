@@ -5,11 +5,10 @@
 //  Created by Anne Castrillon on 11/28/24.
 //
 
-import SwiftUI
-
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
+import SwiftUI
 
 struct MainLibraryView: View {
     let gameType: GameType
@@ -93,7 +92,7 @@ struct MainLibraryView: View {
             Spacer()
             Spacer()
         }
-        .onAppear() {
+        .onAppear {
             recentColor = themeColor
             filter = LibraryFilter.recent
             allColor = Colors.primaryColor

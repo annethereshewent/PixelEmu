@@ -5,10 +5,10 @@
 //  Created by Anne Castrillon on 9/24/24.
 //
 
-import SwiftUI
 import GoogleSignIn
 import GoogleSignInSwift
 import SwiftData
+import SwiftUI
 
 struct SaveManagementView: View {
     @Binding var user: GIDGoogleUser?
@@ -27,8 +27,10 @@ struct SaveManagementView: View {
     @Query private var gbcGames: [GBCGame]
 
     private func handleSignInButton() {
-        guard let rootViewController = (UIApplication.shared.connectedScenes.first
-                  as? UIWindowScene)?.windows.first?.rootViewController
+        guard
+            let rootViewController =
+                (UIApplication.shared.connectedScenes.first
+                as? UIWindowScene)?.windows.first?.rootViewController
         else {
             return
         }

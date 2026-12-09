@@ -38,6 +38,7 @@
 		E82A46FA2D9B41380059BB67 /* PixelEmuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E82A46F92D9B41380059BB67 /* PixelEmuApp.swift */; };
 		E84B3A8C2D016205003E0061 /* GBBackupFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E84B3A8B2D016205003E0061 /* GBBackupFile.swift */; };
 		E84EE44F2D04024700CF15ED /* GBASaveState.swift in Sources */ = {isa = PBXBuildFile; fileRef = E84EE44E2D04024700CF15ED /* GBASaveState.swift */; };
+		E882D1F930C6664300FB5E36 /* PSXMacIOSEmulator in Frameworks */ = {isa = PBXBuildFile; productRef = E882D1F830C6664300FB5E36 /* PSXMacIOSEmulator */; };
 		E88C68492E2AFEB500A7085E /* GBCGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C68482E2AFEB500A7085E /* GBCGame.swift */; };
 		E88C684D2E2B017D00A7085E /* GamesListViewInner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */; };
 		E89681A72CD440CF00F7A316 /* StateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E89681A62CD440CF00F7A316 /* StateManager.swift */; };
@@ -183,6 +184,7 @@
 				E806EA302C991CF70081D3E8 /* DSEmulatorMobile in Frameworks */,
 				E8293CBE2E28AD240052BEA4 /* GBCEmulatorMobile in Frameworks */,
 				0B580D3BD94A71D8FFE5F6C8 /* Pods_PixelEmu.framework in Frameworks */,
+				E882D1F930C6664300FB5E36 /* PSXMacIOSEmulator in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -468,6 +470,7 @@
 				E806EA2F2C991CF70081D3E8 /* DSEmulatorMobile */,
 				E8BBBC7D2CF981510065EF4E /* GBAEmulatorMobile */,
 				E8293CBD2E28AD240052BEA4 /* GBCEmulatorMobile */,
+				E882D1F830C6664300FB5E36 /* PSXMacIOSEmulator */,
 			);
 			productName = PixelEmu;
 			productReference = E806E9F42C97E1B10081D3E8 /* PixelEmu.app */;
@@ -501,6 +504,7 @@
 				E806EA2E2C991CF70081D3E8 /* XCLocalSwiftPackageReference "../../rust-projects/ds-emulator/mobile/DSEmulatorMobile" */,
 				E8BBBC7C2CF981510065EF4E /* XCLocalSwiftPackageReference "../../rust-projects/gba-emulator/mobile/GBAEmulatorMobile" */,
 				E8293CBC2E28AD240052BEA4 /* XCLocalSwiftPackageReference "../../rust-projects/gbc-plus/mobile/GBCEmulatorMobile" */,
+				E882D1F730C6664300FB5E36 /* XCLocalSwiftPackageReference "../../rust-projects/rsx-redux/macos_ios/PSXMacIOSEmulator" */,
 			);
 			productRefGroup = E806E9F52C97E1B10081D3E8 /* Products */;
 			projectDirPath = "";
@@ -542,9 +546,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PixelEmu/Pods-PixelEmu-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PixelEmu/Pods-PixelEmu-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -876,6 +884,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../rust-projects/gbc-plus/mobile/GBCEmulatorMobile";
 		};
+		E882D1F730C6664300FB5E36 /* XCLocalSwiftPackageReference "../../rust-projects/rsx-redux/macos_ios/PSXMacIOSEmulator" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../rust-projects/rsx-redux/macos_ios/PSXMacIOSEmulator";
+		};
 		E8BBBC7C2CF981510065EF4E /* XCLocalSwiftPackageReference "../../rust-projects/gba-emulator/mobile/GBAEmulatorMobile" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../rust-projects/gba-emulator/mobile/GBAEmulatorMobile";
@@ -890,6 +902,10 @@
 		E8293CBD2E28AD240052BEA4 /* GBCEmulatorMobile */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = GBCEmulatorMobile;
+		};
+		E882D1F830C6664300FB5E36 /* PSXMacIOSEmulator */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PSXMacIOSEmulator;
 		};
 		E8BBBC7D2CF981510065EF4E /* GBAEmulatorMobile */ = {
 			isa = XCSwiftPackageProductDependency;

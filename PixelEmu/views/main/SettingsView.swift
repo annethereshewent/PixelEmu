@@ -5,12 +5,12 @@
 //  Created by Anne Castrillon on 9/17/24.
 //
 
-import SwiftUI
-import UniformTypeIdentifiers
-import GoogleSignIn
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GameController
+import GoogleSignIn
+import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Binding var bios7Data: Data?
@@ -30,7 +30,7 @@ struct SettingsView: View {
 
     @Binding var gameController: GameController?
 
-    @Binding var buttonDict: [ButtonMapping:PressedButton]
+    @Binding var buttonDict: [ButtonMapping: PressedButton]
 
     @State private var isActive = true
     @State private var showColorPickerModal = false
@@ -175,8 +175,8 @@ struct SettingsView: View {
             }
             Spacer()
         }
-        .onAppear() {
-            gameController = GameController() { _ in }
+        .onAppear {
+            gameController = GameController { _ in }
         }
         .font(.custom("Departure Mono", size: 20))
         .foregroundColor(Colors.primaryColor)
@@ -193,7 +193,7 @@ struct SettingsView: View {
                         if let file = currentFile {
                             let defaults = UserDefaults.standard
                             switch file {
-                                // store the file in application support
+                            // store the file in application support
                             case .bios7:
                                 bios7Data = data
                                 bios7Loaded = true

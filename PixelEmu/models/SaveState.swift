@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 @Model
-class SaveState : Snapshottable {
+class SaveState: Snapshottable {
     var saveName: String
     var screenshot: Data
     var bookmark: Data

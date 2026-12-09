@@ -58,7 +58,8 @@ struct GBAEntryModal: View {
                 let saveName = getSaveName()
 
                 if let saveData = BackupFile.getSave(saveName: saveName) {
-                    await self.cloudService?.uploadSave(saveName: saveName, data: saveData, saveType: .gba)
+                    await self.cloudService?.uploadSave(
+                        saveName: saveName, data: saveData, saveType: .gba)
                     loading = false
                     if cloudSaves.firstIndex(of: entry) == nil {
                         cloudSaves.insert(GBASaveEntry(game: entry.game), at: 0)
@@ -129,7 +130,9 @@ struct GBAEntryModal: View {
                 deleteAction = {
                     loading = true
                     Task {
-                        let success = await cloudService?.deleteSave(saveName: saveName, saveType: .gba) ?? false
+                        let success =
+                            await cloudService?.deleteSave(saveName: saveName, saveType: .gba)
+                            ?? false
 
                         loading = false
                         if success {

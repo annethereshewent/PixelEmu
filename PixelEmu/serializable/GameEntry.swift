@@ -14,7 +14,9 @@ class GameEntry: Decodable {
     var ramCapacity: UInt
 
     static func decodeGameDb() -> [GameEntry]? {
-        guard let path = Bundle.main.path(forResource: "game_db", ofType: "json") else { return nil }
+        guard let path = Bundle.main.path(forResource: "game_db", ofType: "json") else {
+            return nil
+        }
 
         let url = URL(fileURLWithPath: path)
 

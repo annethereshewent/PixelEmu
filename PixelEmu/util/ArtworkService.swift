@@ -12,7 +12,7 @@ let DS_ID = 15
 let GBC_ID = 10
 let GB_ID = 9
 
-class GameInfo : Decodable {
+class GameInfo: Decodable {
     var success: Bool
     var medias: [Media]?
 
@@ -22,7 +22,7 @@ class GameInfo : Decodable {
     }
 }
 
-class Media : Decodable {
+class Media: Decodable {
     var type: String
     var url: String
     var region: String?
@@ -34,7 +34,6 @@ class Media : Decodable {
     }
 }
 
-
 class ArtworkService {
 
     private let jsonDecoder = JSONDecoder()
@@ -42,7 +41,8 @@ class ArtworkService {
         let gameName = URLQueryItem(name: "name", value: gameName)
         let systemId = URLQueryItem(name: "systemId", value: String(systemId))
 
-        var urlComponents = URLComponents(string: "https://nds-plus-service.onrender.com/album-artwork")
+        var urlComponents = URLComponents(
+            string: "https://nds-plus-service.onrender.com/album-artwork")
         urlComponents?.queryItems = [gameName, systemId]
 
         let url = urlComponents!.url!
@@ -55,10 +55,12 @@ class ArtworkService {
             let gameInfo = try jsonDecoder.decode(GameInfo.self, from: data)
 
             if let medias = gameInfo.medias {
-                if let media = medias.filter({ ($0.region != nil && $0.region == "us" && $0.type == "box-2D")}).first {
+                if let media = medias.filter({
+                    ($0.region != nil && $0.region == "us" && $0.type == "box-2D")
+                }).first {
                     let artworkURL = URL(string: media.url)!
                     return try Data(contentsOf: artworkURL)
-                } else if let media = medias.filter({ $0.type == "box-2D"}).first {
+                } else if let media = medias.filter({ $0.type == "box-2D" }).first {
                     let artworkURL = URL(string: media.url)!
                     return try Data(contentsOf: artworkURL)
                 }

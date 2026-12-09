@@ -20,16 +20,17 @@ class BackupFile {
     }
 
     static func getSaveName(gameUrl: URL) -> String {
-        return String(gameUrl
-            .deletingPathExtension()
-            .appendingPathExtension("sav")
-            .relativeString
-            .split(separator: "/")
-            .last
-            .unsafelyUnwrapped
+        return String(
+            gameUrl
+                .deletingPathExtension()
+                .appendingPathExtension("sav")
+                .relativeString
+                .split(separator: "/")
+                .last
+                .unsafelyUnwrapped
         )
-            .removingPercentEncoding
-            .unsafelyUnwrapped
+        .removingPercentEncoding
+        .unsafelyUnwrapped
     }
 
     static func getPointer(_ data: Data) -> UnsafeBufferPointer<UInt8> {
@@ -67,7 +68,8 @@ class BackupFile {
             location.appendPathComponent("saves")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             location.appendPathComponent(saveName)
@@ -91,7 +93,6 @@ class BackupFile {
             print(error)
         }
 
-
         return false
     }
 
@@ -105,7 +106,8 @@ class BackupFile {
             location.appendPathComponent("saves")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             location.appendPathComponent(saveName)
@@ -143,16 +145,17 @@ class BackupFile {
             location.appendPathComponent("saves")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             let items = try FileManager.default.contentsOfDirectory(atPath: location.path)
 
-            var gameDictionary = [String:any Playable]()
+            var gameDictionary = [String: any Playable]()
 
             for game in games {
                 var actualGameName = ""
-                
+
                 switch game.type {
                 case .nds: actualGameName = game.gameName.replacing(".nds", with: ".sav")
                 case .gba:
@@ -198,14 +201,13 @@ class BackupFile {
             location.appendPathComponent("saves")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             let items = try FileManager.default.contentsOfDirectory(atPath: location.path)
 
-            var gameDictionary = [String:any Playable]()
-
-
+            var gameDictionary = [String: any Playable]()
 
             for game in games {
                 let gameName = "\(game.gameName[..<game.gameName.lastIndex(of: ".")!]).sav"
@@ -229,22 +231,23 @@ class BackupFile {
         let saveName = Self.getSaveName(gameUrl: gameUrl)
 
         if var location = try? FileManager.default.url(
-             for: .applicationSupportDirectory,
-             in: .userDomainMask,
-             appropriateFor: nil,
-             create: true
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
         ) {
             location.appendPathComponent("saves")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             // finally, see if the file exists in the directory and load that, otherwise create it
             location.appendPathComponent(saveName)
 
             if FileManager.default.fileExists(atPath: location.path) {
-                if let data = try? Data(contentsOf: location){
+                if let data = try? Data(contentsOf: location) {
                     saveUrl = location
 
                     return Self.getPointer(data)

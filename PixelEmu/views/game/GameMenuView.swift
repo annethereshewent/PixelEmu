@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 10/14/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
+import SwiftUI
 
 struct GameMenuView: View {
     let gameType: GameType
@@ -61,7 +61,7 @@ struct GameMenuView: View {
             }
             .padding(.leading, 25)
             HStack {
-                Button() {
+                Button {
                     isStateEntriesPresented = true
                 } label: {
                     VStack {
@@ -72,7 +72,7 @@ struct GameMenuView: View {
                     }
                 }
                 if gameController?.controller?.extendedGamepad == nil {
-                    Button() {
+                    Button {
                         isHoldButtonsPresented = true
                         isMenuPresented = false
                     } label: {
@@ -115,7 +115,7 @@ struct GameMenuView: View {
                         }
                     }
                 }
-                Button() {
+                Button {
                     isMenuPresented = false
                 } label: {
                     VStack {
@@ -139,7 +139,7 @@ struct GameMenuView: View {
                     }
                 }
             }
-            .onDisappear() {
+            .onDisappear {
                 if !isHoldButtonsPresented && !shouldGoHome {
                     emulator?.setPaused(false)
                     if isSoundOn {

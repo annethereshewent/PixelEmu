@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 10/14/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
+import SwiftUI
 
 struct SaveStateView: View {
     let gameType: GameType
@@ -36,7 +36,7 @@ struct SaveStateView: View {
     }
 
     var body: some View {
-        Button() {
+        Button {
             isPopoverPresented = !isPopoverPresented
         } label: {
             VStack {
@@ -46,14 +46,16 @@ struct SaveStateView: View {
                 Text(saveState.saveName)
             }
         }
-        .onAppear() {
-            if let image = graphicsParser.fromBytes(bytes: Array(saveState.screenshot), width: width, height: height) {
+        .onAppear {
+            if let image = graphicsParser.fromBytes(
+                bytes: Array(saveState.screenshot), width: width, height: height)
+            {
                 screenshot = UIImage(cgImage: image)
             }
         }
         .popover(isPresented: $isPopoverPresented) {
             VStack(alignment: .leading) {
-                Button() {
+                Button {
                     currentState = saveState
                     action = .load
                 } label: {
@@ -65,7 +67,7 @@ struct SaveStateView: View {
                         Text("Load save state")
                     }
                 }
-                Button() {
+                Button {
                     currentState = saveState
                     action = .update
                 } label: {
@@ -78,7 +80,7 @@ struct SaveStateView: View {
 
                     }
                 }
-                Button() {
+                Button {
                     currentState = saveState
                     action = .delete
                 } label: {

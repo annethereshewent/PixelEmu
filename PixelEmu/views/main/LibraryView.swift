@@ -5,11 +5,11 @@
 //  Created by Anne Castrillon on 10/17/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
 import SwiftData
+import SwiftUI
 
 let TWELVE_HOURS = 60 * 60 * 12
 
@@ -116,7 +116,7 @@ struct LibraryView: View {
             }.tabViewStyle(.page)
 
         }
-        .onAppear() {
+        .onAppear {
             recentColor = themeColor
             filter = LibraryFilter.recent
             allColor = Colors.primaryColor

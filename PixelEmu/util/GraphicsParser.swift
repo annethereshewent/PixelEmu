@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 9/16/24.
 //
 
-import Foundation
 import CoreGraphics
+import Foundation
 import UIKit
 
 let NDS_SCREEN_WIDTH = 256
@@ -37,7 +37,8 @@ let GBC_LANDSCAPE_FULLSCREEN_RATIO: Float = 2.6
 
 class GraphicsParser {
     func fromPointer(ptr: UnsafePointer<UInt8>) -> CGImage? {
-        let buffer = UnsafeBufferPointer(start: ptr, count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
+        let buffer = UnsafeBufferPointer(
+            start: ptr, count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
 
         let pixelsArr = Array(buffer)
 
@@ -45,7 +46,8 @@ class GraphicsParser {
     }
 
     func fromGBAPointer(ptr: UnsafePointer<UInt8>) -> CGImage? {
-        let buffer = UnsafeBufferPointer(start: ptr, count: GBA_SCREEN_HEIGHT * GBA_SCREEN_WIDTH * 4)
+        let buffer = UnsafeBufferPointer(
+            start: ptr, count: GBA_SCREEN_HEIGHT * GBA_SCREEN_WIDTH * 4)
 
         let pixelsArr = Array(buffer)
 
@@ -53,11 +55,14 @@ class GraphicsParser {
     }
 
     func fromGBCPointer(ptr: UnsafePointer<UInt8>) -> CGImage? {
-        let buffer = UnsafeBufferPointer(start: ptr, count: GBC_SCREEN_HEIGHT * GBC_SCREEN_WIDTH * 3)
+        let buffer = UnsafeBufferPointer(
+            start: ptr, count: GBC_SCREEN_HEIGHT * GBC_SCREEN_WIDTH * 3)
 
         let pixelsArr = Array(buffer)
 
-        return fromBytes(bytes: convertArr(pixelsArr, GBC_SCREEN_WIDTH, GBC_SCREEN_HEIGHT), width: GBC_SCREEN_WIDTH, height: GBC_SCREEN_HEIGHT)
+        return fromBytes(
+            bytes: convertArr(pixelsArr, GBC_SCREEN_WIDTH, GBC_SCREEN_HEIGHT),
+            width: GBC_SCREEN_WIDTH, height: GBC_SCREEN_HEIGHT)
     }
 
     func convertArr(_ arr: [UInt8], _ width: Int, _ height: Int) -> [UInt8] {
@@ -83,13 +88,17 @@ class GraphicsParser {
         let bitsPerComponent = 8
         let bitsPerPixel = 32
 
-        var data = bytes // Copy to mutable []
-        guard let providerRef = CGDataProvider(data: NSData(bytes: &data,
-                                length: data.count)
+        var data = bytes  // Copy to mutable []
+        guard
+            let providerRef = CGDataProvider(
+                data: NSData(
+                    bytes: &data,
+                    length: data.count)
             )
-            else { return nil }
+        else { return nil }
 
-        guard let image = CGImage(
+        guard
+            let image = CGImage(
                 width: width,
                 height: height,
                 bitsPerComponent: bitsPerComponent,
@@ -102,7 +111,7 @@ class GraphicsParser {
                 shouldInterpolate: true,
                 intent: .defaultIntent
             )
-            else { return nil }
+        else { return nil }
 
         return image
     }

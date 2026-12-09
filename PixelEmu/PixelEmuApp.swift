@@ -12,7 +12,9 @@ struct NDS_PlusApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .modelContainer(for: [Game.self, SaveState.self, GBAGame.self, GBASaveState.self, GBCGame.self])
+                .modelContainer(for: [
+                    Game.self, SaveState.self, GBAGame.self, GBASaveState.self, GBCGame.self,
+                ])
                 .environmentObject(OrientationInfo())
         }
     }

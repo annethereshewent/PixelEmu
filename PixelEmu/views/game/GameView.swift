@@ -5,12 +5,12 @@
 //  Created by Anne Castrillon on 9/18/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
-import GoogleSignIn
 import GameController
+import GoogleSignIn
+import SwiftUI
 
 struct GameView: View {
     @Environment(\.presentationMode) var presentationMode
@@ -27,7 +27,7 @@ struct GameView: View {
     @State private var controlStickKeyPressed = false
     @State private var shouldGoHome = false
 
-    @State private var buttonStarted: [PressedButton:Bool] = [PressedButton:Bool]()
+    @State private var buttonStarted: [PressedButton: Bool] = [PressedButton: Bool]()
 
     @State private var isHoldButtonsPresented = false
     @State private var heldButtons: Set<PressedButton> = []
@@ -67,7 +67,7 @@ struct GameView: View {
     @Binding var image: CGImage?
 
     @Binding var isPaused: Bool
-    @Binding var buttonDict: [ButtonMapping:PressedButton]
+    @Binding var buttonDict: [ButtonMapping: PressedButton]
 
     @Binding var renderingData: RenderingData
     @Binding var renderingDataBottom: RenderingData
@@ -82,7 +82,6 @@ struct GameView: View {
                 return 120
             }
         }
-
 
         return 0
     }
@@ -160,8 +159,10 @@ struct GameView: View {
 
                     do {
                         switch game.type {
-                        case .nds: try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
-                        case .gba, .gbc: try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
+                        case .nds:
+                            try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
+                        case .gba, .gbc:
+                            try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
                         }
                     } catch {
                         print(error)
@@ -188,14 +189,17 @@ struct GameView: View {
                         do {
                             switch game.type {
                             case .nds:
-                                try stateManager?.createNdsSaveState(data: data, saveName: "quick_save.save", timestamp: Int(Date().timeIntervalSince1970))
+                                try stateManager?.createNdsSaveState(
+                                    data: data, saveName: "quick_save.save",
+                                    timestamp: Int(Date().timeIntervalSince1970))
                             case .gba, .gbc:
-                                try stateManager?.createGbSaveState(data: data, saveName: "quick_save.save", timestamp: Int(Date().timeIntervalSince1970))
+                                try stateManager?.createGbSaveState(
+                                    data: data, saveName: "quick_save.save",
+                                    timestamp: Int(Date().timeIntervalSince1970))
                             }
                         } catch {
                             print(error)
                         }
-
 
                         Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
                             quickSaveLoadKeyPressed = false
@@ -221,9 +225,9 @@ struct GameView: View {
                 debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: false) { _ in
                     var saveType: SaveType!
                     switch game.type {
-                        case .nds: saveType = .nds
-                        case .gbc: saveType = .gbc
-                        case .gba: saveType = .gba
+                    case .nds: saveType = .nds
+                    case .gbc: saveType = .gbc
+                    case .gba: saveType = .gba
                     }
                     saveGame(saveType: saveType)
                 }
@@ -256,7 +260,9 @@ struct GameView: View {
         }
     }
 
-    private func updateInput(_ mapping: ButtonMapping, _ defaultButton: PressedButton, _ pressed: Bool) {
+    private func updateInput(
+        _ mapping: ButtonMapping, _ defaultButton: PressedButton, _ pressed: Bool
+    ) {
         if let emu = emulator {
             if let value = buttonDict[mapping] {
                 if value != .MainMenu {
@@ -378,12 +384,16 @@ struct GameView: View {
                 if user != nil {
                     if let url = gameUrl {
                         loading = true
-                        if let saveData = await self.cloudService!.getFile(fileName: BackupFile.getSaveName(gameUrl: url), saveType: .nds) {
+                        if let saveData = await self.cloudService!.getFile(
+                            fileName: BackupFile.getSaveName(gameUrl: url), saveType: .nds)
+                        {
                             let ptr = BackupFile.getPointer(saveData)
-                            try! emulator?.setBackup(entries[0].saveType, entries[0].ramCapacity, ptr)
+                            try! emulator?.setBackup(
+                                entries[0].saveType, entries[0].ramCapacity, ptr)
                         } else {
                             let ptr = BackupFile.getPointer(Data())
-                            try! emulator?.setBackup(entries[0].saveType, entries[0].ramCapacity, ptr)
+                            try! emulator?.setBackup(
+                                entries[0].saveType, entries[0].ramCapacity, ptr)
                         }
 
                         loading = false
@@ -391,10 +401,12 @@ struct GameView: View {
                 } else {
                     var isStale = false
                     do {
-                        let url = try URL(resolvingBookmarkData: game.bookmark, bookmarkDataIsStale: &isStale)
+                        let url = try URL(
+                            resolvingBookmarkData: game.bookmark, bookmarkDataIsStale: &isStale)
                         backupFile = BackupFile(entry: entries[0], gameUrl: url)
                         if let data = backupFile!.createBackupFile() {
-                            try! emulator?.setBackup(entries[0].saveType, entries[0].ramCapacity, data)
+                            try! emulator?.setBackup(
+                                entries[0].saveType, entries[0].ramCapacity, data)
                         }
                     } catch {
                         print(error)
@@ -407,7 +419,9 @@ struct GameView: View {
     private func loadGbSave(saveType: SaveType) async {
         if let emu = emulator, let gameUrl = gameUrl {
             loading = true
-            if let saveData = await self.cloudService?.getFile(fileName: BackupFile.getSaveName(gameUrl: gameUrl), saveType: saveType) {
+            if let saveData = await self.cloudService?.getFile(
+                fileName: BackupFile.getSaveName(gameUrl: gameUrl), saveType: saveType)
+            {
                 let ptr = BackupFile.getPointer(saveData)
                 try! emu.loadSave(ptr)
             } else {
@@ -426,7 +440,9 @@ struct GameView: View {
     private func updateRtc() async {
         if let cloudService = cloudService, let emu = emulator {
             let json = try! emu.fetchRtc()
-            await cloudService.uploadFile(fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), data: json.data(using: .utf8)!, saveType: .gbc)
+            await cloudService.uploadFile(
+                fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!),
+                data: json.data(using: .utf8)!, saveType: .gbc)
         } else {
             if let gbBackupFile = gbBackupFile {
                 gbBackupFile.saveRtc(try! emulator!.fetchRtc())
@@ -437,7 +453,7 @@ struct GameView: View {
     private func run() async {
         let romArr: [UInt8] = Array(romData!)
         var romPtr: UnsafeBufferPointer<UInt8>? = nil
-        romArr.withUnsafeBufferPointer() { ptr in
+        romArr.withUnsafeBufferPointer { ptr in
             romPtr = ptr
         }
 
@@ -446,36 +462,36 @@ struct GameView: View {
             case .nds:
                 let bios7Arr: [UInt8] = Array(bios7Data!)
                 let bios9Arr: [UInt8] = Array(bios9Data!)
-                let firmwareArr: [UInt8] = if let firmware = firmwareData {
-                    Array(firmware)
-                } else {
-                    []
-                }
+                let firmwareArr: [UInt8] =
+                    if let firmware = firmwareData {
+                        Array(firmware)
+                    } else {
+                        []
+                    }
 
                 var bios7Ptr: UnsafeBufferPointer<UInt8>? = nil
                 var bios9Ptr: UnsafeBufferPointer<UInt8>? = nil
                 var firmwarePtr: UnsafeBufferPointer<UInt8>? = nil
 
-
-                bios7Arr.withUnsafeBufferPointer() { ptr in
+                bios7Arr.withUnsafeBufferPointer { ptr in
                     bios7Ptr = ptr
                 }
 
-                bios9Arr.withUnsafeBufferPointer() { ptr in
+                bios9Arr.withUnsafeBufferPointer { ptr in
                     bios9Ptr = ptr
                 }
 
-                firmwareArr.withUnsafeBufferPointer() { ptr in
+                firmwareArr.withUnsafeBufferPointer { ptr in
                     firmwarePtr = ptr
                 }
 
-
-                emulator = DSEmulatorWrapper(emu: MobileEmulator(
-                    bios7Ptr!,
-                    bios9Ptr!,
-                    firmwarePtr!,
-                    romPtr!
-                ))
+                emulator = DSEmulatorWrapper(
+                    emu: MobileEmulator(
+                        bios7Ptr!,
+                        bios9Ptr!,
+                        firmwarePtr!,
+                        romPtr!
+                    ))
             case .gba:
                 let biosArr = Array(gbaBiosData!)
                 var biosPtr: UnsafeBufferPointer<UInt8>!
@@ -564,7 +580,9 @@ struct GameView: View {
 
     private func loadRtc() async {
         if let cloudService = cloudService {
-            if let data = await cloudService.getFile(fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), saveType: .gbc) {
+            if let data = await cloudService.getFile(
+                fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), saveType: .gbc)
+            {
                 if let json = String(data: data, encoding: .utf8) {
                     try! emulator!.loadRtc(json)
                 }
@@ -608,7 +626,9 @@ struct GameView: View {
                             let audioBufferLength = try! emu.audioBufferLength()
                             let audioBufferPtr = try! emu.audioBufferPtr()
 
-                            let audioSamples = Array(UnsafeBufferPointer(start: audioBufferPtr, count: Int(audioBufferLength)))
+                            let audioSamples = Array(
+                                UnsafeBufferPointer(
+                                    start: audioBufferPtr, count: Int(audioBufferLength)))
 
                             self.audioManager?.updateBuffer(samples: audioSamples)
                         case .gba, .gbc:
@@ -616,7 +636,9 @@ struct GameView: View {
                                 let audioBufferPtr = try! emu.audioBufferPtr()
                                 let audioBufferLength = try! emu.audioBufferLength()
 
-                                let audioSamples = Array(UnsafeBufferPointer(start: audioBufferPtr, count: Int(audioBufferLength)))
+                                let audioSamples = Array(
+                                    UnsafeBufferPointer(
+                                        start: audioBufferPtr, count: Int(audioBufferLength)))
 
                                 audioManager?.updateBuffer(samples: audioSamples)
                             }
@@ -632,14 +654,17 @@ struct GameView: View {
                         }
                     }
 
-
                     switch game.type {
                     case .nds:
                         let aPixels = try! emu.getEngineAPicturePointer()
                         let bPixels = try! emu.getEngineBPicturePointer()
 
-                        let aBuffer = Array(UnsafeBufferPointer(start: aPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
-                        let bBuffer = Array(UnsafeBufferPointer(start: bPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
+                        let aBuffer = Array(
+                            UnsafeBufferPointer(
+                                start: aPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
+                        let bBuffer = Array(
+                            UnsafeBufferPointer(
+                                start: bPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
 
                         if emu.isTopA() {
                             renderingData.framebuffer = aBuffer
@@ -650,9 +675,11 @@ struct GameView: View {
                         }
                     case .gba:
                         let ptr = try! emu.getPicturePtr()
-                        let arr = Array(UnsafeBufferPointer(start: ptr,  count: GBA_SCREEN_HEIGHT * GBA_SCREEN_WIDTH * 4))
+                        let arr = Array(
+                            UnsafeBufferPointer(
+                                start: ptr, count: GBA_SCREEN_HEIGHT * GBA_SCREEN_WIDTH * 4))
 
-                        var arrCopy:  [UInt8] = []
+                        var arrCopy: [UInt8] = []
 
                         // cloning array because metal doesn't like the pointer above for some reason
                         for el in arr {
@@ -670,7 +697,9 @@ struct GameView: View {
 
                         let ptr = try! emu.getPicturePtr()
 
-                        let arr = Array(UnsafeBufferPointer(start: ptr, count: GBC_SCREEN_WIDTH * GBC_SCREEN_HEIGHT * 4))
+                        let arr = Array(
+                            UnsafeBufferPointer(
+                                start: ptr, count: GBC_SCREEN_WIDTH * GBC_SCREEN_HEIGHT * 4))
 
                         var arrCopy: [UInt8] = []
 
@@ -894,12 +923,12 @@ struct GameView: View {
             UIApplication.shared.isIdleTimerDisabled = true
             Task {
                 if !isRunning {
-                    gameController = GameController() { controller in
+                    gameController = GameController { controller in
                         addControllerEventListeners(controller)
                     }
                     await run()
                 } else {
-                   resumeGame()
+                    resumeGame()
                 }
             }
         }

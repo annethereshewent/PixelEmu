@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 9/17/24.
 //
 
+import DSEmulatorMobile
 import Foundation
 import GameController
-import DSEmulatorMobile
 
 enum PressedButton: Int {
     case ButtonB = 0
@@ -51,10 +51,10 @@ class GameController {
             object: nil
         )
 
-
         if let controller = GCController.controllers().first {
             self.controller = controller
-            self.controller?.physicalInputProfile.buttons[GCInputButtonHome]?.preferredSystemGestureState = GCControllerElement.SystemGestureState.disabled
+            self.controller?.physicalInputProfile.buttons[GCInputButtonHome]?
+                .preferredSystemGestureState = GCControllerElement.SystemGestureState.disabled
 
             eventListenerClosure(controller)
         }
@@ -69,7 +69,8 @@ class GameController {
             return
         }
 
-        gameController.physicalInputProfile.buttons[GCInputButtonHome]?.preferredSystemGestureState = GCControllerElement.SystemGestureState.disabled
+        gameController.physicalInputProfile.buttons[GCInputButtonHome]?
+            .preferredSystemGestureState = GCControllerElement.SystemGestureState.disabled
 
         self.controller = gameController
 

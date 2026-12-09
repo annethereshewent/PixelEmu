@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 11/1/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
+import SwiftUI
 
 enum ButtonMapping: Codable {
     case cross
@@ -57,9 +57,9 @@ struct ControllerMappingsView: View {
     @Binding var themeColor: Color
     @Binding var isPresented: Bool
     @Binding var gameController: GameController?
-    @Binding var buttonDict: [ButtonMapping:PressedButton]
-    @State private var buttonMappings: [PressedButton:ButtonMapping] = [:]
-    @State private var awaitingInput: [PressedButton:Bool] = [:]
+    @Binding var buttonDict: [ButtonMapping: PressedButton]
+    @State private var buttonMappings: [PressedButton: ButtonMapping] = [:]
+    @State private var awaitingInput: [PressedButton: Bool] = [:]
 
     var body: some View {
         VStack {
@@ -220,7 +220,7 @@ struct ControllerMappingsView: View {
         }
         .font(.custom("Departure Mono", size: 18))
         .foregroundColor(themeColor)
-        .onAppear() {
+        .onAppear {
             for (key, value) in buttonDict {
                 buttonMappings[value] = key
             }
@@ -235,9 +235,10 @@ struct ControllerMappingsView: View {
                     buttonDict[value] = key
                 }
 
-                let toEncode = buttonDict.map{ key, value in (key, String(value.rawValue)) }
+                let toEncode = buttonDict.map { key, value in (key, String(value.rawValue)) }
 
-                let buttonMappingsEncoded = try JSONEncoder().encode(Dictionary(uniqueKeysWithValues: toEncode))
+                let buttonMappingsEncoded = try JSONEncoder().encode(
+                    Dictionary(uniqueKeysWithValues: toEncode))
 
                 defaults.set(buttonMappingsEncoded, forKey: "buttonMappings")
             } catch {

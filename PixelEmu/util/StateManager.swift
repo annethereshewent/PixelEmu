@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 10/31/24.
 //
 
-import Foundation
 import DSEmulatorMobile
+import Foundation
 import GBAEmulatorMobile
 import SwiftData
 
@@ -53,7 +53,7 @@ class StateManager {
         let dateString = getCurrentDateString()
 
         var saveState: (any Snapshottable)!
-        if (saveName == "quick_save.save") {
+        if saveName == "quick_save.save" {
             if game.type == .gba {
                 saveState = GBASaveState(
                     saveName: "Quick save",
@@ -91,12 +91,14 @@ class StateManager {
 
         if let updateState = updateState {
             index =
-                game.type == .gba ? game.gbaSaveStates!.firstIndex(of: updateState as! GBASaveState) :
-                game.gbcSaveStates!.firstIndex(of: updateState as! GBCSaveState)
+                game.type == .gba
+                ? game.gbaSaveStates!.firstIndex(of: updateState as! GBASaveState)
+                : game.gbcSaveStates!.firstIndex(of: updateState as! GBCSaveState)
         } else if saveName == "quick_save.save" {
             index =
-                game.type == .gbc ? game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save") :
-                game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
+                game.type == .gbc
+                ? game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
+                : game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
         }
 
         if let index = index {
@@ -112,7 +114,7 @@ class StateManager {
 
                 currState.screenshot = Data(saveState.screenshot)
                 currState.bookmark = saveState.bookmark
-                
+
                 context.insert(currState)
             }
         } else {
@@ -136,7 +138,7 @@ class StateManager {
     ) {
         let dateString = getCurrentDateString()
         var saveState: SaveState!
-        if (saveName == "quick_save.save") {
+        if saveName == "quick_save.save" {
             saveState = SaveState(
                 saveName: "Quick save",
                 screenshot: screenshot,
@@ -185,7 +187,8 @@ class StateManager {
         let day = calendar.component(.day, from: date)
         let year = calendar.component(.year, from: date)
 
-        let dateString = String(format: "%02d/%02d/%04d %02d:%02d:%02d", month, day, year, hour, minutes, seconds)
+        let dateString = String(
+            format: "%02d/%02d/%04d %02d:%02d:%02d", month, day, year, hour, minutes, seconds)
 
         return dateString
     }
@@ -197,11 +200,11 @@ class StateManager {
             url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
         } else if isQuickSave {
             url = try FileManager.default.url(
-                 for: .applicationSupportDirectory,
-                 in: .userDomainMask,
-                 appropriateFor: nil,
-                 create: true
-             )
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
 
             url.appendPathComponent("save_states")
 
@@ -272,7 +275,9 @@ class StateManager {
 
     func loadSaveState(currentState: (any Snapshottable)?, isQuickSave: Bool = false) throws {
         switch game.type {
-        case .nds: try loadNdsSaveState(currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
+        case .nds:
+            try loadNdsSaveState(
+                currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
         case .gba, .gbc: try loadGbSaveState(currentState: currentState, isQuickSave: isQuickSave)
         }
     }
@@ -284,11 +289,11 @@ class StateManager {
             url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
         } else if isQuickSave {
             url = try FileManager.default.url(
-                 for: .applicationSupportDirectory,
-                 in: .userDomainMask,
-                 appropriateFor: nil,
-                 create: true
-             )
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
 
             url.appendPathComponent("save_states")
 
@@ -296,17 +301,18 @@ class StateManager {
                 try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
             }
 
-            let gameFolder = if game.type == .gba {
-                game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
-            } else if game.type == .gbc {
-                if game.gameName.hasSuffix(".gbc") {
-                    game.gameName.replacing(".gbc", with: "")
+            let gameFolder =
+                if game.type == .gba {
+                    game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
+                } else if game.type == .gbc {
+                    if game.gameName.hasSuffix(".gbc") {
+                        game.gameName.replacing(".gbc", with: "")
+                    } else {
+                        game.gameName.replacing(".gb", with: "")
+                    }
                 } else {
-                    game.gameName.replacing(".gb", with: "")
+                    throw "Invalid game type passed"
                 }
-            } else {
-                throw "Invalid game type passed"
-            }
 
             url.appendPathComponent(gameFolder)
 
@@ -348,13 +354,15 @@ class StateManager {
         }
     }
 
-    func createGbSaveState(data: Data, saveName: String, timestamp: Int, updateState: (any Snapshottable)? = nil) throws {
+    func createGbSaveState(
+        data: Data, saveName: String, timestamp: Int, updateState: (any Snapshottable)? = nil
+    ) throws {
         var location = try FileManager.default.url(
-             for: .applicationSupportDirectory,
-             in: .userDomainMask,
-             appropriateFor: nil,
-             create: true
-         )
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
 
         location.appendPathComponent("save_states")
 
@@ -362,11 +370,14 @@ class StateManager {
             try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
         }
 
-        let gameFolder = if game.type == .gba {
-            game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
-        } else {
-            game.gameName.hasSuffix(".gb") ? game.gameName.replacing(".gb", with: "") : game.gameName.replacing(".gbc", with: "")
-        }
+        let gameFolder =
+            if game.type == .gba {
+                game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
+            } else {
+                game.gameName.hasSuffix(".gb")
+                    ? game.gameName.replacing(".gb", with: "")
+                    : game.gameName.replacing(".gbc", with: "")
+            }
 
         location.appendPathComponent(gameFolder)
 
@@ -408,7 +419,9 @@ class StateManager {
         )
     }
 
-    func createNdsSaveState(data: Data, saveName: String, timestamp: Int, updateState: SaveState? = nil) throws {
+    func createNdsSaveState(
+        data: Data, saveName: String, timestamp: Int, updateState: SaveState? = nil
+    ) throws {
         if let emu = emu {
             var location = try FileManager.default.url(
                 for: .applicationSupportDirectory,
@@ -420,7 +433,8 @@ class StateManager {
             location.appendPathComponent("save_states")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             let gameFolder = game.gameName.replacing(".nds", with: "")
@@ -428,7 +442,8 @@ class StateManager {
             location.appendPathComponent(gameFolder)
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             location.appendPathComponent(saveName)
@@ -439,17 +454,25 @@ class StateManager {
             var screenshot: [UInt8]!
 
             if emu.isTopA() {
-                let topBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineAPicturePointer(), count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
+                let topBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineAPicturePointer(),
+                    count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
                 screenshot = Array(topBufferPtr)
 
-                let bottomBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineBPicturePointer(), count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
+                let bottomBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineBPicturePointer(),
+                    count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
 
                 screenshot.append(contentsOf: Array(bottomBufferPtr))
             } else {
-                let topBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineBPicturePointer(), count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
+                let topBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineBPicturePointer(),
+                    count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
                 screenshot = Array(topBufferPtr)
 
-                let bottomBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineAPicturePointer(), count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
+                let bottomBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineAPicturePointer(),
+                    count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
 
                 screenshot.append(contentsOf: Array(bottomBufferPtr))
             }

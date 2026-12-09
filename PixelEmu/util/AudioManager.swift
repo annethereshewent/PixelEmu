@@ -5,12 +5,11 @@
 //  Created by Anne Castrillon on 9/26/24.
 //
 
-import Foundation
 import AVFoundation
+import Foundation
 
 let FRAME_LENGTH = 8192
 let NUM_SAMPLES = FRAME_LENGTH * 2
-
 
 class AudioManager {
     private let audioEngine = AVAudioEngine()
@@ -40,14 +39,16 @@ class AudioManager {
     func startAudio() {
         do {
             try AVAudioSession.sharedInstance().setPreferredIOBufferDuration(0.005)
-            try AVAudioSession.sharedInstance().setCategory(.playAndRecord, options: [.allowAirPlay, .mixWithOthers])
+            try AVAudioSession.sharedInstance().setCategory(
+                .playAndRecord, options: [.allowAirPlay, .mixWithOthers])
             try AVAudioSession.sharedInstance().setActive(true)
             try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
 
             try AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
 
             self.audioEngine.attach(self.audioNode)
-            self.audioEngine.connect(self.audioNode, to: self.audioEngine.outputNode, format: self.audioFormat)
+            self.audioEngine.connect(
+                self.audioNode, to: self.audioEngine.outputNode, format: self.audioFormat)
 
             try self.audioEngine.start()
 
@@ -60,15 +61,16 @@ class AudioManager {
     func startMicrophoneAndAudio() {
         do {
             try AVAudioSession.sharedInstance().setPreferredIOBufferDuration(0.005)
-            try AVAudioSession.sharedInstance().setCategory(.playAndRecord, options: [.allowAirPlay, .mixWithOthers])
+            try AVAudioSession.sharedInstance().setCategory(
+                .playAndRecord, options: [.allowAirPlay, .mixWithOthers])
             try AVAudioSession.sharedInstance().setActive(true)
             try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
 
             try AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
 
-
             self.audioEngine.attach(self.audioNode)
-            self.audioEngine.connect(self.audioNode, to: self.audioEngine.outputNode, format: self.audioFormat)
+            self.audioEngine.connect(
+                self.audioNode, to: self.audioEngine.outputNode, format: self.audioFormat)
 
             mic = audioEngine.inputNode
 
@@ -76,7 +78,10 @@ class AudioManager {
 
             sourceBuffer = AVAudioPCMBuffer(pcmFormat: micFormat, frameCapacity: 4096)
 
-            if let outputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 44100.0, channels: 1, interleaved: false) {
+            if let outputFormat = AVAudioFormat(
+                commonFormat: .pcmFormatFloat32, sampleRate: 44100.0, channels: 1,
+                interleaved: false)
+            {
                 converter = AVAudioConverter(from: micFormat, to: outputFormat)
             }
 
@@ -84,14 +89,20 @@ class AudioManager {
                 if !self.isRunning {
                     self.mic!.removeTap(onBus: 0)
                 }
-                if let outputBuffer = AVAudioPCMBuffer(pcmFormat: self.converter.outputFormat, frameCapacity: buffer.frameCapacity) {
+                if let outputBuffer = AVAudioPCMBuffer(
+                    pcmFormat: self.converter.outputFormat, frameCapacity: buffer.frameCapacity)
+                {
                     var error: NSError?
 
-                    _ = self.converter.convert(to: outputBuffer, error: &error) { [unowned self] numberOfFrames, inputStatus in
+                    _ = self.converter.convert(to: outputBuffer, error: &error) {
+                        [unowned self] numberOfFrames, inputStatus in
                         inputStatus.pointee = .haveData
                         return buffer
                     }
-                    let samples = Array(UnsafeBufferPointer(start: outputBuffer.floatChannelData![0], count: Int(outputBuffer.frameLength)))
+                    let samples = Array(
+                        UnsafeBufferPointer(
+                            start: outputBuffer.floatChannelData![0],
+                            count: Int(outputBuffer.frameLength)))
 
                     self.nslock.lock()
                     self.micBuffer.append(contentsOf: samples)
@@ -134,7 +145,7 @@ class AudioManager {
 
         var bufferPtr: UnsafeBufferPointer<Float>!
 
-        samples.withUnsafeBufferPointer() { ptr in
+        samples.withUnsafeBufferPointer { ptr in
             bufferPtr = ptr
         }
 
@@ -155,7 +166,9 @@ class AudioManager {
             if buffer.count >= NUM_SAMPLES {
                 DispatchQueue.global().async {
                     if let outputBuffer = self.playAudio() {
-                        self.audioNode.scheduleBuffer(outputBuffer) { [weak self, weak node = self.audioNode] in  /* do nothing */ }
+                        self.audioNode.scheduleBuffer(outputBuffer) {
+                            [weak self, weak node = self.audioNode] in /* do nothing */
+                        }
                     }
                 }
             }
@@ -186,7 +199,9 @@ class AudioManager {
     }
 
     private func playAudio() -> AVAudioPCMBuffer? {
-        if let outputBuffer = AVAudioPCMBuffer(pcmFormat: self.audioFormat!, frameCapacity: AVAudioFrameCount(NUM_SAMPLES)) {
+        if let outputBuffer = AVAudioPCMBuffer(
+            pcmFormat: self.audioFormat!, frameCapacity: AVAudioFrameCount(NUM_SAMPLES))
+        {
             // we just need one inputBuffer
             if let floatBuffer = outputBuffer.floatChannelData {
                 var isEven = true

@@ -5,10 +5,10 @@
 //  Created by Anne Castrillon on 9/22/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import SwiftData
+import SwiftUI
 
 struct GamesListView: View {
     @State private var showGameError = false
@@ -131,4 +131,3 @@ struct GamesListView: View {
         }
     }
 }
-

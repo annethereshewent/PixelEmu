@@ -35,5 +35,3 @@ protocol Playable: Identifiable {
 
     static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool) -> (any Playable)?
 }
-
-

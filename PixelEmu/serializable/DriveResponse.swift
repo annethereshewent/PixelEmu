@@ -7,12 +7,11 @@
 
 import Foundation
 
-
-class DriveResponse : Decodable {
+class DriveResponse: Decodable {
     var files: [File]
 }
 
-class File : Decodable {
+class File: Decodable {
     var id: String
     var name: String
     var parents: [String]?

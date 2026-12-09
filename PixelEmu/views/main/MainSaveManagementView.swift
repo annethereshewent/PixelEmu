@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 12/5/24.
 //
 
-import SwiftUI
-import SwiftData
 import GoogleSignIn
+import SwiftData
+import SwiftUI
 
 struct MainSaveManagementView: View {
     let gameType: GameType
@@ -86,17 +86,23 @@ struct MainSaveManagementView: View {
                         Task {
                             switch gameType {
                             case .nds:
-                                if let saveEntries = await cloudService?.getSaves(games: games, saveType: .nds) {
+                                if let saveEntries = await cloudService?.getSaves(
+                                    games: games, saveType: .nds)
+                                {
                                     self.saveEntries = saveEntries
                                 }
                                 loading = false
                             case .gba:
-                                if let saveEntries = await cloudService?.getSaves(games: gbaGames, saveType: .gba) {
+                                if let saveEntries = await cloudService?.getSaves(
+                                    games: gbaGames, saveType: .gba)
+                                {
                                     self.saveEntries = saveEntries
                                 }
                                 loading = false
                             case .gbc:
-                                if let saveEntries = await cloudService?.getSaves(games: gbcGames, saveType: .gbc) {
+                                if let saveEntries = await cloudService?.getSaves(
+                                    games: gbcGames, saveType: .gbc)
+                                {
                                     self.saveEntries = saveEntries
                                 }
                             }

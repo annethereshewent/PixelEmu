@@ -5,10 +5,10 @@
 //  Created by Anne Castrillon on 10/17/24.
 //
 
-import SwiftUI
-import SwiftData
-import UniformTypeIdentifiers
 import DSEmulatorMobile
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
 import ZIPFoundation
 
 struct ImportGamesView: View {
@@ -58,7 +58,9 @@ struct ImportGamesView: View {
             isZip: isZip
         ) {
             if !gameNamesSet.contains(game.gameName) {
-                if let artwork = await artworkService.fetchArtwork(for: game.gameName, systemId: GBA_ID) {
+                if let artwork = await artworkService.fetchArtwork(
+                    for: game.gameName, systemId: GBA_ID)
+                {
                     game.albumArt = artwork
                 }
                 context.insert(game as! GBAGame)
@@ -88,7 +90,8 @@ struct ImportGamesView: View {
                 } else {
                     id = GB_ID
                 }
-                if let artwork = await artworkService.fetchArtwork(for: game.gameName, systemId: id) {
+                if let artwork = await artworkService.fetchArtwork(for: game.gameName, systemId: id)
+                {
                     game.albumArt = artwork
                 }
 
@@ -143,7 +146,8 @@ struct ImportGamesView: View {
                                 firmwareBytes = ptr
                             }
 
-                            emu = DSEmulatorWrapper(emu: MobileEmulator(bios7Bytes, bios9Bytes, firmwareBytes, romPtr))
+                            emu = DSEmulatorWrapper(
+                                emu: MobileEmulator(bios7Bytes, bios9Bytes, firmwareBytes, romPtr))
                         }
                     } else {
                         emu?.reloadRom(romPtr)
@@ -153,7 +157,8 @@ struct ImportGamesView: View {
 
                     if let iconPtr = try! emu?.getGameIconPointer() {
 
-                        let buffer = UnsafeBufferPointer(start: iconPtr, count: ICON_WIDTH * ICON_HEIGHT * 4)
+                        let buffer = UnsafeBufferPointer(
+                            start: iconPtr, count: ICON_WIDTH * ICON_HEIGHT * 4)
 
                         game.gameIcon = Data(buffer)
                     }
@@ -183,7 +188,8 @@ struct ImportGamesView: View {
 
             try fileManager.unzipItem(at: url, to: destinationUrl)
 
-            let contents = try fileManager.contentsOfDirectory(at: destinationUrl, includingPropertiesForKeys: nil)
+            let contents = try fileManager.contentsOfDirectory(
+                at: destinationUrl, includingPropertiesForKeys: nil)
 
             var tempUrl: URL!
             for content in contents {
@@ -204,7 +210,8 @@ struct ImportGamesView: View {
             actualUrl.appendPathComponent("unzipped-roms")
 
             if !fileManager.fileExists(atPath: actualUrl.path()) {
-                try fileManager.createDirectory(at: actualUrl, withIntermediateDirectories: true, attributes: nil)
+                try fileManager.createDirectory(
+                    at: actualUrl, withIntermediateDirectories: true, attributes: nil)
             }
 
             // overwrite the file if it exists
@@ -299,13 +306,14 @@ struct ImportGamesView: View {
 
                                         if url.pathExtension == "zip" {
                                             isZip = true
-                                            (actualUrl, data) = await unzipGame(url: url, appSupportUrl: appSupportUrl)
+                                            (actualUrl, data) = await unzipGame(
+                                                url: url, appSupportUrl: appSupportUrl)
                                         } else {
                                             data = try Data(contentsOf: url)
                                             actualUrl = url
                                         }
 
-                                        if (actualUrl == nil) {
+                                        if actualUrl == nil {
                                             return
                                         }
 
@@ -313,48 +321,53 @@ struct ImportGamesView: View {
                                             firstUrl = actualUrl
                                         }
 
-                                        let gameName = String(actualUrl
-                                            .relativeString
-                                            .split(separator: "/")
-                                            .last
-                                            .unsafelyUnwrapped
+                                        let gameName = String(
+                                            actualUrl
+                                                .relativeString
+                                                .split(separator: "/")
+                                                .last
+                                                .unsafelyUnwrapped
                                         )
                                         .removingPercentEncoding
                                         .unsafelyUnwrapped
 
                                         switch actualUrl.pathExtension.lowercased() {
-                                        case "nds": await storeDSGame(
-                                            data: data,
-                                            emu: emu,
-                                            url: actualUrl,
-                                            romData: data!,
-                                            gameName: gameName,
-                                            isZip
-                                        )
-                                        case "gba": await storeGBAGame(
-                                            data: data,
-                                            emu: emu,
-                                            url: actualUrl,
-                                            romData: data!,
-                                            gameName: gameName,
-                                            isZip
-                                        )
-                                        case "gbc": await storeGBCGame(
-                                            data: data,
-                                            emu: emu,
-                                            url: actualUrl,
-                                            romData: data!,
-                                            gameName: gameName,
-                                            isZip
-                                        )
-                                        case "gb": await storeGBCGame(
-                                            data: data,
-                                            emu: emu,
-                                            url: actualUrl,
-                                            romData: data!,
-                                            gameName: gameName,
-                                            isZip
-                                        )
+                                        case "nds":
+                                            await storeDSGame(
+                                                data: data,
+                                                emu: emu,
+                                                url: actualUrl,
+                                                romData: data!,
+                                                gameName: gameName,
+                                                isZip
+                                            )
+                                        case "gba":
+                                            await storeGBAGame(
+                                                data: data,
+                                                emu: emu,
+                                                url: actualUrl,
+                                                romData: data!,
+                                                gameName: gameName,
+                                                isZip
+                                            )
+                                        case "gbc":
+                                            await storeGBCGame(
+                                                data: data,
+                                                emu: emu,
+                                                url: actualUrl,
+                                                romData: data!,
+                                                gameName: gameName,
+                                                isZip
+                                            )
+                                        case "gb":
+                                            await storeGBCGame(
+                                                data: data,
+                                                emu: emu,
+                                                url: actualUrl,
+                                                romData: data!,
+                                                gameName: gameName,
+                                                isZip
+                                            )
                                         default: break
                                         }
 
@@ -372,7 +385,6 @@ struct ImportGamesView: View {
 
                     var current = firstUrl.pathExtension.lowercased()
 
-
                     if current == "gb" {
                         current = "gbc"
                     }
@@ -386,7 +398,7 @@ struct ImportGamesView: View {
                 }
 
             }
-            .onAppear() {
+            .onAppear {
                 for game in games {
                     gameNamesSet.insert(game.gameName)
                 }

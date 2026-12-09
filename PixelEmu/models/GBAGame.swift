@@ -10,7 +10,7 @@ import SwiftData
 import UIKit
 
 @Model
-class GBAGame: Playable {    
+class GBAGame: Playable {
     @Attribute(.unique)
     var gameName: String
     var bookmark: Data
@@ -42,18 +42,19 @@ class GBAGame: Playable {
         // store bookmark for later use
         if isZip {
             if let bookmark = try? url.bookmarkData(options: []) {
-                return GBAGame(gameName: gameName, bookmark: bookmark, saveStates: [], lastPlayed: Date.now) as any Playable
+                return GBAGame(
+                    gameName: gameName, bookmark: bookmark, saveStates: [], lastPlayed: Date.now)
+                    as any Playable
             }
-        }
-        else {
+        } else {
             if url.startAccessingSecurityScopedResource() {
                 if let bookmark = try? url.bookmarkData(options: []) {
-                    return GBAGame(gameName: gameName, bookmark: bookmark, saveStates: [], lastPlayed: Date.now) as any Playable
+                    return GBAGame(
+                        gameName: gameName, bookmark: bookmark, saveStates: [], lastPlayed: Date.now
+                    ) as any Playable
                 }
             }
         }
-
-
 
         return nil
     }

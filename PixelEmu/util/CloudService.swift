@@ -21,7 +21,6 @@ class CloudService {
     private var gbcFolderId: String? = nil
     private let jsonDecoder = JSONDecoder()
 
-
     private let googleBase = "https://www.googleapis.com"
     private let drivesUrl = "https://www.googleapis.com/drive/v3/files"
 
@@ -42,8 +41,8 @@ class CloudService {
         }
     }
 
-
-    private func cloudRequest(request: URLRequest, headers: [String:String]? = nil) async -> Data? {
+    private func cloudRequest(request: URLRequest, headers: [String: String]? = nil) async -> Data?
+    {
         do {
             let user = try await self.user.refreshTokensIfNeeded()
 
@@ -54,7 +53,8 @@ class CloudService {
 
         var request = request
 
-        request.setValue("Bearer \(self.user.accessToken.tokenString)", forHTTPHeaderField: "Authorization")
+        request.setValue(
+            "Bearer \(self.user.accessToken.tokenString)", forHTTPHeaderField: "Authorization")
 
         if let headers = headers {
             for header in headers {
@@ -95,7 +95,12 @@ class CloudService {
     }
 
     private func checkForFolder(folderName: String) async -> String? {
-        let params = [URLQueryItem(name: "q", value: "mimeType = \"application/vnd.google-apps.folder\" and name=\"\(folderName)\"")]
+        let params = [
+            URLQueryItem(
+                name: "q",
+                value:
+                    "mimeType = \"application/vnd.google-apps.folder\" and name=\"\(folderName)\"")
+        ]
 
         let url = buildUrl(params: params)
 
@@ -128,7 +133,10 @@ class CloudService {
         }
 
         // create the folder
-        let folderParams = [URLQueryItem(name: "uploadType", value: "media"), URLQueryItem(name: "fields", value: "id,name")]
+        let folderParams = [
+            URLQueryItem(name: "uploadType", value: "media"),
+            URLQueryItem(name: "fields", value: "id,name"),
+        ]
         do {
             let url = buildUrl(params: folderParams)
 
@@ -138,10 +146,11 @@ class CloudService {
 
             request.httpMethod = "POST"
 
-            request.httpBody = try JSONEncoder().encode(FileJSON(
-                name: folderName,
-                mimeType: "application/vnd.google-apps.folder"
-            ))
+            request.httpBody = try JSONEncoder().encode(
+                FileJSON(
+                    name: folderName,
+                    mimeType: "application/vnd.google-apps.folder"
+                ))
 
             if let data = await self.cloudRequest(request: request, headers: headers) {
                 do {
@@ -172,11 +181,13 @@ class CloudService {
     }
 
     func getSavesData(saveType: SaveType) async -> DriveResponse? {
-        if let folderId = switch saveType {
-        case .gba: await self.checkForGbaFolder()
-        case .nds: await self.checkForDsFolder()
-        case .gbc: await self.checkForGbcFolder()
-        } {
+        if let folderId =
+            switch saveType {
+            case .gba: await self.checkForGbaFolder()
+            case .nds: await self.checkForDsFolder()
+            case .gbc: await self.checkForGbcFolder()
+            }
+        {
             let params = [URLQueryItem(name: "q", value: "parents in \"" + folderId + "\"")]
 
             let url = buildUrl(params: params)
@@ -201,27 +212,29 @@ class CloudService {
         }
 
         if let driveResponse = await getSavesData(saveType: saveType) {
-            var gameDictionary = [String:any Playable]()
+            var gameDictionary = [String: any Playable]()
 
             for game in games {
                 // normalize game names so it's easier to match them with the dictionaries. that way
                 // we only need to match on gb and gba, and not GBA and gbc as well.
-                let gameName = switch saveType {
-                case .gba: game.gameName.replacing(".GBA", with: ".gba")
-                case .gbc: game.gameName.replacing(".gbc", with: ".gb")
-                case .nds: game.gameName
-                }
+                let gameName =
+                    switch saveType {
+                    case .gba: game.gameName.replacing(".GBA", with: ".gba")
+                    case .gbc: game.gameName.replacing(".gbc", with: ".gb")
+                    case .nds: game.gameName
+                    }
 
                 gameDictionary[gameName] = game
             }
 
             var saveEntries = [SaveEntry]()
 
-            let fileExtension = switch saveType {
-            case .nds: ".nds"
-            case .gba: ".gba"
-            case .gbc: ".gb"
-            }
+            let fileExtension =
+                switch saveType {
+                case .nds: ".nds"
+                case .gba: ".gba"
+                case .gbc: ".gb"
+                }
 
             for file in driveResponse.files {
                 let gameName = file.name.replacing(".sav", with: fileExtension)
@@ -238,7 +251,7 @@ class CloudService {
     private func getSaveInfo(_ saveName: String, _ folderId: String) async -> DriveResponse? {
         let params = [
             URLQueryItem(name: "q", value: "name = \"\(saveName)\" and parents in \"\(folderId)\""),
-            URLQueryItem(name: "fields", value: "files/id,files/parents,files/name")
+            URLQueryItem(name: "fields", value: "files/id,files/parents,files/name"),
         ]
 
         let url = buildUrl(params: params)
@@ -258,11 +271,13 @@ class CloudService {
     }
 
     func getFile(fileName: String, saveType: SaveType) async -> Data? {
-        if let folderId = switch saveType {
-        case .gba: await self.checkForGbaFolder()
-        case .nds: await self.checkForDsFolder()
-        case .gbc: await self.checkForGbcFolder()
-        } {
+        if let folderId =
+            switch saveType {
+            case .gba: await self.checkForGbaFolder()
+            case .nds: await self.checkForDsFolder()
+            case .gbc: await self.checkForGbcFolder()
+            }
+        {
             if let driveResponse = await self.getSaveInfo(fileName, folderId) {
                 if driveResponse.files.count > 0 {
                     let fileId = driveResponse.files[0].id
@@ -281,12 +296,14 @@ class CloudService {
         return nil
     }
 
-    func deleteSave(saveName: String, saveType: SaveType) async -> Bool{
-        if let folderId = switch saveType {
-        case .gba: await self.checkForGbaFolder()
-        case .nds: await self.checkForDsFolder()
-        case .gbc: await self.checkForGbcFolder()
-        } {
+    func deleteSave(saveName: String, saveType: SaveType) async -> Bool {
+        if let folderId =
+            switch saveType {
+            case .gba: await self.checkForGbaFolder()
+            case .nds: await self.checkForDsFolder()
+            case .gbc: await self.checkForGbcFolder()
+            }
+        {
             if let driveResponse = await self.getSaveInfo(saveName, folderId) {
                 if driveResponse.files.count > 0 {
                     let fileId = driveResponse.files[0].id
@@ -297,25 +314,26 @@ class CloudService {
 
                     request.httpMethod = "DELETE"
 
-                    if let _ = await self.cloudRequest(request: request) {
+                    if await self.cloudRequest(request: request) != nil {
                         return true
                     }
                 }
             }
         }
 
-
         return false
     }
 
     func uploadFile(fileName: String, data: Data, saveType: SaveType) async {
-        if let folderId = switch saveType {
-        case .gba: await self.checkForGbaFolder()
-        case .nds: await self.checkForDsFolder()
-        case .gbc: await self.checkForGbcFolder()
-        } {
+        if let folderId =
+            switch saveType {
+            case .gba: await self.checkForGbaFolder()
+            case .nds: await self.checkForDsFolder()
+            case .gbc: await self.checkForGbcFolder()
+            }
+        {
             if let driveResponse = await self.getSaveInfo(fileName, folderId) {
-                var headers = [String:String]()
+                var headers = [String: String]()
 
                 headers["Content-Type"] = "application/octet-stream"
                 headers["Content-Length"] = "\(data.count)"
@@ -324,7 +342,8 @@ class CloudService {
                     let fileId = driveResponse.files[0].id
                     let urlStr = "\(googleBase)/upload/drive/v3/files/\(fileId)"
 
-                    let url = buildUrl(params: [URLQueryItem(name: "uploadType", value: "media")], urlStr: urlStr)
+                    let url = buildUrl(
+                        params: [URLQueryItem(name: "uploadType", value: "media")], urlStr: urlStr)
 
                     var request = URLRequest(url: url)
 
@@ -338,7 +357,10 @@ class CloudService {
                 }
 
                 // save doesn't exist, create it
-                let params = [URLQueryItem(name: "uploadType", value: "media"), URLQueryItem(name: "fields", value: "id,name,parents")]
+                let params = [
+                    URLQueryItem(name: "uploadType", value: "media"),
+                    URLQueryItem(name: "fields", value: "id,name,parents"),
+                ]
                 let urlStr = "\(googleBase)/upload/drive/v3/files"
                 let url = buildUrl(params: params, urlStr: urlStr)
 
@@ -352,11 +374,24 @@ class CloudService {
                     do {
                         let fileResponse = try jsonDecoder.decode(File.self, from: data)
                         // finally move the file to correct saves folder
-                        let params = switch saveType {
-                        case .gba: [URLQueryItem(name: "uploadType", value: "media"), URLQueryItem(name: "addParents", value: self.gbaFolderId)]
-                        case .nds: [URLQueryItem(name: "uploadType", value: "media"), URLQueryItem(name: "addParents", value: self.dsFolderId)]
-                        case .gbc: [URLQueryItem(name: "uploadType", value: "media"), URLQueryItem(name: "addParents", value: self.gbcFolderId)]
-                        }
+                        let params =
+                            switch saveType {
+                            case .gba:
+                                [
+                                    URLQueryItem(name: "uploadType", value: "media"),
+                                    URLQueryItem(name: "addParents", value: self.gbaFolderId),
+                                ]
+                            case .nds:
+                                [
+                                    URLQueryItem(name: "uploadType", value: "media"),
+                                    URLQueryItem(name: "addParents", value: self.dsFolderId),
+                                ]
+                            case .gbc:
+                                [
+                                    URLQueryItem(name: "uploadType", value: "media"),
+                                    URLQueryItem(name: "addParents", value: self.gbcFolderId),
+                                ]
+                            }
 
                         let fileId = fileResponse.id
                         let urlStr = "\(drivesUrl)/\(fileId)"
@@ -367,7 +402,8 @@ class CloudService {
 
                         request.httpMethod = "PATCH"
 
-                        request.httpBody = try JSONEncoder().encode(FileJSON(name: fileName, mimeType: "application/octet-stream"))
+                        request.httpBody = try JSONEncoder().encode(
+                            FileJSON(name: fileName, mimeType: "application/octet-stream"))
 
                         let _ = await self.cloudRequest(request: request)
                     } catch {
@@ -387,4 +423,4 @@ class CloudService {
 
         return urlComponents!.url!
     }
- }
+}

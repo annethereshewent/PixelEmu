@@ -40,7 +40,7 @@ struct LoadStateEntryView: View {
     }
 
     var body: some View {
-        Button() {
+        Button {
             currentState = saveState
         } label: {
             VStack {
@@ -50,8 +50,10 @@ struct LoadStateEntryView: View {
                 Text(saveState.saveName)
             }
         }
-        .onAppear() {
-            if let image = graphicsParser.fromBytes(bytes: Array(saveState.screenshot), width: width, height: height) {
+        .onAppear {
+            if let image = graphicsParser.fromBytes(
+                bytes: Array(saveState.screenshot), width: width, height: height)
+            {
                 screenshot = UIImage(cgImage: image)
             }
         }

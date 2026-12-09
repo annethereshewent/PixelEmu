@@ -9,10 +9,10 @@ import Metal
 import MetalKit
 
 let fullscreenQuad: [TexturedVertex] = [
-    TexturedVertex(position: [-1,  1], uv: [0, 0]), // top-left
-    TexturedVertex(position: [ 1,  1], uv: [1, 0]), // top-right
-    TexturedVertex(position: [-1, -1], uv: [0, 1]), // bottom-left
-    TexturedVertex(position: [ 1, -1], uv: [1, 1])  // bottom-right
+    TexturedVertex(position: [-1, 1], uv: [0, 0]),  // top-left
+    TexturedVertex(position: [1, 1], uv: [1, 0]),  // top-right
+    TexturedVertex(position: [-1, -1], uv: [0, 1]),  // bottom-left
+    TexturedVertex(position: [1, -1], uv: [1, 1]),  // bottom-right
 ]
 
 struct TexturedVertex {
@@ -37,14 +37,15 @@ class Renderer: NSObject, MTKViewDelegate {
     init(mtkView: MTKView, renderingData: RenderingData, width: Int, height: Int) {
         self.width = width
         self.height = height
-        
+
         self.renderingData = renderingData
         self.device = mtkView.device!
         let library = device.makeDefaultLibrary()!
 
-        quadBuffer = device.makeBuffer(bytes: fullscreenQuad,
-           length: fullscreenQuad.count * MemoryLayout<TexturedVertex>.stride,
-           options: []
+        quadBuffer = device.makeBuffer(
+            bytes: fullscreenQuad,
+            length: fullscreenQuad.count * MemoryLayout<TexturedVertex>.stride,
+            options: []
         )
 
         commandQueue = device.makeCommandQueue()!
@@ -81,9 +82,9 @@ class Renderer: NSObject, MTKViewDelegate {
         textureDescriptor.usage = [.shaderWrite, .shaderRead]
         outputTexture = device.makeTexture(descriptor: textureDescriptor)!
 
-
         do {
-            quadPipelineState = try device.makeRenderPipelineState(descriptor: quadPipelineDescriptor)
+            quadPipelineState = try device.makeRenderPipelineState(
+                descriptor: quadPipelineDescriptor)
         } catch {
             fatalError("\(error)")
         }
@@ -96,12 +97,14 @@ class Renderer: NSObject, MTKViewDelegate {
     func draw(in view: MTKView) {
         if let framebuffer = renderingData.framebuffer {
             guard let drawable = view.currentDrawable,
-                  let renderPass = view.currentRenderPassDescriptor,
-                  let commandBuffer = commandQueue.makeCommandBuffer() else {
+                let renderPass = view.currentRenderPassDescriptor,
+                let commandBuffer = commandQueue.makeCommandBuffer()
+            else {
                 return
             }
 
-            guard let renderEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: renderPass) else {
+            guard let renderEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: renderPass)
+            else {
                 return
             }
 

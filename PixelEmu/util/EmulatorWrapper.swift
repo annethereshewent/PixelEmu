@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 7/17/25.
 //
 
+import DSEmulatorMobile
 import Foundation
 import GBAEmulatorMobile
-import DSEmulatorMobile
 import GBCEmulatorMobile
 
 protocol EmulatorWrapper {
@@ -17,7 +17,8 @@ protocol EmulatorWrapper {
     func compressedLength() -> UInt
     func hasSaved() -> Bool
     func setSaved(_ value: Bool) throws
-    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>) throws
+    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>)
+        throws
     func backupPointer() -> UnsafePointer<UInt8>
     func backupLength() -> UInt
     func updateInput(_ button: PressedButton, _ value: Bool)
@@ -57,7 +58,7 @@ protocol EmulatorWrapper {
 class DSEmulatorWrapper: EmulatorWrapper {
     var emu: MobileEmulator
 
-    init (emu: MobileEmulator) {
+    init(emu: MobileEmulator) {
         self.emu = emu
     }
 
@@ -208,7 +209,8 @@ class DSEmulatorWrapper: EmulatorWrapper {
         emu.hleFirmware()
     }
 
-    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws {
+    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws
+    {
         emu.reloadBios(bios7, bios9)
     }
 
@@ -224,7 +226,7 @@ class DSEmulatorWrapper: EmulatorWrapper {
 class GBAEmulatorWrapper: EmulatorWrapper {
     var emu: GBAEmulator
 
-    init (emu: GBAEmulator) {
+    init(emu: GBAEmulator) {
         self.emu = emu
     }
 
@@ -235,7 +237,6 @@ class GBAEmulatorWrapper: EmulatorWrapper {
     func hasRtc() -> Bool {
         return false
     }
-
 
     func loadRtc(_ json: String) throws {
         throw "not implemented"
@@ -252,7 +253,6 @@ class GBAEmulatorWrapper: EmulatorWrapper {
     func setPalette(_ value: UInt) throws {
         throw "not implemented"
     }
-
 
     func hasSamples() -> Bool {
         return false
@@ -310,7 +310,9 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         emu.setSaved(value)
     }
 
-    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>) throws {
+    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>)
+        throws
+    {
         // do nothing
         throw "not implemented"
     }
@@ -377,7 +379,8 @@ class GBAEmulatorWrapper: EmulatorWrapper {
     func hleFirmware() throws {
         throw "not implemented"
     }
-    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws {
+    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws
+    {
         throw "not implemented"
     }
 
@@ -390,10 +393,10 @@ class GBAEmulatorWrapper: EmulatorWrapper {
     }
 }
 
-class GBCEmulatorWrapper : EmulatorWrapper {
+class GBCEmulatorWrapper: EmulatorWrapper {
     var emu: GBCMobileEmulator
 
-    init (emu: GBCMobileEmulator) {
+    init(emu: GBCMobileEmulator) {
         self.emu = emu
     }
 
@@ -404,7 +407,6 @@ class GBCEmulatorWrapper : EmulatorWrapper {
     func hasRtc() -> Bool {
         return emu.hasRtc()
     }
-
 
     func fetchRtc() throws -> String {
         return emu.fetchRtc().toString()
@@ -423,7 +425,7 @@ class GBCEmulatorWrapper : EmulatorWrapper {
     }
 
     func hasSamples() -> Bool {
-       return self.emu.hasSamples()
+        return self.emu.hasSamples()
     }
 
     func popSample() throws -> Float {
@@ -478,7 +480,9 @@ class GBCEmulatorWrapper : EmulatorWrapper {
         throw "not implemented"
     }
 
-    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>) throws {
+    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>)
+        throws
+    {
         throw "not implemented"
     }
 
@@ -544,7 +548,8 @@ class GBCEmulatorWrapper : EmulatorWrapper {
     func hleFirmware() throws {
         throw "not implemented"
     }
-    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws {
+    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws
+    {
         throw "not implemented"
     }
 

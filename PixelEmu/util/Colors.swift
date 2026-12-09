@@ -28,9 +28,8 @@ struct Colors {
     )
 
     static let mainBackgroundColor = Color(
-        red: 0x22/0xff,
-        green: 0x22/0xff,
-        blue: 0x22/0xff
+        red: 0x22 / 0xff,
+        green: 0x22 / 0xff,
+        blue: 0x22 / 0xff
     )
 }
-
