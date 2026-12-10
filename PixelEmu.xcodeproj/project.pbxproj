@@ -42,7 +42,7 @@
 		E882D29D30C9133700FB5E36 /* PSXMacIOSEmulator in Frameworks */ = {isa = PBXBuildFile; productRef = E882D29C30C9133700FB5E36 /* PSXMacIOSEmulator */; };
 		E882D2D130CA332700FB5E36 /* PS1Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D2D030CA332000FB5E36 /* PS1Game.swift */; };
 		E882D2D530CA73A200FB5E36 /* ShadersFb.metal in Sources */ = {isa = PBXBuildFile; fileRef = E882D2D430CA73A200FB5E36 /* ShadersFb.metal */; };
-		E882D2D630CA73A200FB5E36 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = E882D2D330CA73A200FB5E36 /* Shaders.metal */; };
+		E882D2D830CA7F0600FB5E36 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = E882D2D730CA7F0600FB5E36 /* Shaders.metal */; };
 		E88C68492E2AFEB500A7085E /* GBCGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C68482E2AFEB500A7085E /* GBCGame.swift */; };
 		E88C684D2E2B017D00A7085E /* GamesListViewInner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */; };
 		E89681A72CD440CF00F7A316 /* StateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E89681A62CD440CF00F7A316 /* StateManager.swift */; };
@@ -130,8 +130,8 @@
 		E84EE44E2D04024700CF15ED /* GBASaveState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GBASaveState.swift; sourceTree = "<group>"; };
 		E882D26730C9068F00FB5E36 /* PS1View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1View.swift; sourceTree = "<group>"; };
 		E882D2D030CA332000FB5E36 /* PS1Game.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1Game.swift; sourceTree = "<group>"; };
-		E882D2D330CA73A200FB5E36 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 		E882D2D430CA73A200FB5E36 /* ShadersFb.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ShadersFb.metal; sourceTree = "<group>"; };
+		E882D2D730CA7F0600FB5E36 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 		E88C68482E2AFEB500A7085E /* GBCGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GBCGame.swift; sourceTree = "<group>"; };
 		E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesListViewInner.swift; sourceTree = "<group>"; };
 		E89681A62CD440CF00F7A316 /* StateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateManager.swift; sourceTree = "<group>"; };
@@ -459,7 +459,7 @@
 		E8F1EE472E2CC31B009F7301 /* shaders */ = {
 			isa = PBXGroup;
 			children = (
-				E882D2D330CA73A200FB5E36 /* Shaders.metal */,
+				E882D2D730CA7F0600FB5E36 /* Shaders.metal */,
 				E882D2D430CA73A200FB5E36 /* ShadersFb.metal */,
 			);
 			path = shaders;
@@ -653,6 +653,7 @@
 				E806EA5E2C9BD6420081D3E8 /* Game.swift in Sources */,
 				E84EE44F2D04024700CF15ED /* GBASaveState.swift in Sources */,
 				E8BBBC862CFA71A20065EF4E /* ArtworkService.swift in Sources */,
+				E882D2D830CA7F0600FB5E36 /* Shaders.metal in Sources */,
 				E806EA322C9935D00081D3E8 /* GraphicsParser.swift in Sources */,
 				E80C5CD12E37475C0061C18B /* PalettePickerView.swift in Sources */,
 				E8EE5D932CC238F500CD77B6 /* NavigationBarView.swift in Sources */,
@@ -688,7 +689,6 @@
 				E8C245F62CBDBA4500B6DF67 /* GameMenuView.swift in Sources */,
 				E806EA2D2C982E8B0081D3E8 /* CurrentFile.swift in Sources */,
 				E882D2D530CA73A200FB5E36 /* ShadersFb.metal in Sources */,
-				E882D2D630CA73A200FB5E36 /* Shaders.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
