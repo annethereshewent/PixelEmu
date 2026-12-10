@@ -170,8 +170,7 @@ struct GameView: View {
                             try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
                         case .gba, .gbc:
                             try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
-                        case .ps1:
-                            print("TODO: PS1 save states")
+                        case .ps1: break // TOOD: PS1 saves
                         }
                     } catch {
                         print(error)
@@ -586,7 +585,7 @@ struct GameView: View {
                     await loadRtc()
                     loading = false
                 }
-            case .ps1: print("TODO: load PS1 memory card")
+            case .ps1: break // TODO: load PS1 memory card
             }
             isRunning = true
 
@@ -686,7 +685,7 @@ struct GameView: View {
                                 audioManager?.updateBuffer(samples: audioSamples)
                             }
                             break
-                        case .ps1: print("TODO: handle ps1 audio")
+                        case .ps1: break // TODO: handle PS1 audio
                         }
                     }
 
