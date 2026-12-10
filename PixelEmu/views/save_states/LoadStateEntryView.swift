@@ -25,6 +25,8 @@ struct LoadStateEntryView: View {
             return GBA_SCREEN_WIDTH
         case .gbc:
             return GBC_SCREEN_WIDTH
+        case .ps1:
+            return PS1_SCREEN_WIDTH
         }
     }
 
@@ -36,6 +38,8 @@ struct LoadStateEntryView: View {
             return GBA_SCREEN_HEIGHT
         case .gbc:
             return GBC_SCREEN_HEIGHT
+        case .ps1:
+            return PS1_SCREEN_HEIGHT
         }
     }
 

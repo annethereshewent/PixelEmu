@@ -19,10 +19,12 @@ struct ContentView: View {
     @State private var bios7Data: Data?
     @State private var bios9Data: Data?
     @State private var gbaBiosData: Data?
+    @State private var biosPS1Data: Data?
 
     @State private var bios7Loaded = false
     @State private var bios9Loaded = false
     @State private var gbaBiosLoaded = false
+    @State private var biosPS1Loaded = false
 
     @State private var firmwareData: Data?
     @State private var romData: Data? = nil
@@ -40,6 +42,7 @@ struct ContentView: View {
     @State private var game: (any Playable)? = nil
     @State private var gbaGame: (any Playable)? = nil
     @State private var gbcGame: (any Playable)? = nil
+    @State private var ps1Game: (any Playable)? = nil
 
     @State private var currentView: CurrentView = .library
     @State private var isSoundOn: Bool = true
@@ -82,6 +85,7 @@ struct ContentView: View {
         self.checkForBinaries(currentFile: .bios9)
         self.checkForBinaries(currentFile: .firmware)
         self.checkForBinaries(currentFile: .gba)
+        self.checkForBinaries(currentFile: .ps1)
     }
 
     static func getDefaultMappings() -> [ButtonMapping: PressedButton] {
@@ -166,6 +170,13 @@ struct ContentView: View {
                         }
                     }
                 }
+            case .ps1:
+                if let fileUrl = URL(string: "ps1_bios.bin", relativeTo: applicationUrl) {
+                    if let data = try? Data(contentsOf: fileUrl) {
+                        _biosPS1Data = State(initialValue: data)
+                        _biosPS1Loaded = State(initialValue: true)
+                    }
+                }
             }
         }
     }
@@ -195,6 +206,7 @@ struct ContentView: View {
                             game: $game,
                             gbaGame: $gbaGame,
                             gbcGame: $gbcGame,
+                            ps1Game: $ps1Game,
                             themeColor: $themeColor,
                             isPaused: $isPaused,
                             currentLibrary: $currentLibrary
@@ -225,6 +237,7 @@ struct ContentView: View {
                         SettingsView(
                             bios7Data: $bios7Data,
                             bios9Data: $bios9Data,
+                            biosPS1Data: $biosPS1Data,
                             firmwareData: $firmwareData,
                             gbaBiosData: $gbaBiosData,
                             loggedInCloud: $loggedInCloud,
@@ -234,6 +247,7 @@ struct ContentView: View {
                             bios7Loaded: $bios7Loaded,
                             bios9Loaded: $bios9Loaded,
                             gbaBiosLoaded: $gbaBiosLoaded,
+                            biosPS1Loaded: $biosPS1Loaded,
                             themeColor: $themeColor,
                             gameController: $gameController,
                             buttonDict: $buttonDict
@@ -254,6 +268,7 @@ struct ContentView: View {
                         emulator: $emulator,
                         bios7Data: $bios7Data,
                         bios9Data: $bios9Data,
+                        biosPS1Data: $biosPS1Data,
                         firmwareData: $firmwareData,
                         gbaBiosData: .constant(nil),
                         romData: $romData,
@@ -284,6 +299,7 @@ struct ContentView: View {
                         emulator: $emulator,
                         bios7Data: .constant(nil),
                         bios9Data: .constant(nil),
+                        biosPS1Data: .constant(nil),
                         firmwareData: .constant(nil),
                         gbaBiosData: $gbaBiosData,
                         romData: $romData,
@@ -314,6 +330,7 @@ struct ContentView: View {
                         emulator: $emulator,
                         bios7Data: .constant(nil),
                         bios9Data: .constant(nil),
+                        biosPS1Data: .constant(nil),
                         firmwareData: .constant(nil),
                         gbaBiosData: .constant(nil),
                         romData: $romData,
@@ -321,6 +338,37 @@ struct ContentView: View {
                         user: $user,
                         cloudService: $cloudService,
                         game: $gbcGame,
+                        isSoundOn: $isSoundOn,
+                        themeColor: $themeColor,
+                        gameName: $gameName,
+                        backupFile: $backupFile,
+                        gbBackupFile: $gbBackupFile,
+                        gameController: $gameController,
+                        audioManager: $audioManager,
+                        isRunning: $isRunning,
+                        workItem: $workItem,
+                        topImage: .constant(nil),
+                        bottomImage: .constant(nil),
+                        image: $gbcImage,
+                        isPaused: $isPaused,
+                        buttonDict: $buttonDict,
+                        renderingData: $renderingData,
+                        renderingDataBottom: $renderingDataBottom
+                    )
+                case "PS1GameView":
+                    GameView(
+                        isMenuPresented: $isMenuPresented,
+                        emulator: $emulator,
+                        bios7Data: .constant(nil),
+                        bios9Data: .constant(nil),
+                        biosPS1Data: $biosPS1Data,
+                        firmwareData: .constant(nil),
+                        gbaBiosData: .constant(nil),
+                        romData: $romData,
+                        gameUrl: $gameUrl,
+                        user: $user,
+                        cloudService: $cloudService,
+                        game: $ps1Game,
                         isSoundOn: $isSoundOn,
                         themeColor: $themeColor,
                         gameName: $gameName,

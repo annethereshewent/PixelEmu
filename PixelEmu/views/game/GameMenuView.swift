@@ -21,6 +21,8 @@ struct GameMenuView: View {
     @Binding var biosData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
+    @Binding var gameUrl: URL?
     @Binding var firmwareData: Data?
     @Binding var romData: Data?
     @Binding var shouldGoHome: Bool
@@ -161,8 +163,10 @@ struct GameMenuView: View {
                 biosData: $biosData,
                 bios7Data: $bios7Data,
                 bios9Data: $bios9Data,
+                biosPS1Data: $biosPS1Data,
                 firmwareData: $firmwareData,
-                romData: $romData
+                romData: $romData,
+                gameUrl: $gameUrl
             )
         }
         .sheet(isPresented: $isPalettePickerPresented) {

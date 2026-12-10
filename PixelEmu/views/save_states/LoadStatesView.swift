@@ -60,7 +60,7 @@ struct LoadStatesView: View {
             let romArr = Array(romData)
 
             romArr.withUnsafeBufferPointer { ptr in
-                emu.reloadRom(ptr)
+                try! emu.reloadRom(ptr)
             }
 
             workItem?.cancel()
@@ -140,7 +140,7 @@ struct LoadStatesView: View {
                 try! emu.hleFirmware()
             }
 
-            emu.reloadRom(romPtr)
+            try! emu.reloadRom(romPtr)
 
             workItem?.cancel()
             isRunning = true
@@ -176,6 +176,7 @@ struct LoadStatesView: View {
             case .gbc:
                 emulator = GBCEmulatorWrapper(emu: GBCMobileEmulator())
                 try loadGbState(saveState: saveState, selectedGame.type)
+            case .ps1: break // TODO: load save state for PS1
             }
         }
     }
@@ -223,6 +224,7 @@ struct LoadStatesView: View {
                                     currentState: $currentState)
                             }
                         }
+                    case .ps1: Text("TODO: PS1 LoadStateEntryView")
                     }
                 }
             }

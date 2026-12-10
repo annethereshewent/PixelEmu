@@ -9,18 +9,21 @@ import DSEmulatorMobile
 import Foundation
 import GBAEmulatorMobile
 import GBCEmulatorMobile
+import PSXMacIOSEmulator
+import MetalKit
 
 protocol EmulatorWrapper {
     func setPaused(_ paused: Bool)
     func stepFrame()
-    func createSaveState() -> UnsafePointer<UInt8>?
-    func compressedLength() -> UInt
+    func createSaveState() throws -> UnsafePointer<UInt8>?
+    func createSaveStatePS1() throws -> Data
+    func compressedLength() throws -> UInt
     func hasSaved() -> Bool
     func setSaved(_ value: Bool) throws
     func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>)
         throws
-    func backupPointer() -> UnsafePointer<UInt8>
-    func backupLength() -> UInt
+    func backupPointer() throws -> UnsafePointer<UInt8>
+    func backupLength() throws -> UInt
     func updateInput(_ button: PressedButton, _ value: Bool)
     func updateAudioBuffer(_ ptr: UnsafeBufferPointer<Float>) throws
     func getGameCode() throws -> UInt32
@@ -37,7 +40,7 @@ protocol EmulatorWrapper {
     func releaseScreen() throws
     func touchScreenController(_ x: Float, _ y: Float) throws
     func loadSaveState(_ ptr: UnsafeBufferPointer<UInt8>)
-    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>)
+    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) throws
     func reloadFirmware(_ ptr: UnsafeBufferPointer<UInt8>) throws
     func hleFirmware() throws
     func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws
@@ -46,13 +49,15 @@ protocol EmulatorWrapper {
     func loadSave(_ ptr: UnsafeBufferPointer<UInt8>) throws
     func hasSamples() -> Bool
     func popSample() throws -> Float
-    func setPausedAudio(_ value: Bool)
+    func setPausedAudio(_ value: Bool) throws
     func setPalette(_ value: UInt) throws
     func loadRtc(_ json: String) throws
     func fetchRtc() throws -> String
     func isRtcDirty() -> Bool
     func clearRtcDirty() throws
     func hasRtc() -> Bool
+    func loadPath(path: String) throws
+    func drainSamples() throws -> Array<Int16>
 }
 
 class DSEmulatorWrapper: EmulatorWrapper {
@@ -62,8 +67,20 @@ class DSEmulatorWrapper: EmulatorWrapper {
         self.emu = emu
     }
 
+    func drainSamples() throws -> Array<Int16> {
+        throw "not implemented"
+    }
+
+    func loadPath(path: String) throws {
+        throw "not implemented"
+    }
+
     func hasRtc() -> Bool {
         return false
+    }
+
+    func createSaveStatePS1() throws -> Data {
+        throw "not implemented"
     }
 
     func fetchRtc() throws -> String {
@@ -118,11 +135,11 @@ class DSEmulatorWrapper: EmulatorWrapper {
         return emu.createSaveState()
     }
 
-    func backupPointer() -> UnsafePointer<UInt8> {
+    func backupPointer() throws -> UnsafePointer<UInt8> {
         return emu.backupPointer()
     }
 
-    func backupLength() -> UInt {
+    func backupLength() throws -> UInt {
         return emu.backupLength()
     }
 
@@ -134,7 +151,7 @@ class DSEmulatorWrapper: EmulatorWrapper {
         emu.stepFrame()
     }
 
-    func compressedLength() -> UInt {
+    func compressedLength() throws -> UInt {
         return emu.compressedLength()
     }
 
@@ -197,7 +214,7 @@ class DSEmulatorWrapper: EmulatorWrapper {
         emu.loadSaveState(ptr)
     }
 
-    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) {
+    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) throws {
         emu.reloadRom(ptr)
     }
 
@@ -218,7 +235,7 @@ class DSEmulatorWrapper: EmulatorWrapper {
         throw "not implemented"
     }
 
-    func setPausedAudio(_ value: Bool) {
+    func setPausedAudio(_ value: Bool) throws {
         emu.setPausedAudio(value)
     }
 }
@@ -228,6 +245,23 @@ class GBAEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBAEmulator) {
         self.emu = emu
+    }
+
+    func drainSamples() throws -> Array<Int16> {
+        throw "not implemented"
+    }
+
+
+    func loadBiosPath(path: String) throws {
+        throw "not implemented"
+    }
+
+    func loadPath(path: String) throws {
+        throw "not implemented"
+    }
+
+    func createSaveStatePS1() throws -> Data {
+        throw "not implemented"
     }
 
     func fetchRtc() throws -> String {
@@ -278,15 +312,15 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         return emu.getPicturePtr()
     }
 
-    func createSaveState() -> UnsafePointer<UInt8>? {
+    func createSaveState() throws -> UnsafePointer<UInt8>? {
         return emu.createSaveState()
     }
 
-    func backupPointer() -> UnsafePointer<UInt8> {
+    func backupPointer() throws -> UnsafePointer<UInt8>  {
         return emu.backupFilePointer()
     }
 
-    func backupLength() -> UInt {
+    func backupLength() throws -> UInt {
         return emu.backupFileSize()
     }
 
@@ -298,7 +332,7 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         emu.stepFrame()
     }
 
-    func compressedLength() -> UInt {
+    func compressedLength() throws -> UInt {
         return emu.compressedLength()
     }
 
@@ -368,7 +402,7 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         emu.loadSaveState(ptr)
     }
 
-    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) {
+    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) throws {
         emu.reloadRom(ptr)
     }
 
@@ -388,7 +422,7 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         emu.loadSave(ptr)
     }
 
-    func setPausedAudio(_ value: Bool) {
+    func setPausedAudio(_ value: Bool) throws {
         emu.setPausedAudio(value)
     }
 }
@@ -398,6 +432,23 @@ class GBCEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBCMobileEmulator) {
         self.emu = emu
+    }
+
+    func drainSamples() throws -> Array<Int16> {
+        throw "not implemented"
+    }
+
+
+    func loadBiosPath(path: String) throws {
+        throw "not implemented"
+    }
+
+    func loadPath(path: String) throws {
+        throw "not implemented"
+    }
+
+    func createSaveStatePS1() throws -> Data {
+        throw "not implemented"
     }
 
     func setPalette(_ value: UInt) {
@@ -448,7 +499,7 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         return emu.getScreen()
     }
 
-    func createSaveState() -> UnsafePointer<UInt8>? {
+    func createSaveState() throws -> UnsafePointer<UInt8>? {
         return emu.createSaveState()
     }
 
@@ -456,7 +507,7 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         return emu.saveGame()
     }
 
-    func backupLength() -> UInt {
+    func backupLength() throws -> UInt {
         return emu.getSaveLength()
     }
 
@@ -468,7 +519,7 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         emu.stepFrame()
     }
 
-    func compressedLength() -> UInt {
+    func compressedLength() throws -> UInt {
         return emu.saveStateLength()
     }
 
@@ -537,7 +588,7 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         emu.loadSaveState(ptr)
     }
 
-    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) {
+    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) throws {
         emu.reloadRom(ptr)
     }
 
@@ -557,7 +608,195 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         emu.loadSave(ptr)
     }
 
-    func setPausedAudio(_ value: Bool) {
+    func setPausedAudio(_ value: Bool) throws {
         emu.setPausedAudio(value)
+    }
+}
+
+
+class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
+    // will be initialized when metal layer is available
+    var emu: PsxMacIOSEmulator
+    var layer: CAMetalLayer
+
+    init(layer: CAMetalLayer) {
+        self.layer = layer
+
+        let ptr = Unmanaged.passUnretained(self.layer).toOpaque()
+
+        self.emu = PsxMacIOSEmulator(ptr)
+    }
+
+    func setPalette(_ value: UInt) throws {
+        throw "not implemented"
+    }
+
+    func hasRtc() -> Bool {
+        return false
+    }
+
+    func fetchRtc() throws -> String {
+        throw "not implemented"
+    }
+
+    func loadRtc(_ json: String) throws {
+        throw "not implemented"
+    }
+
+    func isRtcDirty() -> Bool {
+        return false
+    }
+
+    func clearRtcDirty() throws {
+        throw "not implemented"
+    }
+
+    func hasSamples() -> Bool {
+        return false
+    }
+
+    func popSample() throws -> Float {
+        throw "not implemented"
+    }
+
+    func loadIcon() throws {
+        throw "not implemented"
+    }
+
+    func getGameIconPointer() throws -> UnsafePointer<UInt8> {
+        throw "not implemented"
+    }
+
+    func isTopA() -> Bool {
+        return false
+    }
+
+    func getPicturePtr() throws -> UnsafePointer<UInt8> {
+        throw "not implemented"
+    }
+
+    func createSaveState() throws -> UnsafePointer<UInt8>? {
+        throw "not implemented"
+    }
+
+    func createSaveStatePS1() -> Data {
+        return Data(Array(emu.saveState()))
+    }
+
+    func backupPointer() throws -> UnsafePointer<UInt8> {
+        throw "not implemented"
+    }
+
+    func backupLength() throws -> UInt {
+        throw "not implemented"
+    }
+
+    func setPaused(_ paused: Bool) {
+        emu.setPaused(paused)
+    }
+
+    func stepFrame() {
+        emu.stepFrame()
+    }
+
+    func compressedLength() throws -> UInt {
+        throw "not implemented"
+    }
+
+    func hasSaved() -> Bool {
+        return false
+    }
+
+    func setSaved(_ value: Bool) throws {
+        throw "not implemented"
+    }
+
+    func setBackup(_ save_type: String, _ ram_capacity: UInt, _ bytes: UnsafeBufferPointer<UInt8>)
+        throws
+    {
+        throw "not implemented"
+    }
+
+    func updateInput(_ button: PressedButton, _ value: Bool) {
+        emu.updateInput(UInt(button.rawValue), value)
+    }
+
+    func updateAudioBuffer(_ ptr: UnsafeBufferPointer<Float>) throws {
+        throw "not implemented"
+    }
+
+    func getGameCode() throws -> UInt32 {
+        throw "not implemented"
+    }
+
+    func load(_ ptr: UnsafeBufferPointer<UInt8>) throws {
+        throw "not implemented"
+    }
+
+    func loadPath(path: String) throws {
+        emu.loadRom(path)
+    }
+
+    func loadBios(_ ptr: UnsafeBufferPointer<UInt8>) {
+        emu.loadBiosBytes(ptr)
+    }
+    func getEngineAPicturePointer() throws -> UnsafePointer<UInt8> {
+        throw "not implemented"
+    }
+    func getEngineBPicturePointer() throws -> UnsafePointer<UInt8> {
+        throw "not implemented"
+    }
+    func audioBufferLength() throws -> UInt {
+        throw "not implemented"
+    }
+    func audioBufferPtr() throws -> UnsafePointer<Float> {
+        throw "not implemented"
+    }
+
+    func touchScreen(_ x: UInt16, _ y: UInt16) throws {
+        throw "not implemented"
+    }
+
+    func pressScreen() throws {
+        throw "not implemented"
+    }
+
+    func releaseScreen() throws {
+        throw "not implemented"
+    }
+    func touchScreenController(_ x: Float, _ y: Float) throws {
+        throw "not implemented"
+    }
+
+    func loadSaveState(_ ptr: UnsafeBufferPointer<UInt8>) {
+        emu.loadState(ptr)
+    }
+
+    func reloadRom(_ ptr: UnsafeBufferPointer<UInt8>) throws {
+        throw "not implemented"
+    }
+
+    func reloadFirmware(_ ptr: UnsafeBufferPointer<UInt8>) throws {
+        throw "not implemented"
+    }
+
+    func hleFirmware() throws {
+        throw "not implemented"
+    }
+    func reloadBios(_ bios7: UnsafeBufferPointer<UInt8>, _ bios9: UnsafeBufferPointer<UInt8>) throws
+    {
+        throw "not implemented"
+    }
+
+    func loadSave(_ ptr: UnsafeBufferPointer<UInt8>) throws {
+        emu.setMemoryBytes(ptr)
+    }
+
+    func setPausedAudio(_ value: Bool) throws {
+        throw "not implemented"
+    }
+
+    func drainSamples() throws -> Array<Int16> {
+        return Array(emu.drainSamples())
     }
 }

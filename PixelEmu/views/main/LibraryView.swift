@@ -36,6 +36,7 @@ struct LibraryView: View {
     @Binding var game: (any Playable)?
     @Binding var gbaGame: (any Playable)?
     @Binding var gbcGame: (any Playable)?
+    @Binding var ps1Game: (any Playable)?
     @Binding var themeColor: Color
     @Binding var isPaused: Bool
     @Binding var currentLibrary: String
@@ -65,6 +66,7 @@ struct LibraryView: View {
                 ) {
                     game = nil
                     gbaGame = nil
+                    ps1Game = nil
                 }
                 .tag("gbc")
                 MainLibraryView(
@@ -88,6 +90,7 @@ struct LibraryView: View {
                 ) {
                     game = nil
                     gbcGame = nil
+                    ps1Game = nil
                 }
                 .tag("gba")
                 MainLibraryView(
@@ -111,8 +114,33 @@ struct LibraryView: View {
                 ) {
                     gbcGame = nil
                     gbaGame = nil
+                    ps1Game = nil
                 }
                 .tag("nds")
+                MainLibraryView(
+                    gameType: .ps1,
+                    recentColor: $recentColor,
+                    allColor: $allColor,
+                    filter: $filter,
+                    romData: $romData,
+                    gbaBiosData: $gbaBiosData,
+                    bios7Data: $bios7Data,
+                    bios9Data: $bios9Data,
+                    firmwareData: $firmwareData,
+                    isRunning: $isRunning,
+                    workItem: $workItem,
+                    emulator: $emulator,
+                    gameUrl: $gameUrl,
+                    path: $path,
+                    game: $ps1Game,
+                    themeColor: $themeColor,
+                    isPaused: $isPaused
+                ) {
+                    gbcGame = nil
+                    gbaGame = nil
+                    game = nil
+                }
+                .tag("ps1")
             }.tabViewStyle(.page)
 
         }

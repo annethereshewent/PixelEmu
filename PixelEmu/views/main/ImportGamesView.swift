@@ -27,6 +27,8 @@ struct ImportGamesView: View {
     let gbType = UTType(filenameExtension: "gb", conformingTo: .data)
     let gbcType = UTType(filenameExtension: "gbc", conformingTo: .data)
     let zipType = UTType(filenameExtension: "zip", conformingTo: .data)
+    let binType = UTType(filenameExtension: "bin", conformingTo: .data)
+    let cueType = UTType(filenameExtension: "cue", conformingTo: .data)
 
     @Binding var romData: Data?
     @Binding var bios7Data: Data?
@@ -42,6 +44,29 @@ struct ImportGamesView: View {
     @Binding var loading: Bool
 
     @Binding var currentLibrary: String
+
+    private func storePs1Game(
+        emu: (any EmulatorWrapper)?,
+        url: URL,
+        gameName: String
+    ) async {
+        if var game = PS1Game.storeGame(
+            gameName: gameName,
+            // TODO: is this even needed
+            data: Data(),
+            url: url,
+            isZip: false
+        ) {
+            if !gameNamesSet.contains(game.gameName) {
+                if let artwork = await artworkService.fetchArtwork(for: game.gameName, systemId: PS1_ID) {
+                    game.albumArt = artwork
+                }
+                print("inserting game into db")
+                context.insert(game as! PS1Game)
+                gameNamesSet.insert(game.gameName)
+            }
+        }
+    }
 
     private func storeGBAGame(
         data: Data,
@@ -150,7 +175,7 @@ struct ImportGamesView: View {
                                 emu: MobileEmulator(bios7Bytes, bios9Bytes, firmwareBytes, romPtr))
                         }
                     } else {
-                        emu?.reloadRom(romPtr)
+                        try! emu?.reloadRom(romPtr)
                     }
 
                     try! emu?.loadIcon()
@@ -239,7 +264,7 @@ struct ImportGamesView: View {
                 HStack {
                     Image("Import Cartridge")
                         .foregroundColor(themeColor)
-                    Text(".nds, .gba, .gbc, and .gb supported")
+                    Text(".nds, .gba, .gbc, .gb,  .bin, .cue")
                         .frame(width: 200, height: 60)
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.custom("Departure Mono", size: 20))
@@ -264,7 +289,7 @@ struct ImportGamesView: View {
             .foregroundColor(Colors.primaryColor)
             .fileImporter(
                 isPresented: $showRomDialog,
-                allowedContentTypes: [ndsType!, gbaType!, gbType!, gbcType!, zipType!],
+                allowedContentTypes: [ndsType!, gbaType!, gbType!, gbcType!, binType!, cueType!, zipType!],
                 allowsMultipleSelection: true
             ) { result in
                 var emu: (any EmulatorWrapper)?
@@ -308,8 +333,10 @@ struct ImportGamesView: View {
                                             isZip = true
                                             (actualUrl, data) = await unzipGame(
                                                 url: url, appSupportUrl: appSupportUrl)
-                                        } else {
+                                        } else if !["bin", "cue"].contains(url.pathExtension.lowercased()) {
                                             data = try Data(contentsOf: url)
+                                            actualUrl = url
+                                        } else {
                                             actualUrl = url
                                         }
 
@@ -368,6 +395,12 @@ struct ImportGamesView: View {
                                                 gameName: gameName,
                                                 isZip
                                             )
+                                        case "bin":
+                                            await storePs1Game(
+                                                emu: emu,
+                                                url: actualUrl,
+                                                gameName: gameName,
+                                            )
                                         default: break
                                         }
 
@@ -387,6 +420,8 @@ struct ImportGamesView: View {
 
                     if current == "gb" {
                         current = "gbc"
+                    } else if ["bin", "cue"].contains(current) {
+                        current = "ps1"
                     }
                     currentLibrary = current
 

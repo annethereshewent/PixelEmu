@@ -10,7 +10,9 @@ import GBAEmulatorMobile
 import GBCEmulatorMobile
 import GameController
 import GoogleSignIn
+import PSXMacIOSEmulator
 import SwiftUI
+import SwiftData
 
 struct GameView: View {
     @Environment(\.presentationMode) var presentationMode
@@ -39,10 +41,13 @@ struct GameView: View {
 
     @State private var controller: GCController? = GCController.controllers().first
 
+    @State private var ps1View: PS1UIView? = nil
+
     @Binding var isMenuPresented: Bool
     @Binding var emulator: (any EmulatorWrapper)?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var gbaBiosData: Data?
     @Binding var romData: Data?
@@ -91,6 +96,7 @@ struct GameView: View {
         case .gba: GBA_SCREEN_WIDTH
         case .gbc: GBC_SCREEN_WIDTH
         case .nds: NDS_SCREEN_WIDTH
+        case .ps1: PS1_SCREEN_WIDTH
         }
     }
 
@@ -99,6 +105,7 @@ struct GameView: View {
         case .gba: GBA_SCREEN_HEIGHT
         case .gbc: GBC_SCREEN_HEIGHT
         case .nds: NDS_SCREEN_HEIGHT
+        case .ps1: PS1_SCREEN_HEIGHT
         }
     }
 
@@ -163,6 +170,8 @@ struct GameView: View {
                             try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
                         case .gba, .gbc:
                             try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
+                        case .ps1:
+                            print("TODO: PS1 save states")
                         }
                     } catch {
                         print(error)
@@ -180,29 +189,34 @@ struct GameView: View {
                     quickSaveLoadKeyPressed = true
 
                     if let emu = emulator {
-                        let dataPtr = emu.createSaveState()
-                        let dataSize = emu.compressedLength()
+                        if game.type != .ps1 {
+                            let dataPtr = try! emu.createSaveState()
+                            let dataSize = try! emu.compressedLength()
 
-                        let bufferPtr = UnsafeBufferPointer(start: dataPtr, count: Int(dataSize))
-                        let data = Data(bufferPtr)
+                            let bufferPtr = UnsafeBufferPointer(start: dataPtr, count: Int(dataSize))
+                            let data = Data(bufferPtr)
 
-                        do {
-                            switch game.type {
-                            case .nds:
-                                try stateManager?.createNdsSaveState(
-                                    data: data, saveName: "quick_save.save",
-                                    timestamp: Int(Date().timeIntervalSince1970))
-                            case .gba, .gbc:
-                                try stateManager?.createGbSaveState(
-                                    data: data, saveName: "quick_save.save",
-                                    timestamp: Int(Date().timeIntervalSince1970))
+                            do {
+                                switch game.type {
+                                case .nds:
+                                    try stateManager?.createNdsSaveState(
+                                        data: data, saveName: "quick_save.save",
+                                        timestamp: Int(Date().timeIntervalSince1970))
+                                case .gba, .gbc:
+                                    try stateManager?.createGbSaveState(
+                                        data: data, saveName: "quick_save.save",
+                                        timestamp: Int(Date().timeIntervalSince1970))
+                                case .ps1: break // this will be handled in the else block below
+                                }
+                            } catch {
+                                print(error)
                             }
-                        } catch {
-                            print(error)
-                        }
 
-                        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
-                            quickSaveLoadKeyPressed = false
+                            Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
+                                quickSaveLoadKeyPressed = false
+                            }
+                        } else {
+                            // TODO: PS1 quick load save state
                         }
                     }
                 }
@@ -228,6 +242,7 @@ struct GameView: View {
                     case .nds: saveType = .nds
                     case .gbc: saveType = .gbc
                     case .gba: saveType = .gba
+                    case .ps1: saveType = .ps1
                     }
                     saveGame(saveType: saveType)
                 }
@@ -237,8 +252,8 @@ struct GameView: View {
 
     private func saveGame(saveType: SaveType) {
         if let emu = emulator {
-            let ptr = emu.backupPointer()
-            let backupLength = Int(emu.backupLength())
+            let ptr = try! emu.backupPointer()
+            let backupLength = try! Int(emu.backupLength())
 
             if let cloudService = cloudService {
                 if let url = gameUrl {
@@ -425,7 +440,7 @@ struct GameView: View {
                 let ptr = BackupFile.getPointer(saveData)
                 try! emu.loadSave(ptr)
             } else {
-                gbBackupFile = GBBackupFile(gameUrl: gameUrl, backupSize: Int(emu.backupLength()))
+                gbBackupFile = GBBackupFile(gameUrl: gameUrl, backupSize: Int(try! emu.backupLength()))
 
                 if let ptr = gbBackupFile!.createBackupFile() {
                     try! emu.loadSave(ptr)
@@ -451,10 +466,13 @@ struct GameView: View {
     }
 
     private func run() async {
-        let romArr: [UInt8] = Array(romData!)
         var romPtr: UnsafeBufferPointer<UInt8>? = nil
-        romArr.withUnsafeBufferPointer { ptr in
-            romPtr = ptr
+        if game.type != .ps1 {
+            let romArr = Array(romData!)
+
+            romArr.withUnsafeBufferPointer { ptr in
+                romPtr = ptr
+            }
         }
 
         if emulator == nil {
@@ -491,7 +509,8 @@ struct GameView: View {
                         bios9Ptr!,
                         firmwarePtr!,
                         romPtr!
-                    ))
+                    )
+                )
             case .gba:
                 let biosArr = Array(gbaBiosData!)
                 var biosPtr: UnsafeBufferPointer<UInt8>!
@@ -509,6 +528,27 @@ struct GameView: View {
                     emulator = GBCEmulatorWrapper(emu: GBCMobileEmulator())
 
                     try! emulator!.load(romPtr)
+                }
+            case .ps1:
+                // return back to the screen if required bios data is not there.
+                guard let biosPS1Data = biosPS1Data else {
+                    presentationMode.wrappedValue.dismiss()
+                    return
+                }
+                ps1View = PS1UIView(frame: .zero)
+
+                emulator = PS1EmulatorWrapper(layer: ps1View!.metalLayer)
+
+                if let url = gameUrl {
+                    let biosArr = Array(biosPS1Data)
+                    var biosPtr: UnsafeBufferPointer<UInt8>!
+
+                    biosArr.withUnsafeBufferPointer { ptr in
+                        biosPtr = ptr
+                    }
+
+                    try! emulator!.loadBios(biosPtr)
+                    try! emulator!.loadPath(path: url.path)
                 }
             }
 
@@ -528,7 +568,9 @@ struct GameView: View {
                 biosData: gbaBiosData,
                 bios7Data: bios7Data,
                 bios9Data: bios9Data,
-                romData: romData!,
+                biosPS1Data: biosPS1Data,
+                gameUrl: gameUrl,
+                romData: romData,
                 firmwareData: firmwareData
             )
         }
@@ -544,6 +586,7 @@ struct GameView: View {
                     await loadRtc()
                     loading = false
                 }
+            case .ps1: print("TODO: load PS1 memory card")
             }
             isRunning = true
 
@@ -643,6 +686,7 @@ struct GameView: View {
                                 audioManager?.updateBuffer(samples: audioSamples)
                             }
                             break
+                        case .ps1: print("TODO: handle ps1 audio")
                         }
                     }
 
@@ -709,6 +753,7 @@ struct GameView: View {
                         }
 
                         renderingData.framebuffer = arrCopy
+                    case .ps1: break
                     }
 
                     checkSaves()
@@ -765,6 +810,8 @@ struct GameView: View {
             biosData: gbaBiosData,
             bios7Data: bios7Data,
             bios9Data: bios9Data,
+            biosPS1Data: biosPS1Data,
+            gameUrl: gameUrl,
             romData: romData!,
             firmwareData: firmwareData
         )
@@ -881,6 +928,10 @@ struct GameView: View {
                                 shouldGoHome: $shouldGoHome
                             )
                         }
+                    case .ps1:
+                        if let ps1View = ps1View {
+                            PS1View(view: ps1View)
+                        }
                     }
                 }
             } else {
@@ -907,6 +958,8 @@ struct GameView: View {
                     biosData: $gbaBiosData,
                     bios7Data: $bios7Data,
                     bios9Data: $bios9Data,
+                    biosPS1Data: $biosPS1Data,
+                    gameUrl: $gameUrl,
                     firmwareData: $firmwareData,
                     romData: $romData,
                     shouldGoHome: $shouldGoHome,

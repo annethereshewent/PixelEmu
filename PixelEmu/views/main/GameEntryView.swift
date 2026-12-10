@@ -18,6 +18,7 @@ struct GameEntryView: View {
         case .nds: return "NDS"
         case .gba: return "GBA"
         case .gbc: return "GBC"
+        case .ps1: return "PS1"
         }
     }
 
@@ -36,6 +37,10 @@ struct GameEntryView: View {
                 return game.gameName.replacing(".gb", with: "")
             } else if game.gameName.hasSuffix(".gbc") {
                 return game.gameName.replacing(".gbc", with: "")
+            }
+        case .ps1:
+            if game.gameName.hasSuffix(".bin") {
+                return game.gameName.replacing(".bin", with: "")
             }
         }
 

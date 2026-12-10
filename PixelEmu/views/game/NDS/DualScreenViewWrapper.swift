@@ -160,7 +160,7 @@ struct DualScreenViewWrapper: View {
 
                                     isSoundOn = !manager.playerPaused
 
-                                    emulator!.setPausedAudio(manager.playerPaused)
+                                    try! emulator!.setPausedAudio(manager.playerPaused)
 
                                     let defaults = UserDefaults.standard
 

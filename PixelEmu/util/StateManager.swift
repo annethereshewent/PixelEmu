@@ -15,10 +15,12 @@ class StateManager {
     private var game: any Playable
     private let context: ModelContext
 
+    private let gameUrl: URL?
+    private let biosPS1Data: Data?
     private let biosData: Data?
     private let bios7Data: Data?
     private let bios9Data: Data?
-    private let romData: Data
+    private let romData: Data?
     private let firmwareData: Data?
 
     init(
@@ -28,7 +30,9 @@ class StateManager {
         biosData: Data?,
         bios7Data: Data?,
         bios9Data: Data?,
-        romData: Data,
+        biosPS1Data: Data?,
+        gameUrl: URL?,
+        romData: Data?,
         firmwareData: Data?
     ) {
         self.emu = emu
@@ -38,8 +42,10 @@ class StateManager {
         self.biosData = biosData
         self.bios7Data = bios7Data
         self.bios9Data = bios9Data
+        self.biosPS1Data = biosPS1Data
         self.romData = romData
         self.firmwareData = firmwareData
+        self.gameUrl = gameUrl
     }
 
     func saveGbState(
@@ -247,7 +253,7 @@ class StateManager {
                     bios9Ptr = ptr
                 }
 
-                let romArr = Array(romData)
+                let romArr = Array(romData!)
 
                 romArr.withUnsafeBufferPointer { ptr in
                     romPtr = ptr
@@ -268,7 +274,7 @@ class StateManager {
                 } else {
                     try! emu.hleFirmware()
                 }
-                emu.reloadRom(romPtr)
+                try! emu.reloadRom(romPtr)
             }
         }
     }
@@ -279,6 +285,7 @@ class StateManager {
             try loadNdsSaveState(
                 currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
         case .gba, .gbc: try loadGbSaveState(currentState: currentState, isQuickSave: isQuickSave)
+        case .ps1: break // TODO loadSaveState for PS1
         }
     }
 
@@ -335,7 +342,7 @@ class StateManager {
                 var biosPtr: UnsafeBufferPointer<UInt8>!
                 var romPtr: UnsafeBufferPointer<UInt8>!
 
-                Array(romData).withUnsafeBufferPointer { ptr in
+                Array(romData!).withUnsafeBufferPointer { ptr in
                     romPtr = ptr
                 }
 
@@ -349,7 +356,7 @@ class StateManager {
                     try! emu.loadBios(biosPtr)
                 }
 
-                emu.reloadRom(romPtr)
+                try! emu.reloadRom(romPtr)
             }
         }
     }

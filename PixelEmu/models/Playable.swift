@@ -10,12 +10,14 @@ enum GameType {
     case nds
     case gba
     case gbc
+    case ps1
 
     func getConsoleName() -> String {
         switch self {
         case .gba: return "GBA"
         case .nds: return "NDS"
         case .gbc: return "GBC"
+        case .ps1: return "PS1"
         }
     }
 }

@@ -12,6 +12,7 @@ enum SaveType {
     case nds
     case gba
     case gbc
+    case ps1
 }
 
 class CloudService {
@@ -19,6 +20,7 @@ class CloudService {
     private var dsFolderId: String? = nil
     private var gbaFolderId: String? = nil
     private var gbcFolderId: String? = nil
+    private var ps1FolderId: String? = nil
     private let jsonDecoder = JSONDecoder()
 
     private let googleBase = "https://www.googleapis.com"
@@ -78,6 +80,13 @@ class CloudService {
             return folderId
         }
         return await checkForFolder(folderName: "gbc-saves")
+    }
+
+    private func checkForPs1Folder() async -> String? {
+        if let folderId = self.ps1FolderId {
+            return folderId
+        }
+        return await checkForFolder(folderName: "rsx-cards")
     }
 
     private func checkForGbaFolder() async -> String? {
@@ -186,6 +195,7 @@ class CloudService {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
+            case .ps1: await self.checkForPs1Folder()
             }
         {
             let params = [URLQueryItem(name: "q", value: "parents in \"" + folderId + "\"")]
@@ -221,7 +231,7 @@ class CloudService {
                     switch saveType {
                     case .gba: game.gameName.replacing(".GBA", with: ".gba")
                     case .gbc: game.gameName.replacing(".gbc", with: ".gb")
-                    case .nds: game.gameName
+                    case .nds, .ps1: game.gameName
                     }
 
                 gameDictionary[gameName] = game
@@ -234,6 +244,7 @@ class CloudService {
                 case .nds: ".nds"
                 case .gba: ".gba"
                 case .gbc: ".gb"
+                case .ps1: ".bin"
                 }
 
             for file in driveResponse.files {
@@ -276,6 +287,7 @@ class CloudService {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
+            case .ps1: await self.checkForPs1Folder()
             }
         {
             if let driveResponse = await self.getSaveInfo(fileName, folderId) {
@@ -302,6 +314,7 @@ class CloudService {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
+            case .ps1: await self.checkForPs1Folder()
             }
         {
             if let driveResponse = await self.getSaveInfo(saveName, folderId) {
@@ -330,6 +343,7 @@ class CloudService {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
+            case .ps1: await self.checkForPs1Folder()
             }
         {
             if let driveResponse = await self.getSaveInfo(fileName, folderId) {
@@ -390,6 +404,11 @@ class CloudService {
                                 [
                                     URLQueryItem(name: "uploadType", value: "media"),
                                     URLQueryItem(name: "addParents", value: self.gbcFolderId),
+                                ]
+                            case .ps1:
+                                [
+                                    URLQueryItem(name: "uploadType", value: "media"),
+                                    URLQueryItem(name: "addParents", value: self.ps1FolderId),
                                 ]
                             }
 

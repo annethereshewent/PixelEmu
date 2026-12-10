@@ -169,12 +169,14 @@ struct GameEntryModal: View {
                     }
                     .padding(.top, 20)
 
+                    // TODO: refactor these and remove saveType since it's redundant. just keep game.type and pass it to downloadCloudSave
                     Button {
                         if let entry = entry {
                             switch entry.game.type {
                             case .gba: downloadCloudSave(saveType: .gba)
                             case .nds: downloadCloudSave(saveType: .nds)
                             case .gbc: downloadCloudSave(saveType: .gbc)
+                            case .ps1: downloadCloudSave(saveType: .ps1)
                             }
                         }
 
@@ -192,6 +194,7 @@ struct GameEntryModal: View {
                             case .gba: uploadSave(saveType: .gba)
                             case .nds: uploadSave(saveType: .nds)
                             case .gbc: uploadSave(saveType: .gbc)
+                            case .ps1: uploadSave(saveType: .ps1)
                             }
                         }
                     } label: {
@@ -208,6 +211,7 @@ struct GameEntryModal: View {
                         case .gba: deleteSave(saveType: .gba)
                         case .nds: deleteSave(saveType: .nds)
                         case .gbc: deleteSave(saveType: .gbc)
+                        case .ps1: deleteSave(saveType: .ps1)
                         }
                     }
                 } label: {
@@ -233,6 +237,7 @@ struct GameEntryModal: View {
                 case .nds: modifyCloudSave(result, saveType: .nds)
                 case .gba: modifyCloudSave(result, saveType: .gba)
                 case .gbc: modifyCloudSave(result, saveType: .gbc)
+                case .ps1: modifyCloudSave(result, saveType: .ps1)
                 }
             }
         }

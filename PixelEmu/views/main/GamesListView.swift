@@ -35,6 +35,7 @@ struct GamesListView: View {
     @Query private var games: [Game]
     @Query private var gbaGames: [GBAGame]
     @Query private var gbcGames: [GBCGame]
+    @Query private var ps1Games: [PS1Game]
 
     private var filteredGames: [any Playable] {
         var sortedGames: [any Playable] = []
@@ -46,6 +47,8 @@ struct GamesListView: View {
             sortedGames = gbaGames
         case .gbc:
             sortedGames = gbcGames
+        case .ps1:
+            sortedGames = ps1Games
         }
         switch filter {
         case .all:
@@ -126,6 +129,26 @@ struct GamesListView: View {
                 path: $path,
                 isPaused: $isPaused,
                 filteredGbcGames: filteredGames as! [GBCGame]?,
+                callback: callback
+            )
+        case .ps1:
+            GamesListViewInner(
+                gameType: gameType,
+                showGameError: $showGameError,
+                gameUrl: $gameUrl,
+                themeColor: $themeColor,
+                romData: $romData,
+                biosData: .constant(nil),
+                bios7Data: .constant(nil),
+                bios9Data: .constant(nil),
+                firmwareData: .constant(nil),
+                emulator: $emulator,
+                game: $game,
+                workItem: $workItem,
+                isRunning: $isRunning,
+                path: $path,
+                isPaused: $isPaused,
+                filteredPs1Games: filteredGames as! [PS1Game]?,
                 callback: callback
             )
         }

@@ -170,6 +170,7 @@ class BackupFile {
                     } else if game.gameName.contains(".gb") {
                         actualGameName = game.gameName.replacing(".gb", with: ".sav")
                     }
+                case .ps1: break
                 }
                 if actualGameName != "" {
                     gameDictionary[actualGameName] = game

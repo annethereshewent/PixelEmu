@@ -15,6 +15,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var gbaBiosData: Data?
     @Binding var loggedInCloud: Bool
@@ -25,6 +26,7 @@ struct SettingsView: View {
     @Binding var bios7Loaded: Bool
     @Binding var bios9Loaded: Bool
     @Binding var gbaBiosLoaded: Bool
+    @Binding var biosPS1Loaded: Bool
 
     @Binding var themeColor: Color
 
@@ -57,6 +59,10 @@ struct SettingsView: View {
             }
         case .gba:
             if let url = URL(string: "gba_bios.bin", relativeTo: location) {
+                try? data.write(to: url)
+            }
+        case .ps1:
+            if let url = URL(string: "ps1_bios.bin", relativeTo: location) {
                 try? data.write(to: url)
             }
         }
@@ -123,6 +129,24 @@ struct SettingsView: View {
                     .padding(.leading, 20)
                     Spacer()
                     if gbaBiosLoaded {
+                        Image(systemName: "checkmark")
+                            .foregroundColor(.green)
+                            .padding(.trailing, 20)
+                    }
+                }
+
+                Text("Required PS1 binary")
+                    .padding(.bottom, 20)
+                    .padding(.top, 20)
+
+                HStack {
+                    Button("Bios") {
+                        showFileBrowser = true
+                        currentFile = .ps1
+                    }
+                    .padding(.leading, 20)
+                    Spacer()
+                    if biosPS1Loaded {
                         Image(systemName: "checkmark")
                             .foregroundColor(.green)
                             .padding(.trailing, 20)
@@ -211,6 +235,11 @@ struct SettingsView: View {
                                 gbaBiosLoaded = true
 
                                 defaults.set(gbaBiosLoaded, forKey: "gbaBiosLoaded")
+                            case .ps1:
+                                biosPS1Data = data
+                                biosPS1Loaded = true
+
+                                defaults.set(biosPS1Loaded, forKey: "biosPS1Loaded")
                             }
                             if let location = try? FileManager.default.url(
                                 for: .applicationSupportDirectory,

@@ -7,3 +7,6 @@
 [submodule "external/gba-plus"]
 	path = external/gba-plus
 	url = git@github.com:annethereshewent/gba-plus.git
+[submodule "external/rsx-redux"]
+	path = external/rsx-redux
+	url = https://github.com/annethereshewent/rsx-redux

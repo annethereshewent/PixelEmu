@@ -146,7 +146,7 @@ struct GBScreenViewWrapper: View {
                                     manager.toggleAudio()
 
                                     isSoundOn = !manager.playerPaused
-                                    emulator.setPausedAudio(manager.playerPaused)
+                                    try! emulator.setPausedAudio(manager.playerPaused)
 
                                     let defaults = UserDefaults.standard
 
