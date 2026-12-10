@@ -931,6 +931,11 @@ struct GameView: View {
                     case .ps1:
                         if let ps1View = ps1View {
                             PS1View(view: ps1View)
+                                .aspectRatio(4.0 / 3.0, contentMode: .fit)
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, screenPadding)
+                            Spacer()
+                            Spacer()
                         }
                     }
                 }

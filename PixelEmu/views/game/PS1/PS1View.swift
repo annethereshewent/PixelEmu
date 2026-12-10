@@ -26,6 +26,15 @@ class PS1UIView: UIView {
         CAMetalLayer.self
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        metalLayer.drawableSize = CGSize(
+            width: bounds.width * contentScaleFactor,
+            height: bounds.height * contentScaleFactor
+        )
+    }
+
     var metalLayer: CAMetalLayer {
         layer as! CAMetalLayer
     }
