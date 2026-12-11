@@ -685,7 +685,10 @@ struct GameView: View {
                                 audioManager?.updateBuffer(samples: audioSamples)
                             }
                             break
-                        case .ps1: break // TODO: handle PS1 audio
+                        case .ps1:
+                            let samples = try! Array(emu.drainSamples()).map({ Float($0) / 32768.0 })
+
+                            audioManager?.updateBuffer(samples: samples)
                         }
                     }
 
