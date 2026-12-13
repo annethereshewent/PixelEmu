@@ -36,6 +36,8 @@ struct GamesListViewInner: View {
     @State private var ps1Game: PS1Game? = nil
     @State private var selectedPs1Game: PS1Game? = nil
 
+    @State private var showBiosError = false
+
     @State private var filteredGamesClosure: ((_ game: Game) -> Void)? = nil
     @State private var filteredGbcGamesClosure: ((_ game: GBCGame) -> Void)? = nil
     @State private var filteredGbaGamesClosure: ((_ game: GBAGame) -> Void)? = nil
@@ -48,6 +50,7 @@ struct GamesListViewInner: View {
     @Binding var biosData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var emulator: (any EmulatorWrapper)?
     @Binding var game: (any Playable)?
@@ -407,24 +410,28 @@ struct GamesListViewInner: View {
                     }
 
                     filteredPs1GamesClosure = { game in
-                        var isStale = false
-                        if let url = try? URL(
-                            resolvingBookmarkData: game.bookmark,
-                            options: [.withoutUI],
-                            relativeTo: nil,
-                            bookmarkDataIsStale: &isStale
-                        ) {
-                            if url.startAccessingSecurityScopedResource() {
-                                gameUrl = url
+                        if let biosPS1Data = biosPS1Data {
+                            var isStale = false
+                            if let url = try? URL(
+                                resolvingBookmarkData: game.bookmark,
+                                options: [.withoutUI],
+                                relativeTo: nil,
+                                bookmarkDataIsStale: &isStale
+                            ) {
+                                if url.startAccessingSecurityScopedResource() {
+                                    gameUrl = url
 
-                                let ps1Game = self.game as! PS1Game?
-                                if ps1Game != nil && ps1Game! == game {
-                                    updateLastPlayed()
-                                    showResumeDialog = true
-                                } else {
-                                    startNewGame(game)
+                                    let ps1Game = self.game as! PS1Game?
+                                    if ps1Game != nil && ps1Game! == game {
+                                        updateLastPlayed()
+                                        showResumeDialog = true
+                                    } else {
+                                        startNewGame(game)
+                                    }
                                 }
                             }
+                        } else {
+                            showBiosError = true
                         }
                     }
 
@@ -473,6 +480,13 @@ struct GamesListViewInner: View {
                     alertTitle: "Oops!",
                     text: "There was an error loading the specified game.",
                     showAlert: $showGameError,
+                    themeColor: $themeColor
+                )
+            } else if showBiosError {
+                AlertModal(
+                    alertTitle: "Oops!",
+                    text: "Please load the PS1 BIOS in settings to continue.",
+                    showAlert: $showBiosError,
                     themeColor: $themeColor
                 )
             }

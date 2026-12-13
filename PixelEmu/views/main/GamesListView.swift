@@ -17,6 +17,7 @@ struct GamesListView: View {
     @Binding var romData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var gbaBios: Data?
 
@@ -81,6 +82,7 @@ struct GamesListView: View {
                 biosData: .constant(nil),
                 bios7Data: $bios7Data,
                 bios9Data: $bios9Data,
+                biosPS1Data: .constant(nil),
                 firmwareData: $firmwareData,
                 emulator: $emulator,
                 game: $game,
@@ -101,6 +103,7 @@ struct GamesListView: View {
                 biosData: $gbaBios,
                 bios7Data: .constant(nil),
                 bios9Data: .constant(nil),
+                biosPS1Data: .constant(nil),
                 firmwareData: .constant(nil),
                 emulator: $emulator,
                 game: $game,
@@ -121,6 +124,7 @@ struct GamesListView: View {
                 biosData: .constant(nil),
                 bios7Data: .constant(nil),
                 bios9Data: .constant(nil),
+                biosPS1Data: .constant(nil),
                 firmwareData: .constant(nil),
                 emulator: $emulator,
                 game: $game,
@@ -141,6 +145,7 @@ struct GamesListView: View {
                 biosData: .constant(nil),
                 bios7Data: .constant(nil),
                 bios9Data: .constant(nil),
+                biosPS1Data: $biosPS1Data,
                 firmwareData: .constant(nil),
                 emulator: $emulator,
                 game: $game,

@@ -26,6 +26,7 @@ struct LibraryView: View {
     @Binding var romData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var gbaBiosData: Data?
     @Binding var firmwareData: Data?
     @Binding var isRunning: Bool
@@ -54,6 +55,7 @@ struct LibraryView: View {
                     gbaBiosData: .constant(nil),
                     bios7Data: .constant(nil),
                     bios9Data: .constant(nil),
+                    biosPS1Data: .constant(nil),
                     firmwareData: .constant(nil),
                     isRunning: $isRunning,
                     workItem: $workItem,
@@ -76,9 +78,10 @@ struct LibraryView: View {
                     filter: $filter,
                     romData: $romData,
                     gbaBiosData: $gbaBiosData,
-                    bios7Data: $bios7Data,
-                    bios9Data: $bios9Data,
-                    firmwareData: $firmwareData,
+                    bios7Data: .constant(nil),
+                    bios9Data: .constant(nil),
+                    biosPS1Data: .constant(nil),
+                    firmwareData: .constant(nil),
                     isRunning: $isRunning,
                     workItem: $workItem,
                     emulator: $emulator,
@@ -99,9 +102,10 @@ struct LibraryView: View {
                     allColor: $allColor,
                     filter: $filter,
                     romData: $romData,
-                    gbaBiosData: $gbaBiosData,
+                    gbaBiosData: .constant(nil),
                     bios7Data: $bios7Data,
                     bios9Data: $bios9Data,
+                    biosPS1Data: .constant(nil),
                     firmwareData: $firmwareData,
                     isRunning: $isRunning,
                     workItem: $workItem,
@@ -124,9 +128,10 @@ struct LibraryView: View {
                     filter: $filter,
                     romData: $romData,
                     gbaBiosData: $gbaBiosData,
-                    bios7Data: $bios7Data,
-                    bios9Data: $bios9Data,
-                    firmwareData: $firmwareData,
+                    bios7Data: .constant(nil),
+                    bios9Data: .constant(nil),
+                    biosPS1Data: $biosPS1Data,
+                    firmwareData: .constant(nil),
                     isRunning: $isRunning,
                     workItem: $workItem,
                     emulator: $emulator,

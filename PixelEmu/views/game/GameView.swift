@@ -529,16 +529,11 @@ struct GameView: View {
                     try! emulator!.load(romPtr)
                 }
             case .ps1:
-                // return back to the screen if required bios data is not there.
-                guard let biosPS1Data = biosPS1Data else {
-                    presentationMode.wrappedValue.dismiss()
-                    return
-                }
                 ps1View = PS1UIView(frame: .zero)
 
                 emulator = PS1EmulatorWrapper(layer: ps1View!.metalLayer)
 
-                if let url = gameUrl {
+                if let url = gameUrl, let biosPS1Data = biosPS1Data {
                     let biosArr = Array(biosPS1Data)
                     var biosPtr: UnsafeBufferPointer<UInt8>!
 

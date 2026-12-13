@@ -196,6 +196,7 @@ struct ContentView: View {
                             romData: $romData,
                             bios7Data: $bios7Data,
                             bios9Data: $bios9Data,
+                            biosPS1Data: $biosPS1Data,
                             gbaBiosData: $gbaBiosData,
                             firmwareData: $firmwareData,
                             isRunning: $isRunning,

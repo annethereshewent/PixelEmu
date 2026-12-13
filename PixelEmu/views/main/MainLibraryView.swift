@@ -21,6 +21,7 @@ struct MainLibraryView: View {
     @Binding var gbaBiosData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var isRunning: Bool
     @Binding var workItem: DispatchWorkItem?
@@ -76,6 +77,7 @@ struct MainLibraryView: View {
                 romData: $romData,
                 bios7Data: $bios7Data,
                 bios9Data: $bios9Data,
+                biosPS1Data: $biosPS1Data,
                 firmwareData: $firmwareData,
                 gbaBios: $gbaBiosData,
                 isRunning: $isRunning,
