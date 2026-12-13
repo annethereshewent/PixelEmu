@@ -176,7 +176,7 @@ struct LoadStatesView: View {
             case .gbc:
                 emulator = GBCEmulatorWrapper(emu: GBCMobileEmulator())
                 try loadGbState(saveState: saveState, selectedGame.type)
-            case .ps1: break // TODO: load save state for PS1
+            case .ps1: break  // TODO: load save state for PS1
             }
         }
     }

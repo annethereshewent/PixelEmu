@@ -76,9 +76,10 @@ class AudioManager {
         let mic = audioEngine.inputNode
         let micFormat = mic.inputFormat(forBus: 0)
 
-        guard let outputFormat = AVAudioFormat(
-            commonFormat: .pcmFormatFloat32, sampleRate: 44100.0, channels: 1,
-            interleaved: false),
+        guard
+            let outputFormat = AVAudioFormat(
+                commonFormat: .pcmFormatFloat32, sampleRate: 44100.0, channels: 1,
+                interleaved: false),
             let converter = AVAudioConverter(from: micFormat, to: outputFormat)
         else { return }
 

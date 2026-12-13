@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 12/8/26.
 //
 
-import SwiftUI
 import Foundation
 import MetalKit
+import SwiftUI
 
 struct PS1View: UIViewRepresentable {
     let view: PS1UIView
@@ -39,6 +39,3 @@ class PS1UIView: UIView {
         layer as! CAMetalLayer
     }
 }
-
-
-

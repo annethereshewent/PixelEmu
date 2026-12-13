@@ -18,7 +18,7 @@ struct NDS_PlusApp: App {
                     GBAGame.self,
                     GBASaveState.self,
                     GBCGame.self,
-                    PS1Game.self
+                    PS1Game.self,
                 ])
                 .environmentObject(OrientationInfo())
         }

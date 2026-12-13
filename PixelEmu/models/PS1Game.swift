@@ -29,7 +29,7 @@ class PS1Game: Playable {
     var saveStates: [SaveState]? = nil
     @Transient
     var gbcSaveStates: [GBCSaveState]? = nil
-    
+
     init(gameName: String, bookmark: Data, lastPlayed: Date) {
         self.gameName = gameName
         self.bookmark = bookmark

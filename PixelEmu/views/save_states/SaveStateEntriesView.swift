@@ -44,8 +44,11 @@ struct SaveStateEntriesView: View {
         // create a new save state
 
         if let emu = emulator {
-            if let dataPtr = try? emu.createSaveState(), let compressedLength = try? emu.compressedLength() {
-                let unsafeBufferPtr = UnsafeBufferPointer(start: dataPtr, count: Int(compressedLength))
+            if let dataPtr = try? emu.createSaveState(),
+                let compressedLength = try? emu.compressedLength()
+            {
+                let unsafeBufferPtr = UnsafeBufferPointer(
+                    start: dataPtr, count: Int(compressedLength))
 
                 let data = Data(unsafeBufferPtr)
 
@@ -121,7 +124,7 @@ struct SaveStateEntriesView: View {
                     game.gbcSaveStates?.remove(at: index)
                     context.delete(saveState as! GBCSaveState)
                 }
-            case .ps1: break // TODO:  delete PS1 save state
+            case .ps1: break  // TODO:  delete PS1 save state
             }
 
         }

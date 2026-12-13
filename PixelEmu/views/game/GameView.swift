@@ -11,8 +11,8 @@ import GBCEmulatorMobile
 import GameController
 import GoogleSignIn
 import PSXMacIOSEmulator
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct GameView: View {
     @Environment(\.presentationMode) var presentationMode
@@ -170,7 +170,7 @@ struct GameView: View {
                             try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
                         case .gba, .gbc:
                             try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
-                        case .ps1: break // TOOD: PS1 saves
+                        case .ps1: break  // TOOD: PS1 saves
                         }
                     } catch {
                         print(error)
@@ -192,7 +192,8 @@ struct GameView: View {
                             let dataPtr = try! emu.createSaveState()
                             let dataSize = try! emu.compressedLength()
 
-                            let bufferPtr = UnsafeBufferPointer(start: dataPtr, count: Int(dataSize))
+                            let bufferPtr = UnsafeBufferPointer(
+                                start: dataPtr, count: Int(dataSize))
                             let data = Data(bufferPtr)
 
                             do {
@@ -205,7 +206,7 @@ struct GameView: View {
                                     try stateManager?.createGbSaveState(
                                         data: data, saveName: "quick_save.save",
                                         timestamp: Int(Date().timeIntervalSince1970))
-                                case .ps1: break // this will be handled in the else block below
+                                case .ps1: break  // this will be handled in the else block below
                                 }
                             } catch {
                                 print(error)
@@ -439,7 +440,8 @@ struct GameView: View {
                 let ptr = BackupFile.getPointer(saveData)
                 try! emu.loadSave(ptr)
             } else {
-                gbBackupFile = GBBackupFile(gameUrl: gameUrl, backupSize: Int(try! emu.backupLength()))
+                gbBackupFile = GBBackupFile(
+                    gameUrl: gameUrl, backupSize: Int(try! emu.backupLength()))
 
                 if let ptr = gbBackupFile!.createBackupFile() {
                     try! emu.loadSave(ptr)
@@ -580,7 +582,7 @@ struct GameView: View {
                     await loadRtc()
                     loading = false
                 }
-            case .ps1: break // TODO: load PS1 memory card
+            case .ps1: break  // TODO: load PS1 memory card
             }
             isRunning = true
 
@@ -677,7 +679,8 @@ struct GameView: View {
                             }
                             break
                         case .ps1:
-                            let samples = try! Array(emu.drainSamples()).map({ Float($0) / 32768.0 })
+                            let samples = try! Array(emu.drainSamples()).map({ Float($0) / 32768.0 }
+                            )
 
                             audioManager?.updateBuffer(samples: samples)
                         }

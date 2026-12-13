@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 7/18/25.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct GamesListViewInner: View {
     @Environment(\.modelContext) private var context

@@ -9,8 +9,8 @@ import DSEmulatorMobile
 import Foundation
 import GBAEmulatorMobile
 import GBCEmulatorMobile
-import PSXMacIOSEmulator
 import MetalKit
+import PSXMacIOSEmulator
 
 protocol EmulatorWrapper {
     func setPaused(_ paused: Bool)
@@ -57,7 +57,7 @@ protocol EmulatorWrapper {
     func clearRtcDirty() throws
     func hasRtc() -> Bool
     func loadPath(path: String) throws
-    func drainSamples() throws -> Array<Int16>
+    func drainSamples() throws -> [Int16]
 }
 
 class DSEmulatorWrapper: EmulatorWrapper {
@@ -67,7 +67,7 @@ class DSEmulatorWrapper: EmulatorWrapper {
         self.emu = emu
     }
 
-    func drainSamples() throws -> Array<Int16> {
+    func drainSamples() throws -> [Int16] {
         throw "not implemented"
     }
 
@@ -247,10 +247,9 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         self.emu = emu
     }
 
-    func drainSamples() throws -> Array<Int16> {
+    func drainSamples() throws -> [Int16] {
         throw "not implemented"
     }
-
 
     func loadBiosPath(path: String) throws {
         throw "not implemented"
@@ -316,7 +315,7 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         return emu.createSaveState()
     }
 
-    func backupPointer() throws -> UnsafePointer<UInt8>  {
+    func backupPointer() throws -> UnsafePointer<UInt8> {
         return emu.backupFilePointer()
     }
 
@@ -434,10 +433,9 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         self.emu = emu
     }
 
-    func drainSamples() throws -> Array<Int16> {
+    func drainSamples() throws -> [Int16] {
         throw "not implemented"
     }
-
 
     func loadBiosPath(path: String) throws {
         throw "not implemented"
@@ -612,7 +610,6 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         emu.setPausedAudio(value)
     }
 }
-
 
 class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
     // will be initialized when metal layer is available
@@ -796,7 +793,7 @@ class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
         throw "not implemented"
     }
 
-    func drainSamples() throws -> Array<Int16> {
+    func drainSamples() throws -> [Int16] {
         return Array(emu.drainSamples())
     }
 }

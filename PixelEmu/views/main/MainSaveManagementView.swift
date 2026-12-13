@@ -105,7 +105,7 @@ struct MainSaveManagementView: View {
                                 {
                                     self.saveEntries = saveEntries
                                 }
-                            case .ps1: break // TODO
+                            case .ps1: break  // TODO
                             }
 
                         }
@@ -116,7 +116,7 @@ struct MainSaveManagementView: View {
                 case .nds: localSaves = BackupFile.getLocalSaves(games: games)
                 case .gba: localSaves = BackupFile.getLocalGBSaves(games: gbaGames, gameType: .gba)
                 case .gbc: localSaves = BackupFile.getLocalGBSaves(games: gbcGames, gameType: .gbc)
-                case .ps1: break // TODO: PS1 local memory card
+                case .ps1: break  // TODO: PS1 local memory card
                 }
             }
             .onTapGesture {

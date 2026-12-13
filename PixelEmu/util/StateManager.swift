@@ -285,7 +285,7 @@ class StateManager {
             try loadNdsSaveState(
                 currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
         case .gba, .gbc: try loadGbSaveState(currentState: currentState, isQuickSave: isQuickSave)
-        case .ps1: break // TODO loadSaveState for PS1
+        case .ps1: break  // TODO loadSaveState for PS1
         }
     }
 

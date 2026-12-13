@@ -58,7 +58,9 @@ struct ImportGamesView: View {
             isZip: false
         ) {
             if !gameNamesSet.contains(game.gameName) {
-                if let artwork = await artworkService.fetchArtwork(for: game.gameName, systemId: PS1_ID) {
+                if let artwork = await artworkService.fetchArtwork(
+                    for: game.gameName, systemId: PS1_ID)
+                {
                     game.albumArt = artwork
                 }
                 print("inserting game into db")
@@ -289,7 +291,9 @@ struct ImportGamesView: View {
             .foregroundColor(Colors.primaryColor)
             .fileImporter(
                 isPresented: $showRomDialog,
-                allowedContentTypes: [ndsType!, gbaType!, gbType!, gbcType!, binType!, cueType!, zipType!],
+                allowedContentTypes: [
+                    ndsType!, gbaType!, gbType!, gbcType!, binType!, cueType!, zipType!,
+                ],
                 allowsMultipleSelection: true
             ) { result in
                 var emu: (any EmulatorWrapper)?
@@ -333,7 +337,9 @@ struct ImportGamesView: View {
                                             isZip = true
                                             (actualUrl, data) = await unzipGame(
                                                 url: url, appSupportUrl: appSupportUrl)
-                                        } else if !["bin", "cue"].contains(url.pathExtension.lowercased()) {
+                                        } else if !["bin", "cue"].contains(
+                                            url.pathExtension.lowercased())
+                                        {
                                             data = try Data(contentsOf: url)
                                             actualUrl = url
                                         } else {
