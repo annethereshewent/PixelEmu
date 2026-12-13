@@ -12,8 +12,11 @@ let FRAME_LENGTH = 8192
 let NUM_SAMPLES = FRAME_LENGTH * 2
 
 class AudioManager {
+    // AVAudioSession is shared across games. Keep session and playback changes in order.
+    private static let audioQueue = DispatchQueue(label: "PixelEmu.audio", qos: .userInitiated)
+
     private let audioEngine = AVAudioEngine()
-    let audioNode = AVAudioPlayerNode()
+    private let audioNode = AVAudioPlayerNode()
     private let audioFormat = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)
     private var mic: AVAudioInputNode?
 
@@ -26,117 +29,106 @@ class AudioManager {
     private var micBuffer: [Float] = []
     private var samples: [Float] = [Float](repeating: 0.0, count: 4800)
 
-    private var sourceBuffer: AVAudioPCMBuffer!
+    private var isPlayerPaused = false
 
-    private var converter: AVAudioConverter!
-
-    var playerPaused: Bool = false
+    var playerPaused: Bool {
+        nslock.withLock { isPlayerPaused }
+    }
 
     var bufferPtr: UnsafeBufferPointer<Float>? = nil
 
-    var isRunning = true
+    func startAudio(withMicrophone: Bool) {
+        Self.audioQueue.async {
+            self.startAudioOnQueue(withMicrophone: withMicrophone)
+        }
+    }
 
-    func startAudio() {
+    private func startAudioOnQueue(withMicrophone: Bool) {
+        guard !audioNode.isPlaying else { return }
+
         do {
-            try AVAudioSession.sharedInstance().setPreferredIOBufferDuration(0.005)
-            try AVAudioSession.sharedInstance().setCategory(
-                .playAndRecord, options: [.allowAirPlay, .mixWithOthers])
-            try AVAudioSession.sharedInstance().setActive(true)
-            try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+            let session = AVAudioSession.sharedInstance()
+            try session.setPreferredIOBufferDuration(0.005)
+            try session.setCategory(.playAndRecord, options: [.allowAirPlay, .mixWithOthers])
+            try session.setActive(true)
+            try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+            try session.overrideOutputAudioPort(.speaker)
 
-            try AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
+            if audioNode.engine == nil {
+                audioEngine.attach(audioNode)
+                audioEngine.connect(audioNode, to: audioEngine.outputNode, format: audioFormat)
+            }
 
-            self.audioEngine.attach(self.audioNode)
-            self.audioEngine.connect(
-                self.audioNode, to: self.audioEngine.outputNode, format: self.audioFormat)
+            if withMicrophone && mic == nil {
+                installMicrophoneTap()
+            }
 
-            try self.audioEngine.start()
-
-            self.audioNode.play()
+            try audioEngine.start()
+            if !playerPaused {
+                audioNode.play()
+            }
         } catch {
             print(error)
         }
     }
 
-    func startMicrophoneAndAudio() {
-        do {
-            try AVAudioSession.sharedInstance().setPreferredIOBufferDuration(0.005)
-            try AVAudioSession.sharedInstance().setCategory(
-                .playAndRecord, options: [.allowAirPlay, .mixWithOthers])
-            try AVAudioSession.sharedInstance().setActive(true)
-            try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+    private func installMicrophoneTap() {
+        let mic = audioEngine.inputNode
+        let micFormat = mic.inputFormat(forBus: 0)
 
-            try AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
+        guard let outputFormat = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32, sampleRate: 44100.0, channels: 1,
+            interleaved: false),
+            let converter = AVAudioConverter(from: micFormat, to: outputFormat)
+        else { return }
 
-            self.audioEngine.attach(self.audioNode)
-            self.audioEngine.connect(
-                self.audioNode, to: self.audioEngine.outputNode, format: self.audioFormat)
-
-            mic = audioEngine.inputNode
-
-            let micFormat = mic!.inputFormat(forBus: 0)
-
-            sourceBuffer = AVAudioPCMBuffer(pcmFormat: micFormat, frameCapacity: 4096)
-
-            if let outputFormat = AVAudioFormat(
-                commonFormat: .pcmFormatFloat32, sampleRate: 44100.0, channels: 1,
-                interleaved: false)
+        mic.installTap(onBus: 0, bufferSize: 2048, format: micFormat) { [weak self] buffer, _ in
+            guard let self else { return }
+            if let outputBuffer = AVAudioPCMBuffer(
+                pcmFormat: converter.outputFormat, frameCapacity: buffer.frameCapacity)
             {
-                converter = AVAudioConverter(from: micFormat, to: outputFormat)
-            }
+                var error: NSError?
 
-            mic!.installTap(onBus: 0, bufferSize: 2048, format: micFormat) { (buffer, when) in
-                if !self.isRunning {
-                    self.mic!.removeTap(onBus: 0)
+                _ = converter.convert(to: outputBuffer, error: &error) { _, inputStatus in
+                    inputStatus.pointee = .haveData
+                    return buffer
                 }
-                if let outputBuffer = AVAudioPCMBuffer(
-                    pcmFormat: self.converter.outputFormat, frameCapacity: buffer.frameCapacity)
-                {
-                    var error: NSError?
+                let samples = Array(
+                    UnsafeBufferPointer(
+                        start: outputBuffer.floatChannelData![0],
+                        count: Int(outputBuffer.frameLength)))
 
-                    _ = self.converter.convert(to: outputBuffer, error: &error) {
-                        [unowned self] numberOfFrames, inputStatus in
-                        inputStatus.pointee = .haveData
-                        return buffer
-                    }
-                    let samples = Array(
-                        UnsafeBufferPointer(
-                            start: outputBuffer.floatChannelData![0],
-                            count: Int(outputBuffer.frameLength)))
-
-                    self.nslock.lock()
+                self.nslock.withLock {
                     self.micBuffer.append(contentsOf: samples)
-                    self.nslock.unlock()
                 }
             }
-
-            try self.audioEngine.start()
-
-            self.audioNode.play()
-        } catch {
-            print(error)
         }
+        self.mic = mic
     }
 
     func stopMicrophone() {
-        mic!.removeTap(onBus: 0)
+        Self.audioQueue.async {
+            guard let mic = self.mic else { return }
 
-        audioEngine.disconnectNodeOutput(audioEngine.inputNode)
-        audioEngine.disconnectNodeOutput(mic!)
+            mic.removeTap(onBus: 0)
+            self.audioEngine.stop()
+            self.audioEngine.disconnectNodeOutput(mic)
+            self.mic = nil
 
-        do {
-            try AVAudioSession.sharedInstance().setActive(false)
-        } catch {
-            print("Failed to update AVAudioSession: \(error)")
+            do {
+                try AVAudioSession.sharedInstance().setActive(false)
+            } catch {
+                print("Failed to update AVAudioSession: \(error)")
+            }
         }
     }
 
     func getBufferPtr() -> UnsafeBufferPointer<Float>? {
+        nslock.lock()
         if sampleIndex + micBuffer.count > samples.count {
             sampleIndex = 0
         }
 
-        nslock.lock()
         while micBuffer.count > 0 && sampleIndex < samples.count {
             samples[sampleIndex] = micBuffer.removeFirst()
             sampleIndex += 1
@@ -177,24 +169,32 @@ class AudioManager {
     }
 
     func toggleAudio() {
-        if audioNode.isPlaying {
-            playerPaused = true
-            audioNode.pause()
-        } else {
-            playerPaused = false
-            audioNode.play()
+        Self.audioQueue.async {
+            guard self.audioEngine.isRunning else { return }
+
+            let wasPlaying = self.audioNode.isPlaying
+            self.nslock.withLock { self.isPlayerPaused = wasPlaying }
+            if wasPlaying {
+                self.audioNode.pause()
+            } else {
+                self.audioNode.play()
+            }
         }
     }
 
     func muteAudio() {
-        if audioNode.isPlaying && !playerPaused {
-            audioNode.pause()
+        Self.audioQueue.async {
+            if self.audioNode.isPlaying && !self.playerPaused {
+                self.audioNode.pause()
+            }
         }
     }
 
     func resumeAudio() {
-        if !audioNode.isPlaying && !playerPaused {
-            audioNode.play()
+        Self.audioQueue.async {
+            if self.audioEngine.isRunning && !self.audioNode.isPlaying && !self.playerPaused {
+                self.audioNode.play()
+            }
         }
     }
 

@@ -591,11 +591,7 @@ struct GameView: View {
 
             audioManager = AudioManager()
 
-            if game.type == .nds {
-                audioManager!.startMicrophoneAndAudio()
-            } else {
-                audioManager!.startAudio()
-            }
+            audioManager?.startAudio(withMicrophone: game.type == .nds)
 
             if !isSoundOn {
                 audioManager?.muteAudio()
@@ -787,16 +783,10 @@ struct GameView: View {
             audioManager = AudioManager()
         }
 
-        if !audioManager!.audioNode.isPlaying {
-            if game.type == .nds {
-                audioManager!.startMicrophoneAndAudio()
-            } else {
-                audioManager!.startAudio()
-            }
-        }
+        audioManager?.startAudio(withMicrophone: game.type == .nds)
 
-        if isSoundOn {
-            audioManager?.resumeAudio()
+        if !isSoundOn {
+            audioManager?.muteAudio()
         }
 
         isPaused = false
@@ -814,7 +804,7 @@ struct GameView: View {
             bios9Data: bios9Data,
             biosPS1Data: biosPS1Data,
             gameUrl: gameUrl,
-            romData: romData!,
+            romData: romData,
             firmwareData: firmwareData
         )
 
@@ -932,10 +922,7 @@ struct GameView: View {
                         }
                     case .ps1:
                         if let ps1View = ps1View {
-                            PS1View(view: ps1View)
-                                .aspectRatio(4.0 / 3.0, contentMode: .fit)
-                                .frame(maxWidth: .infinity)
-                                .padding(.top, screenPadding)
+                            PS1ViewWrapper(ps1View: ps1View)
                             Spacer()
                             Spacer()
                         }

@@ -50,8 +50,8 @@ class Renderer: NSObject, MTKViewDelegate {
 
         commandQueue = device.makeCommandQueue()!
 
-        let vertexFunction = library.makeFunction(name: "vertex_main")
-        let fragmentFunction = library.makeFunction(name: "fragment_main")
+        let vertexFunction = library.makeFunction(name: "vertex_emu_main")
+        let fragmentFunction = library.makeFunction(name: "fragment_emu_main")
 
         let quadPipelineDescriptor = MTLRenderPipelineDescriptor()
         quadPipelineDescriptor.vertexFunction = vertexFunction
