@@ -749,7 +749,7 @@ struct GameView: View {
                         }
 
                         renderingData.framebuffer = arrCopy
-                    case .ps1: break
+                    case .ps1: break // no need to render a frame for PS1; this is handled automatically by metal
                     }
 
                     checkSaves()
