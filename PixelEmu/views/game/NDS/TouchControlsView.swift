@@ -305,11 +305,14 @@ struct TouchControlsView: View {
                                     feedbackGenerator.impactOccurred()
                                     buttonStarted[PressedButton.Up] = true
                                 }
+
                                 handleControlPad(point: result.location)
                             }
                             .onEnded { result in
                                 buttonStarted[PressedButton.Up] = false
-                                releaseControlPad()
+                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
+                                    releaseControlPad()
+                                }
                             }
                     )
                     .frame(
@@ -355,8 +358,10 @@ struct TouchControlsView: View {
                                 handleButtons(point: result.location)
                             }
                             .onEnded { result in
-                                releaseButtons()
                                 releaseHapticFeedback()
+                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
+                                    releaseButtons()
+                                }
                             }
                     )
                     .frame(

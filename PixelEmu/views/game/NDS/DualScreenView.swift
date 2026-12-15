@@ -129,9 +129,12 @@ struct DualScreenView: View {
                     {
                         let x = UInt16(Float(value.location.x) / screenRatio)
                         let y = UInt16(Float(value.location.y) / screenRatio)
+
                         try! emulator?.touchScreen(x, y)
                     } else {
-                        try! emulator?.releaseScreen()
+                        Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
+                            try! emulator?.releaseScreen()
+                        }
                     }
                 }
                 .onEnded { value in
