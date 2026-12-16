@@ -19,17 +19,16 @@ struct GBScreenView: View {
 
     var renderingData: RenderingData
 
-    @EnvironmentObject var orientationInfo: OrientationInfo
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
 
     private var screenRatio: Float {
-        switch orientationInfo.orientation {
-        case .portrait:
+        if windowScene?.interfaceOrientation.isPortrait ?? false {
             if gameController?.controller?.extendedGamepad == nil {
                 return gameType == .gba ? GBA_SCREEN_RATIO : GBC_SCREEN_RATIO
             }
 
             return gameType == .gba ? GBA_FULLSCREEN_RATIO : GBC_SCREEN_RATIO
-        case .landscape:
+        } else {
             if gameController?.controller?.extendedGamepad == nil {
                 return gameType == .gba ? GBA_LANDSCAPE_RATIO : GBC_LANDSCAPE_RATIO
             }
@@ -87,9 +86,9 @@ struct GBScreenView: View {
     }
 
     var body: some View {
-        if gameController?.controller?.extendedGamepad != nil {
-            Spacer()
-        }
+        //        if gameController?.controller?.extendedGamepad != nil {
+        //            Spacer()
+        //        }
         ZStack {
             MetalView(renderingData: renderingData, width: screenWidth, height: screenHeight)
                 .frame(

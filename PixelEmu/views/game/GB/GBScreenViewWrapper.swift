@@ -19,6 +19,9 @@ struct GBScreenViewWrapper: View {
     @Binding var isHoldButtonsPresented: Bool
     @Binding var heldButtons: Set<PressedButton>
     @Binding var themeColor: Color
+
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+
     var renderingData: RenderingData
 
     @EnvironmentObject var orientationInfo: OrientationInfo
@@ -45,7 +48,7 @@ struct GBScreenViewWrapper: View {
     }
 
     private var padding: CGFloat {
-        if orientationInfo.orientation == .portrait {
+        if windowScene?.interfaceOrientation.isPortrait ?? false {
             if gameController?.controller?.extendedGamepad == nil {
                 return 40.0
             }

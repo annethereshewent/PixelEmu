@@ -294,7 +294,8 @@ struct GBTouchControlsView: View {
                             }
                             .onEnded { result in
                                 buttonStarted[PressedButton.Up] = false
-                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
+                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) {
+                                    _ in
                                     releaseControlPad()
                                 }
                             }
@@ -342,7 +343,8 @@ struct GBTouchControlsView: View {
                             }
                             .onEnded { result in
                                 releaseHapticFeedback()
-                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
+                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) {
+                                    _ in
                                     releaseButtons()
                                 }
                             }

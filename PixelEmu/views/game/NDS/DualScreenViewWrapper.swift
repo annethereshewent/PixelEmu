@@ -20,10 +20,10 @@ struct DualScreenViewWrapper: View {
     @Binding var heldButtons: Set<PressedButton>
     @Binding var themeColor: Color
 
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+
     var renderingData: RenderingData
     var renderingDataBottom: RenderingData
-
-    @EnvironmentObject var orientationInfo: OrientationInfo
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
@@ -33,7 +33,7 @@ struct DualScreenViewWrapper: View {
     private let volumeButton = UIImage(named: "Volume Button")
 
     private var buttonScale: CGFloat {
-        if orientationInfo.orientation == .landscape {
+        if windowScene?.interfaceOrientation.isLandscape ?? false {
             return 0.90
         }
 
@@ -63,20 +63,17 @@ struct DualScreenViewWrapper: View {
     }
 
     private var rectangleWidth: CGFloat {
-        switch orientationInfo.orientation {
-        case .landscape:
+        if windowScene?.interfaceOrientation.isLandscape ?? false {
             return rectangleImage!.size.height * 1.02
-        case .portrait:
+        } else {
             return rectangleImage!.size.width * 1.05
-
         }
     }
 
     private var rectangleHeight: CGFloat {
-        switch orientationInfo.orientation {
-        case .landscape:
+        if windowScene?.interfaceOrientation.isLandscape ?? false {
             return rectangleImage!.size.width * 0.70
-        case .portrait:
+        } else {
             return rectangleImage!.size.height * 0.9
         }
     }
@@ -97,7 +94,7 @@ struct DualScreenViewWrapper: View {
                     .frame(width: rectangleWidth, height: rectangleHeight)
             }
             VStack(spacing: 0) {
-                if orientationInfo.orientation == .portrait {
+                if windowScene?.interfaceOrientation.isPortrait ?? false {
                     VStack {
                         DualScreenView(
                             gameController: $gameController,
@@ -112,7 +109,7 @@ struct DualScreenViewWrapper: View {
                         )
                     }
                     .padding(.top, padding)
-                } else if orientationInfo.orientation == .landscape {
+                } else {
                     HStack {
                         DualScreenView(
                             gameController: $gameController,

@@ -20,17 +20,16 @@ struct DualScreenView: View {
     var renderingData: RenderingData
     var renderingDataBottom: RenderingData
 
-    @EnvironmentObject var orientationInfo: OrientationInfo
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
 
     private var screenRatio: Float {
-        switch orientationInfo.orientation {
-        case .portrait:
+        if windowScene?.interfaceOrientation.isPortrait ?? false {
             if gameController?.controller?.extendedGamepad == nil {
                 return SCREEN_RATIO
             }
 
             return FULLSCREEN_RATIO
-        case .landscape:
+        } else {
             if gameController?.controller?.extendedGamepad == nil {
                 return LANDSCAPE_RATIO
             }

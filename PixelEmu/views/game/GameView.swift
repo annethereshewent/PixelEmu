@@ -19,8 +19,6 @@ struct GameView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.modelContext) var context
 
-    @EnvironmentObject var orientationInfo: OrientationInfo
-
     @State private var debounceTimer: Timer? = nil
 
     @State private var loading = false
@@ -42,6 +40,7 @@ struct GameView: View {
     @State private var controller: GCController? = GCController.controllers().first
 
     @State private var ps1View: PS1UIView? = nil
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
 
     @Binding var isMenuPresented: Bool
     @Binding var emulator: (any EmulatorWrapper)?
@@ -82,13 +81,15 @@ struct GameView: View {
     private let graphicsParser = GraphicsParser()
 
     private var screenPadding: CGFloat {
-        if orientationInfo.orientation == .portrait {
-            if controller?.extendedGamepad == nil {
+        if gameController?.controller?.extendedGamepad == nil {
+            if windowScene?.interfaceOrientation.isPortrait ?? false {
                 return 120
             }
+
+            return 0
         }
 
-        return 0
+        return 30
     }
 
     private func getWidth() -> Int {
@@ -749,7 +750,7 @@ struct GameView: View {
                         }
 
                         renderingData.framebuffer = arrCopy
-                    case .ps1: break // no need to render a frame for PS1; this is handled automatically by metal
+                    case .ps1: break  // no need to render a frame for PS1; this is handled automatically by metal
                     }
 
                     checkSaves()
@@ -818,7 +819,7 @@ struct GameView: View {
             }
             if !loading {
                 VStack(spacing: 0) {
-                    if orientationInfo.orientation == .portrait {
+                    if windowScene?.interfaceOrientation.isPortrait ?? false {
                         Spacer()
                     }
                     switch game.type {
@@ -855,37 +856,35 @@ struct GameView: View {
                             )
                         }
                     case .gba:
-                        VStack {
-                            GBScreenViewWrapper(
+                        GBScreenViewWrapper(
+                            gameType: .gba,
+                            gameController: $gameController,
+                            image: $image,
+                            emulator: $emulator,
+                            buttonStarted: $buttonStarted,
+                            audioManager: $audioManager,
+                            isSoundOn: $isSoundOn,
+                            isHoldButtonsPresented: $isHoldButtonsPresented,
+                            heldButtons: $heldButtons,
+                            themeColor: $themeColor,
+                            renderingData: renderingData
+                        )
+                        .padding(.top, screenPadding)
+                        if gameController?.controller?.extendedGamepad == nil {
+                            GBTouchControlsView(
                                 gameType: .gba,
-                                gameController: $gameController,
-                                image: $image,
                                 emulator: $emulator,
-                                buttonStarted: $buttonStarted,
                                 audioManager: $audioManager,
-                                isSoundOn: $isSoundOn,
+                                workItem: $workItem,
+                                isRunning: $isRunning,
+                                buttonStarted: $buttonStarted,
+                                gameName: $gameName,
+                                isMenuPresented: $isMenuPresented,
                                 isHoldButtonsPresented: $isHoldButtonsPresented,
                                 heldButtons: $heldButtons,
-                                themeColor: $themeColor,
-                                renderingData: renderingData
+                                isPaused: $isPaused,
+                                shouldGoHome: $shouldGoHome
                             )
-                            .padding(.top, screenPadding)
-                            if gameController?.controller?.extendedGamepad == nil {
-                                GBTouchControlsView(
-                                    gameType: .gba,
-                                    emulator: $emulator,
-                                    audioManager: $audioManager,
-                                    workItem: $workItem,
-                                    isRunning: $isRunning,
-                                    buttonStarted: $buttonStarted,
-                                    gameName: $gameName,
-                                    isMenuPresented: $isMenuPresented,
-                                    isHoldButtonsPresented: $isHoldButtonsPresented,
-                                    heldButtons: $heldButtons,
-                                    isPaused: $isPaused,
-                                    shouldGoHome: $shouldGoHome
-                                )
-                            }
                         }
                     case .gbc:
                         GBScreenViewWrapper(
@@ -966,6 +965,7 @@ struct GameView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
+
             Task {
                 if !isRunning {
                     gameController = GameController { controller in
@@ -983,6 +983,21 @@ struct GameView: View {
         .onChange(of: shouldGoHome) {
             if shouldGoHome {
                 goHome()
+            }
+        }
+        .onChange(of: gameController?.controller?.extendedGamepad) {
+            if gameController?.controller?.extendedGamepad != nil {
+                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
+                    windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) {
+                        error in
+                        print(error)
+                    }
+                }
+            } else {
+                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
+                    windowScene?.requestGeometryUpdate(
+                        .iOS(interfaceOrientations: .allButUpsideDown))
+                }
             }
         }
         .onChange(of: scenePhase) {
