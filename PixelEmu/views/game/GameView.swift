@@ -1066,7 +1066,10 @@ struct GameView: View {
                         }
                     case .ps1:
                         if let ps1View = ps1View {
-                            PS1ViewWrapper(ps1View: ps1View)
+                            PS1ViewWrapper(
+                                gameController: $gameController,
+                                ps1View: ps1View
+                            )
                             Spacer()
                             Spacer()
                         }
