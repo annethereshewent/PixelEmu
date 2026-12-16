@@ -119,17 +119,17 @@ struct GBTouchControlsView: View {
                         }
                     } else {
                         if heldButtons.contains(entry.key) {
-                            emu.updateInput(entry.key, false)
+                            try! emu.updateInput(entry.key, false)
                             // exactly one frame delay
                             Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
-                                emu.updateInput(entry.key, true)
+                                try! emu.updateInput(entry.key, true)
                             }
                         } else {
-                            emu.updateInput(entry.key, true)
+                            try! emu.updateInput(entry.key, true)
                         }
                     }
                 } else if !heldButtons.contains(entry.key) {
-                    emu.updateInput(entry.key, false)
+                    try! emu.updateInput(entry.key, false)
                 }
             }
         }
@@ -137,10 +137,10 @@ struct GBTouchControlsView: View {
 
     private func releaseControlPad() {
         if let emu = emulator {
-            emu.updateInput(PressedButton.Up, false)
-            emu.updateInput(PressedButton.Left, false)
-            emu.updateInput(PressedButton.Right, false)
-            emu.updateInput(PressedButton.Down, false)
+            try! emu.updateInput(PressedButton.Up, false)
+            try! emu.updateInput(PressedButton.Left, false)
+            try! emu.updateInput(PressedButton.Right, false)
+            try! emu.updateInput(PressedButton.Down, false)
         }
     }
 
@@ -153,7 +153,7 @@ struct GBTouchControlsView: View {
         if let emu = emulator {
             for button in buttons {
                 if !heldButtons.contains(button) {
-                    emu.updateInput(button, false)
+                    try! emu.updateInput(button, false)
                 }
             }
         }
@@ -172,11 +172,11 @@ struct GBTouchControlsView: View {
                 if entry.key == .Home {
                     goHome()
                 } else if let emu = emulator {
-                    emu.updateInput(entry.key, true)
+                    try! emu.updateInput(entry.key, true)
                 }
             } else {
                 if let emu = emulator {
-                    emu.updateInput(entry.key, false)
+                    try! emu.updateInput(entry.key, false)
                 }
             }
         }
@@ -184,8 +184,8 @@ struct GBTouchControlsView: View {
 
     private func releaseMiscButtons() {
         if let emu = emulator {
-            emu.updateInput(PressedButton.Start, false)
-            emu.updateInput(PressedButton.Select, false)
+            try! emu.updateInput(PressedButton.Start, false)
+            try! emu.updateInput(PressedButton.Select, false)
         }
     }
 
@@ -359,13 +359,13 @@ struct GBTouchControlsView: View {
         .onChange(of: heldButtons) {
             if let emu = emulator {
                 for button in heldButtons {
-                    emu.updateInput(button, true)
+                    try! emu.updateInput(button, true)
                 }
 
                 let difference = allButtons.subtracting(heldButtons)
 
                 for button in difference {
-                    emu.updateInput(button, false)
+                    try! emu.updateInput(button, false)
                 }
             }
         }

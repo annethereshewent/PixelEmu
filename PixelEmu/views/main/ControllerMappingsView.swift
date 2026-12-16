@@ -9,25 +9,26 @@ import DSEmulatorMobile
 import GBAEmulatorMobile
 import SwiftUI
 
-enum ButtonMapping: Codable {
-    case cross
-    case square
-    case circle
-    case triangle
-    case start
-    case select
-    case home
-    case l1
-    case r1
-    case leftStick
-    case rightStick
-    case l2
-    case r2
-    case up
-    case down
-    case left
-    case right
-    case noButton
+enum ButtonMapping: UInt, Codable {
+    case circle = 13
+    case cross = 14
+    case triangle = 12
+    case square = 15
+    case select = 0
+    case start = 3
+    case leftStick = 1
+    case rightStick = 2
+    case l1 = 10
+    case r1 = 11
+    case l2 = 8
+    case r2 = 9
+    case up = 4
+    case down = 6
+    case left = 7
+    case right = 5
+    case analog = 16
+    case noButton = 17
+    case home = 18
 
     var description: String {
         switch self {
@@ -49,6 +50,7 @@ enum ButtonMapping: Codable {
         case .noButton: return "Default"
         case .r1: return "R1"
         case .r2: return "R2"
+        case .analog: return "Analog"
         }
     }
 }

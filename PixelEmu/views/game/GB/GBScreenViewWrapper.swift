@@ -131,11 +131,13 @@ struct GBScreenViewWrapper: View {
                                                     feedbackGenerator.impactOccurred()
                                                     buttonStarted[PressedButton.ButtonL] = true
                                                 }
-                                                emulator?.updateInput(PressedButton.ButtonL, true)
+                                                try! emulator?.updateInput(
+                                                    PressedButton.ButtonL, true)
                                             }
                                             .onEnded { result in
                                                 buttonStarted[PressedButton.ButtonL] = false
-                                                emulator?.updateInput(PressedButton.ButtonL, false)
+                                                try! emulator?.updateInput(
+                                                    PressedButton.ButtonL, false)
                                             }
                                     )
                                     .frame(
@@ -173,11 +175,11 @@ struct GBScreenViewWrapper: View {
                                                     feedbackGenerator.impactOccurred()
                                                     buttonStarted[.ButtonR] = true
                                                 }
-                                                emulator?.updateInput(.ButtonR, true)
+                                                try! emulator?.updateInput(.ButtonR, true)
                                             }
                                             .onEnded { result in
                                                 buttonStarted[.ButtonR] = false
-                                                emulator?.updateInput(.ButtonR, false)
+                                                try! emulator?.updateInput(.ButtonR, false)
                                             }
                                     )
                                     .frame(

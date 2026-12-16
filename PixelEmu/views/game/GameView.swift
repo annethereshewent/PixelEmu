@@ -41,6 +41,7 @@ struct GameView: View {
 
     @State private var ps1View: PS1UIView? = nil
     @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+    @State private var touchpadLatch = false
 
     @Binding var isMenuPresented: Bool
     @Binding var emulator: (any EmulatorWrapper)?
@@ -282,12 +283,158 @@ struct GameView: View {
         if let emu = emulator {
             if let value = buttonDict[mapping] {
                 if value != .MainMenu {
-                    emu.updateInput(value, pressed)
+                    try! emu.updateInput(value, pressed)
                 }
             } else {
-                emu.updateInput(defaultButton, pressed)
+                try! emu.updateInput(defaultButton, pressed)
             }
         }
+    }
+
+    private func addPS1ControllerEventListeners(_ controller: GCController?) {
+        if let controller = controller?.extendedGamepad as? GCDualSenseGamepad {
+            handleExtendedGamepadInput(controller as GCExtendedGamepad)
+            handleDsenseGamepadInput(controller)
+        } else if let controller = controller?.extendedGamepad as? GCDualShockGamepad {
+            handleExtendedGamepadInput(controller as GCExtendedGamepad)
+            handleDshockGamepadInput(controller)
+        } else if let controller = controller?.extendedGamepad {
+            handleExtendedGamepadInput(controller)
+        }
+    }
+
+    private func handleDsenseGamepadInput(_ controller: GCDualSenseGamepad) {
+        controller.touchpadButton.pressedChangedHandler = { (button, value, pressed) in
+            toggleDigitalMode(pressed)
+        }
+    }
+
+    private func handleDshockGamepadInput(_ controller: GCDualShockGamepad) {
+        controller.touchpadButton.pressedChangedHandler = { (button, value, pressed) in
+            toggleDigitalMode(pressed)
+        }
+    }
+
+    private func toggleDigitalMode(_ pressed: Bool) {
+        if !touchpadLatch && pressed {
+            touchpadLatch = true
+        } else if touchpadLatch && !pressed {
+            try! emulator?.toggleDigitalMode()
+            Timer.scheduledTimer(withTimeInterval: 0.3, repeats: false) { _ in
+                self.touchpadLatch = false
+            }
+        }
+    }
+
+    // note: PS1 buttons are not configurable on gamepad as they all map 1:1 to the gamepad buttons
+    // they also don't have hotkeys, which is a todo.
+    // TODO: figure out how to go back to home screen and other hot key functions for PS1
+    private func handleExtendedGamepadInput(_ controller: GCExtendedGamepad?) {
+        if let controller = controller {
+            controller.buttonB.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.circle, pressed)
+
+            }
+            controller.buttonA.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.cross, pressed)
+            }
+            controller.buttonX.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.square, pressed)
+            }
+            controller.buttonY.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.triangle, pressed)
+
+            }
+            controller.leftShoulder.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.l1, pressed)
+            }
+            controller.rightShoulder.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.r1, pressed)
+            }
+            controller.buttonMenu.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.start, pressed)
+            }
+            controller.buttonOptions?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.select, pressed)
+            }
+            controller.dpad.up.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.up, pressed)
+            }
+            controller.dpad.down.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.down, pressed)
+            }
+            controller.dpad.left.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.left, pressed)
+            }
+            controller.dpad.right.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.right, pressed)
+            }
+            controller.buttonHome?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.home, pressed)
+            }
+            controller.leftThumbstickButton?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.leftStick, pressed)
+            }
+
+            controller.rightThumbstickButton?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.rightStick, pressed)
+            }
+
+            controller.leftThumbstick.valueChangedHandler = { (controller, x, y) in
+                let xValue =
+                    if x < 0.0 {
+                        (Int16(-x * -32768) >> 8)
+                    } else {
+                        (Int16(x * 32767) >> 8)
+                    }
+
+                let yValue =
+                    if y < 0.0 {
+                        (Int16(-y * 32767) >> 8)
+                    } else {
+                        (Int16(y * -32768) >> 8)
+                    }
+
+                let normalizedX = UInt8(xValue + 128)
+                let normalizedY = UInt8(yValue + 128)
+
+                try! emulator?.setLeftThumbstick(normalizedX, normalizedY)
+            }
+
+            controller.rightThumbstick.valueChangedHandler = { (controller, x, y) in
+                let xValue =
+                    if x < 0.0 {
+                        (Int16(-x * -32768) >> 8)
+                    } else {
+                        (Int16(x * 32767) >> 8)
+                    }
+
+                let yValue =
+                    if y < 0.0 {
+                        (Int16(-y * 32767) >> 8)
+                    } else {
+                        (Int16(y * -32768) >> 8)
+                    }
+
+                let normalizedX = UInt8(xValue + 128)
+                let normalizedY = UInt8(yValue + 128)
+
+                try! emulator?.setRightThumbstick(normalizedX, normalizedY)
+            }
+
+            controller.leftTrigger.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.l2, pressed)
+
+            }
+
+            controller.rightTrigger.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.r2, pressed)
+            }
+        }
+    }
+
+    private func updatePS1Input(_ mapping: ButtonMapping, _ pressed: Bool) {
+        try! emulator?.updatePS1Input(mapping, pressed)
     }
 
     private func addControllerEventListeners(_ controller: GCController) {
@@ -969,7 +1116,11 @@ struct GameView: View {
             Task {
                 if !isRunning {
                     gameController = GameController { controller in
-                        addControllerEventListeners(controller)
+                        if game.type == .ps1 {
+                            addPS1ControllerEventListeners(controller)
+                        } else {
+                            addControllerEventListeners(controller)
+                        }
                     }
                     await run()
                 } else {
@@ -987,6 +1138,8 @@ struct GameView: View {
         }
         .onChange(of: gameController?.controller?.extendedGamepad) {
             if gameController?.controller?.extendedGamepad != nil {
+                // Note: a timer is necessary to allow the view to render properly. Otherwise
+                // the app will throw an error saying that only portrait mode is supported
                 Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
                     windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) {
                         error in
@@ -996,7 +1149,11 @@ struct GameView: View {
             } else {
                 Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
                     windowScene?.requestGeometryUpdate(
-                        .iOS(interfaceOrientations: .allButUpsideDown))
+                        .iOS(interfaceOrientations: .allButUpsideDown)
+                    ) {
+                        error in
+                        print(error)
+                    }
                 }
             }
         }

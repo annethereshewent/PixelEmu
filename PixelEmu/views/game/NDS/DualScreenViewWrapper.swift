@@ -139,11 +139,11 @@ struct DualScreenViewWrapper: View {
                                                 feedbackGenerator.impactOccurred()
                                                 buttonStarted[PressedButton.ButtonL] = true
                                             }
-                                            emulator?.updateInput(PressedButton.ButtonL, true)
+                                            try! emulator?.updateInput(PressedButton.ButtonL, true)
                                         }
                                         .onEnded { result in
                                             buttonStarted[PressedButton.ButtonL] = false
-                                            emulator?.updateInput(PressedButton.ButtonL, false)
+                                            try! emulator?.updateInput(PressedButton.ButtonL, false)
                                         }
                                 )
                                 .frame(
@@ -180,11 +180,11 @@ struct DualScreenViewWrapper: View {
                                                 feedbackGenerator.impactOccurred()
                                                 buttonStarted[PressedButton.ButtonR] = true
                                             }
-                                            emulator?.updateInput(PressedButton.ButtonR, true)
+                                            try! emulator?.updateInput(PressedButton.ButtonR, true)
                                         }
                                         .onEnded { result in
                                             buttonStarted[PressedButton.ButtonR] = false
-                                            emulator?.updateInput(PressedButton.ButtonR, false)
+                                            try! emulator?.updateInput(PressedButton.ButtonR, false)
                                         }
                                 )
                                 .frame(

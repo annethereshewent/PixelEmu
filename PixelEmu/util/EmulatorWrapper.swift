@@ -24,7 +24,8 @@ protocol EmulatorWrapper {
         throws
     func backupPointer() throws -> UnsafePointer<UInt8>
     func backupLength() throws -> UInt
-    func updateInput(_ button: PressedButton, _ value: Bool)
+    func updateInput(_ button: PressedButton, _ value: Bool) throws
+    func updatePS1Input(_ button: ButtonMapping, _ value: Bool) throws
     func updateAudioBuffer(_ ptr: UnsafeBufferPointer<Float>) throws
     func getGameCode() throws -> UInt32
     func load(_ ptr: UnsafeBufferPointer<UInt8>) throws
@@ -58,6 +59,9 @@ protocol EmulatorWrapper {
     func hasRtc() -> Bool
     func loadPath(path: String) throws
     func drainSamples() throws -> [Int16]
+    func setLeftThumbstick(_ x: UInt8, _ y: UInt8) throws
+    func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws
+    func toggleDigitalMode() throws
 }
 
 class DSEmulatorWrapper: EmulatorWrapper {
@@ -65,6 +69,22 @@ class DSEmulatorWrapper: EmulatorWrapper {
 
     init(emu: MobileEmulator) {
         self.emu = emu
+    }
+
+    func toggleDigitalMode() throws {
+        throw "not implemented"
+    }
+
+    func updatePS1Input(_ button: ButtonMapping, _ value: Bool) throws {
+        throw "not implemented"
+    }
+
+    func setLeftThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        throw "not implemented"
+    }
+
+    func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        throw "not implemented"
     }
 
     func drainSamples() throws -> [Int16] {
@@ -167,7 +187,7 @@ class DSEmulatorWrapper: EmulatorWrapper {
         emu.setBackup(save_type, ram_capacity, bytes)
     }
 
-    func updateInput(_ button: PressedButton, _ value: Bool) {
+    func updateInput(_ button: PressedButton, _ value: Bool) throws {
         emu.updateInput(UInt(button.rawValue), value)
     }
 
@@ -245,6 +265,22 @@ class GBAEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBAEmulator) {
         self.emu = emu
+    }
+
+    func toggleDigitalMode() throws {
+        throw "not implemented"
+    }
+
+    func updatePS1Input(_ button: ButtonMapping, _ value: Bool) throws {
+        throw "not implemented"
+    }
+
+    func setLeftThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        throw "not implemented"
+    }
+
+    func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        throw "not implemented"
     }
 
     func drainSamples() throws -> [Int16] {
@@ -350,7 +386,7 @@ class GBAEmulatorWrapper: EmulatorWrapper {
         throw "not implemented"
     }
 
-    func updateInput(_ button: PressedButton, _ value: Bool) {
+    func updateInput(_ button: PressedButton, _ value: Bool) throws {
         emu.updateInput(UInt(button.rawValue), value)
     }
 
@@ -431,6 +467,22 @@ class GBCEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBCMobileEmulator) {
         self.emu = emu
+    }
+
+    func toggleDigitalMode() throws {
+        throw "not implemented"
+    }
+
+    func updatePS1Input(_ button: ButtonMapping, _ value: Bool) throws {
+        throw "not implemented"
+    }
+
+    func setLeftThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        throw "not implemented"
+    }
+
+    func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        throw "not implemented"
     }
 
     func drainSamples() throws -> [Int16] {
@@ -535,7 +587,7 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         throw "not implemented"
     }
 
-    func updateInput(_ button: PressedButton, _ value: Bool) {
+    func updateInput(_ button: PressedButton, _ value: Bool) throws {
         emu.updateInput(UInt(button.rawValue), value)
     }
 
@@ -714,8 +766,12 @@ class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
         throw "not implemented"
     }
 
-    func updateInput(_ button: PressedButton, _ value: Bool) {
-        emu.updateInput(UInt(button.rawValue), value)
+    func updateInput(_ button: PressedButton, _ value: Bool) throws {
+        throw "not implemented"
+    }
+
+    func updatePS1Input(_ button: ButtonMapping, _ value: Bool) throws {
+        emu.updateInput(button.rawValue, value)
     }
 
     func updateAudioBuffer(_ ptr: UnsafeBufferPointer<Float>) throws {
@@ -795,5 +851,17 @@ class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
 
     func drainSamples() throws -> [Int16] {
         return Array(emu.drainSamples())
+    }
+
+    func setLeftThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        emu.setLeftThumbstick(x, y)
+    }
+
+    func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws {
+        emu.setRightThumbstick(x, y)
+    }
+
+    func toggleDigitalMode() throws {
+        emu.toggleDigitalMode()
     }
 }
