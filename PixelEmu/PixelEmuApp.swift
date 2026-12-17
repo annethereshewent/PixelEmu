@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct NDS_PlusApp: App {
+struct PixelEmuApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
