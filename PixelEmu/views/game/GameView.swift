@@ -42,6 +42,7 @@ struct GameView: View {
     @State private var ps1View: PS1UIView? = nil
     @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
     @State private var touchpadLatch = false
+    @State private var ps1BackupFile: PS1BackupFile? = nil
 
     @Binding var isMenuPresented: Bool
     @Binding var emulator: (any EmulatorWrapper)?
@@ -76,6 +77,7 @@ struct GameView: View {
 
     @Binding var renderingData: RenderingData
     @Binding var renderingDataBottom: RenderingData
+    @Binding var memoryCard: String?
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
@@ -172,7 +174,7 @@ struct GameView: View {
                             try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
                         case .gba, .gbc:
                             try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
-                        case .ps1: break  // TOOD: PS1 saves
+                        case .ps1: break  // TODO: PS1 save states
                         }
                     } catch {
                         print(error)
@@ -232,27 +234,53 @@ struct GameView: View {
 
     private func checkSaves() {
         if let emu = emulator {
-            if emu.hasSaved() {
-                if game.type != .gbc {
-                    try! emu.setSaved(false)
+            if game.type != .ps1 {
+                if emu.hasSaved() {
+                    if game.type != .gbc {
+                        try! emu.setSaved(false)
+                    }
+                    debounceTimer?.invalidate()
+
+                    debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: false) {
+                        _ in
+                        var gameType: GameType!
+                        switch game.type {
+                        case .nds: gameType = .nds
+                        case .gbc: gameType = .gbc
+                        case .gba: gameType = .gba
+                        case .ps1: break
+                        }
+                        saveGame(gameType: gameType)
+                    }
                 }
+            } else if let memoryBytes = try! emu.getMemoryBytes() {
                 debounceTimer?.invalidate()
 
                 debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: false) { _ in
-                    var saveType: SaveType!
-                    switch game.type {
-                    case .nds: saveType = .nds
-                    case .gbc: saveType = .gbc
-                    case .gba: saveType = .gba
-                    case .ps1: saveType = .ps1
-                    }
-                    saveGame(saveType: saveType)
+                    savePs1Game(memoryBytes: memoryBytes)
                 }
             }
         }
     }
 
-    private func saveGame(saveType: SaveType) {
+    private func savePs1Game(memoryBytes: [UInt8]) {
+        if let emu = emulator, let memoryCard = memoryCard {
+            let data = Data(memoryBytes)
+            if let cloudService = cloudService {
+                Task {
+                    await cloudService.uploadFile(
+                        fileName: memoryCard,
+                        data: data,
+                        gameType: .ps1
+                    )
+                }
+            } else {
+                ps1BackupFile?.saveGame(data)
+            }
+        }
+    }
+
+    private func saveGame(gameType: GameType) {
         if let emu = emulator {
             let ptr = try! emu.backupPointer()
             let backupLength = try! Int(emu.backupLength())
@@ -267,7 +295,7 @@ struct GameView: View {
                         await cloudService.uploadFile(
                             fileName: BackupFile.getSaveName(gameUrl: url),
                             data: data,
-                            saveType: saveType
+                            gameType: gameType
                         )
                     }
                 }
@@ -548,7 +576,7 @@ struct GameView: View {
                     if let url = gameUrl {
                         loading = true
                         if let saveData = await self.cloudService!.getFile(
-                            fileName: BackupFile.getSaveName(gameUrl: url), saveType: .nds)
+                            fileName: BackupFile.getSaveName(gameUrl: url), gameType: .nds)
                         {
                             let ptr = BackupFile.getPointer(saveData)
                             try! emulator?.setBackup(
@@ -579,11 +607,11 @@ struct GameView: View {
         }
     }
 
-    private func loadGbSave(saveType: SaveType) async {
+    private func loadGbSave(gameType: GameType) async {
         if let emu = emulator, let gameUrl = gameUrl {
             loading = true
             if let saveData = await self.cloudService?.getFile(
-                fileName: BackupFile.getSaveName(gameUrl: gameUrl), saveType: saveType)
+                fileName: BackupFile.getSaveName(gameUrl: gameUrl), gameType: gameType)
             {
                 let ptr = BackupFile.getPointer(saveData)
                 try! emu.loadSave(ptr)
@@ -601,12 +629,30 @@ struct GameView: View {
         }
     }
 
+    private func loadPS1Save(gameType: GameType) async {
+        if let emu = emulator, let memoryCard = memoryCard {
+            loading = true
+            if let saveData = await cloudService?.getFile(fileName: memoryCard, gameType: .ps1) {
+                let ptr = BackupFile.getPointer(saveData)
+                try! emu.loadSave(ptr)
+            } else {
+                ps1BackupFile = PS1BackupFile(memoryCard)
+
+                if let data = ps1BackupFile!.createBackupFile() {
+                    try! emu.loadSave(data)
+                }
+            }
+
+            loading = false
+        }
+    }
+
     private func updateRtc() async {
         if let cloudService = cloudService, let emu = emulator {
             let json = try! emu.fetchRtc()
             await cloudService.uploadFile(
                 fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!),
-                data: json.data(using: .utf8)!, saveType: .gbc)
+                data: json.data(using: .utf8)!, gameType: .gbc)
         } else {
             if let gbBackupFile = gbBackupFile {
                 gbBackupFile.saveRtc(try! emulator!.fetchRtc())
@@ -722,15 +768,15 @@ struct GameView: View {
         if let game = game {
             switch game.type {
             case .nds: await loadNdsSave(game as! Game)
-            case .gba: await loadGbSave(saveType: .gba)
+            case .gba: await loadGbSave(gameType: .gba)
             case .gbc:
-                await loadGbSave(saveType: .gbc)
+                await loadGbSave(gameType: .gbc)
                 if emulator!.hasRtc() {
                     loading = true
                     await loadRtc()
                     loading = false
                 }
-            case .ps1: break  // TODO: load PS1 memory card
+            case .ps1: await loadPS1Save(gameType: .ps1)
             }
             isRunning = true
 
@@ -764,7 +810,7 @@ struct GameView: View {
     private func loadRtc() async {
         if let cloudService = cloudService {
             if let data = await cloudService.getFile(
-                fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), saveType: .gbc)
+                fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), gameType: .gbc)
             {
                 if let json = String(data: data, encoding: .utf8) {
                     try! emulator!.loadRtc(json)
@@ -775,7 +821,7 @@ struct GameView: View {
                 await cloudService.uploadFile(
                     fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!),
                     data: json.data(using: .utf8)!,
-                    saveType: .gbc
+                    gameType: .gbc
                 )
             }
         } else {

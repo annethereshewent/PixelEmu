@@ -14,10 +14,12 @@ struct SaveManagementView: View {
     @Binding var user: GIDGoogleUser?
     @Binding var cloudService: CloudService?
     @Binding var themeColor: Color
+    @Binding var memoryCard: String?
 
     @State private var saveEntries: [SaveEntry] = []
     @State private var gbaSaveEntries: [SaveEntry] = []
     @State private var gbcSaveEntries: [SaveEntry] = []
+    @State private var ps1SaveEntries: [SaveEntry] = []
     @State private var cloudEntry: SaveEntry? = nil
     @State private var isPresented = false
     @State private var loading = false
@@ -43,9 +45,10 @@ struct SaveManagementView: View {
             user = result.user
             cloudService = CloudService(user: user!)
             Task {
-                saveEntries = await cloudService!.getSaves(games: games, saveType: .nds)
-                gbaSaveEntries = await cloudService!.getSaves(games: gbaGames, saveType: .gba)
-                gbcSaveEntries = await cloudService!.getSaves(games: gbcGames, saveType: .gbc)
+                saveEntries = await cloudService!.getSaves(games: games, gameType: .nds)
+                gbaSaveEntries = await cloudService!.getSaves(games: gbaGames, gameType: .gba)
+                gbcSaveEntries = await cloudService!.getSaves(games: gbcGames, gameType: .gbc)
+                ps1SaveEntries = await cloudService!.getSaves(games: nil, gameType: .ps1)
             }
         }
     }
@@ -81,7 +84,8 @@ struct SaveManagementView: View {
                     user: $user,
                     loading: $loading,
                     cloudService: $cloudService,
-                    themeColor: $themeColor
+                    themeColor: $themeColor,
+                    memoryCard: $memoryCard
                 )
                 MainSaveManagementView(
                     gameType: .gba,
@@ -90,7 +94,8 @@ struct SaveManagementView: View {
                     user: $user,
                     loading: $loading,
                     cloudService: $cloudService,
-                    themeColor: $themeColor
+                    themeColor: $themeColor,
+                    memoryCard: $memoryCard
                 )
                 MainSaveManagementView(
                     gameType: .nds,
@@ -99,7 +104,18 @@ struct SaveManagementView: View {
                     user: $user,
                     loading: $loading,
                     cloudService: $cloudService,
-                    themeColor: $themeColor
+                    themeColor: $themeColor,
+                    memoryCard: $memoryCard
+                )
+                MainSaveManagementView(
+                    gameType: .ps1,
+                    saveEntries: $ps1SaveEntries,
+                    cloudEntry: $cloudEntry,
+                    user: $user,
+                    loading: $loading,
+                    cloudService: $cloudService,
+                    themeColor: $themeColor,
+                    memoryCard: $memoryCard
                 )
             }.tabViewStyle(.page)
         }

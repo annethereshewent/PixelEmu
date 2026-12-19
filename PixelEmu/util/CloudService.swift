@@ -8,13 +8,6 @@
 import Foundation
 import GoogleSignIn
 
-enum SaveType {
-    case nds
-    case gba
-    case gbc
-    case ps1
-}
-
 class CloudService {
     private var user: GIDGoogleUser
     private var dsFolderId: String? = nil
@@ -40,6 +33,9 @@ class CloudService {
         }
         if let gbcFolderId = defaults.string(forKey: "gbcFolderId") {
             self.gbcFolderId = gbcFolderId
+        }
+        if let ps1FolderId = defaults.string(forKey: "ps1FolderId") {
+            self.ps1FolderId = ps1FolderId
         }
     }
 
@@ -131,6 +127,9 @@ class CloudService {
                     case "gbc-saves":
                         self.gbcFolderId = driveResponse.files[0].id
                         defaults.set(self.gbcFolderId, forKey: "gbcFolderId")
+                    case "rsx-cards":
+                        self.ps1FolderId = driveResponse.files[0].id
+                        defaults.set(self.ps1FolderId, forKey: "ps1FolderId")
                     default: print("Warning: unknown folder received: \(folderName)")
                     }
 
@@ -189,9 +188,9 @@ class CloudService {
         return nil
     }
 
-    func getSavesData(saveType: SaveType) async -> DriveResponse? {
+    func getSavesData(gameType: GameType) async -> DriveResponse? {
         if let folderId =
-            switch saveType {
+            switch gameType {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
@@ -216,47 +215,57 @@ class CloudService {
         return nil
     }
 
-    func getSaves(games: [any Playable], saveType: SaveType) async -> [SaveEntry] {
-        if games.count == 0 {
-            return []
-        }
+    func getSaves(games: [any Playable]?, gameType: GameType) async -> [SaveEntry] {
+        if let driveResponse = await getSavesData(gameType: gameType) {
+            if gameType != .ps1 {
+                var gameDictionary = [String: any Playable]()
 
-        if let driveResponse = await getSavesData(saveType: saveType) {
-            var gameDictionary = [String: any Playable]()
-
-            for game in games {
-                // normalize game names so it's easier to match them with the dictionaries. that way
-                // we only need to match on gb and gba, and not GBA and gbc as well.
-                let gameName =
-                    switch saveType {
-                    case .gba: game.gameName.replacing(".GBA", with: ".gba")
-                    case .gbc: game.gameName.replacing(".gbc", with: ".gb")
-                    case .nds, .ps1: game.gameName
+                if let games = games {
+                    if games.count == 0 {
+                        return []
                     }
 
-                gameDictionary[gameName] = game
-            }
+                    for game in games {
+                        // normalize game names so it's easier to match them with the dictionaries. that way
+                        // we only need to match on gb and gba, and not GBA and gbc as well.
+                        let gameName =
+                            switch gameType {
+                            case .gba: game.gameName.replacing(".GBA", with: ".gba")
+                            case .gbc: game.gameName.replacing(".gbc", with: ".gb")
+                            case .nds, .ps1: game.gameName  // ps1 should never happen here, so it doesn't matter that it's here lmao
+                            }
 
-            var saveEntries = [SaveEntry]()
-
-            let fileExtension =
-                switch saveType {
-                case .nds: ".nds"
-                case .gba: ".gba"
-                case .gbc: ".gb"
-                case .ps1: ".bin"
+                        gameDictionary[gameName] = game
+                    }
                 }
 
-            for file in driveResponse.files {
-                let gameName = file.name.replacing(".sav", with: fileExtension)
-                if let game = gameDictionary[gameName] {
-                    saveEntries.append(SaveEntry(game: game))
-                }
-            }
+                var saveEntries = [SaveEntry]()
 
-            return saveEntries
+                let fileExtension =
+                    switch gameType {
+                    case .nds: ".nds"
+                    case .gba: ".gba"
+                    case .gbc: ".gb"
+                    case .ps1: ".bin"
+                    }
+
+                for file in driveResponse.files {
+                    let gameName = file.name.replacing(".sav", with: fileExtension)
+                    if let game = gameDictionary[gameName] {
+                        saveEntries.append(SaveEntry(game: game))
+                    }
+                }
+
+                return saveEntries
+            } else {
+                var saveEntries = [PS1SaveEntry]()
+                for file in driveResponse.files {
+                    saveEntries.append(PS1SaveEntry(memoryCard: file.name))
+                }
+
+                return saveEntries
+            }
         }
-
         return []
     }
     private func getSaveInfo(_ saveName: String, _ folderId: String) async -> DriveResponse? {
@@ -281,9 +290,9 @@ class CloudService {
         return nil
     }
 
-    func getFile(fileName: String, saveType: SaveType) async -> Data? {
+    func getFile(fileName: String, gameType: GameType) async -> Data? {
         if let folderId =
-            switch saveType {
+            switch gameType {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
@@ -308,9 +317,9 @@ class CloudService {
         return nil
     }
 
-    func deleteSave(saveName: String, saveType: SaveType) async -> Bool {
+    func deleteSave(saveName: String, gameType: GameType) async -> Bool {
         if let folderId =
-            switch saveType {
+            switch gameType {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
@@ -337,9 +346,9 @@ class CloudService {
         return false
     }
 
-    func uploadFile(fileName: String, data: Data, saveType: SaveType) async {
+    func uploadFile(fileName: String, data: Data, gameType: GameType) async {
         if let folderId =
-            switch saveType {
+            switch gameType {
             case .gba: await self.checkForGbaFolder()
             case .nds: await self.checkForDsFolder()
             case .gbc: await self.checkForGbcFolder()
@@ -389,7 +398,7 @@ class CloudService {
                         let fileResponse = try jsonDecoder.decode(File.self, from: data)
                         // finally move the file to correct saves folder
                         let params =
-                            switch saveType {
+                            switch gameType {
                             case .gba:
                                 [
                                     URLQueryItem(name: "uploadType", value: "media"),

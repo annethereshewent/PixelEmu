@@ -33,6 +33,7 @@ struct SettingsView: View {
     @Binding var gameController: GameController?
 
     @Binding var buttonDict: [ButtonMapping: PressedButton]
+    @Binding var memoryCard: String?
 
     @State private var isActive = true
     @State private var showColorPickerModal = false
@@ -66,6 +67,21 @@ struct SettingsView: View {
                 try? data.write(to: url)
             }
         }
+    }
+
+    private var memoryCardName: String {
+        if let memoryCard = memoryCard {
+            switch memoryCard {
+            case "memory_card1.mcd": return "Memory card 1"
+            case "memory_card2.mcd": return "Memory card 2"
+            case "memory_card3.mcd": return "Memory card 3"
+            case "memory_card4.mcd": return "Memory card 4"
+            case "memory_card5.mcd": return "Memory card 5"
+            default: return "Unknown"
+            }
+        }
+
+        return "Unknown"
     }
 
     var body: some View {
@@ -151,6 +167,22 @@ struct SettingsView: View {
                             .foregroundColor(.green)
                             .padding(.trailing, 20)
                     }
+                }
+                HStack {
+                    Menu {
+                        ForEach(1...5, id: \.self) { i in
+                            Button("Memory card \(i)") {
+                                memoryCard = "memory_card\(i).mcd"
+                            }
+                        }
+                    } label: {
+                        Text("PS1 memory card")
+                        Image(systemName: "chevron.compact.down")
+                    }
+                    .padding(.leading, 20)
+                    Spacer()
+                    Text(memoryCardName)
+                        .padding(.trailing, 20)
                 }
 
                 HStack {

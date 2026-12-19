@@ -19,6 +19,7 @@ struct MainSaveManagementView: View {
     @Binding var loading: Bool
     @Binding var cloudService: CloudService?
     @Binding var themeColor: Color
+    @Binding var memoryCard: String?
 
     @State private var showDownloadAlert = false
     @State private var showDeleteAlert = false
@@ -36,6 +37,34 @@ struct MainSaveManagementView: View {
 
     private let successTitle = "Success!"
 
+    private var ps1SaveEntries: [PS1SaveEntry] {
+        return saveEntries as! [PS1SaveEntry]
+    }
+
+    private var ps1LocalSaves: [PS1SaveEntry] {
+        return localSaves as! [PS1SaveEntry]
+    }
+
+    private func setCloudEntry(_ saveEntry: SaveEntry) {
+        let saveEntry = gameType != .ps1 ? saveEntry : saveEntry as! PS1SaveEntry
+        let cloudEntry = gameType != .ps1 ? cloudEntry : cloudEntry as! PS1SaveEntry
+
+        if cloudEntry == saveEntry {
+            self.cloudEntry = nil
+        } else {
+            self.cloudEntry = saveEntry
+        }
+        print("test")
+    }
+
+    private func setLocalEntry(_ saveEntry: SaveEntry) {
+        if localEntry == saveEntry {
+            localEntry = nil
+        } else {
+            localEntry = saveEntry
+        }
+    }
+
     var body: some View {
         ZStack {
             ScrollView {
@@ -43,35 +72,51 @@ struct MainSaveManagementView: View {
                     .foregroundColor(Colors.primaryColor)
                 if saveEntries.count > 0 {
                     LazyVGrid(columns: columns) {
-                        ForEach(saveEntries, id: \.game.gameName) { saveEntry in
-                            GameEntryView(game: saveEntry.game, themeColor: $themeColor) {
-                                if cloudEntry == saveEntry {
-                                    cloudEntry = nil
-
-                                } else {
-                                    cloudEntry = saveEntry
+                        if gameType != .ps1 {
+                            ForEach(saveEntries, id: \.game?.gameName) { saveEntry in
+                                GameEntryView(
+                                    game: saveEntry.game!,
+                                    themeColor: $themeColor
+                                ) {
+                                    setCloudEntry(saveEntry)
                                 }
                             }
-                            .foregroundColor(Colors.primaryColor)
+                            .presentationCompactAdaptation(.popover)
+                            .padding(.leading, 20)
+                        } else {
+                            ForEach(ps1SaveEntries, id: \.memoryCard) { saveEntry in
+                                MemoryCardView(
+                                    memoryCard: saveEntry.memoryCard, themeColor: themeColor
+                                ) {
+                                    setCloudEntry(saveEntry)
+                                }
+                            }
+                            .presentationCompactAdaptation(.popover)
+                            .padding(.leading, 20)
                         }
-                        .presentationCompactAdaptation(.popover)
-                        .padding(.leading, 20)
                     }
                 }
                 if localSaves.count > 0 {
                     Text("\(gameType.getConsoleName()) local saves")
                         .foregroundColor(Colors.primaryColor)
                     LazyVGrid(columns: columns) {
-                        ForEach(localSaves, id: \.game.gameName) { saveEntry in
-                            GameEntryView(game: saveEntry.game, themeColor: $themeColor) {
-                                if localEntry == saveEntry {
-                                    localEntry = nil
-                                } else {
-                                    localEntry = saveEntry
+                        if gameType != .ps1 {
+                            ForEach(localSaves, id: \.game?.gameName) { saveEntry in
+                                GameEntryView(
+                                    game: saveEntry.game!,
+                                    themeColor: $themeColor
+                                ) {
+                                    setLocalEntry(saveEntry)
                                 }
                             }
-                            .foregroundColor(Colors.primaryColor)
+                        } else {
+                            ForEach(ps1LocalSaves, id: \.memoryCard) { saveEntry in
+                                MemoryCardView(memoryCard: memoryCard!, themeColor: themeColor) {
+                                    setLocalEntry(saveEntry)
+                                }
+                            }
                         }
+
                     }
                 }
                 if loading {
@@ -84,30 +129,13 @@ struct MainSaveManagementView: View {
                     if games.count > 0 {
                         loading = true
                         Task {
-                            switch gameType {
-                            case .nds:
-                                if let saveEntries = await cloudService?.getSaves(
-                                    games: games, saveType: .nds)
-                                {
-                                    self.saveEntries = saveEntries
-                                }
+                            if let saveEntries = await cloudService?.getSaves(
+                                games: games,
+                                gameType: gameType
+                            ) {
+                                self.saveEntries = saveEntries
                                 loading = false
-                            case .gba:
-                                if let saveEntries = await cloudService?.getSaves(
-                                    games: gbaGames, saveType: .gba)
-                                {
-                                    self.saveEntries = saveEntries
-                                }
-                                loading = false
-                            case .gbc:
-                                if let saveEntries = await cloudService?.getSaves(
-                                    games: gbcGames, saveType: .gbc)
-                                {
-                                    self.saveEntries = saveEntries
-                                }
-                            case .ps1: break  // TODO
                             }
-
                         }
                     }
                 }
@@ -116,7 +144,7 @@ struct MainSaveManagementView: View {
                 case .nds: localSaves = BackupFile.getLocalSaves(games: games)
                 case .gba: localSaves = BackupFile.getLocalGBSaves(games: gbaGames, gameType: .gba)
                 case .gbc: localSaves = BackupFile.getLocalGBSaves(games: gbcGames, gameType: .gbc)
-                case .ps1: break  // TODO: PS1 local memory card
+                case .ps1: localSaves = BackupFile.getLocalPS1Saves()
                 }
             }
             .onTapGesture {
@@ -130,6 +158,7 @@ struct MainSaveManagementView: View {
             }
             if cloudEntry != nil {
                 GameEntryModal(
+                    gameType: gameType,
                     entry: $cloudEntry,
                     localSaves: $localSaves,
                     cloudSaves: $saveEntries,
@@ -140,12 +169,14 @@ struct MainSaveManagementView: View {
                     showErrorAlert: $showErrorAlert,
                     showDeleteAlert: $showDeleteAlert,
                     showDeleteDialog: $showDeleteDialog,
+                    memoryCard: $memoryCard,
                     deleteAction: $deleteAction,
                     themeColor: $themeColor,
                     isCloudSave: true
                 )
             } else if localEntry != nil {
                 GameEntryModal(
+                    gameType: gameType,
                     entry: $localEntry,
                     localSaves: $localSaves,
                     cloudSaves: $saveEntries,
@@ -156,6 +187,7 @@ struct MainSaveManagementView: View {
                     showErrorAlert: $showErrorAlert,
                     showDeleteAlert: $showDeleteAlert,
                     showDeleteDialog: $showDeleteDialog,
+                    memoryCard: $memoryCard,
                     deleteAction: $deleteAction,
                     themeColor: $themeColor,
                     isCloudSave: false

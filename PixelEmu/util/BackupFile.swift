@@ -133,6 +133,43 @@ class BackupFile {
         return nil
     }
 
+    static func getLocalPS1Saves() -> [PS1SaveEntry] {
+        var saveEntries = [PS1SaveEntry]()
+
+        do {
+            var location = try FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
+            location.appendPathComponent("saves")
+
+            if !FileManager.default.fileExists(atPath: location.path) {
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
+            }
+
+            let items = try FileManager.default.contentsOfDirectory(atPath: location.path)
+
+            var memoryCardSet = Set<String>()
+            for i in 1...5 {
+                let memoryCardName = "memory_card\(i).mcd"
+                memoryCardSet.insert(memoryCardName)
+            }
+
+            for item in items {
+                if memoryCardSet.contains(item) {
+                    saveEntries.append(PS1SaveEntry(memoryCard: item))
+                }
+            }
+        } catch {
+            print(error)
+        }
+
+        return saveEntries
+    }
+
     static func getLocalSaves(games: [any Playable]) -> [SaveEntry] {
         var saveEntries = [SaveEntry]()
         do {

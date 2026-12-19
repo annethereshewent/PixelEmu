@@ -45,6 +45,10 @@
 		E882D2D830CA7F0600FB5E36 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = E882D2D730CA7F0600FB5E36 /* Shaders.metal */; };
 		E882D2DA30CE4A7600FB5E36 /* PS1ViewWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D2D930CE4A7600FB5E36 /* PS1ViewWrapper.swift */; };
 		E882D2DC30CE51F500FB5E36 /* ShadersEmu.metal in Sources */ = {isa = PBXBuildFile; fileRef = E882D2DB30CE51F500FB5E36 /* ShadersEmu.metal */; };
+		E882D34230D49B6800FB5E36 /* PS1BackupFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34130D49B6800FB5E36 /* PS1BackupFile.swift */; };
+		E882D34430D4B45500FB5E36 /* PS1SaveEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34330D4B45500FB5E36 /* PS1SaveEntry.swift */; };
+		E882D34630D5077200FB5E36 /* PS1SaveManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34530D5077200FB5E36 /* PS1SaveManagementView.swift */; };
+		E882D34830D6160D00FB5E36 /* MemoryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34730D6160D00FB5E36 /* MemoryCardView.swift */; };
 		E88C68492E2AFEB500A7085E /* GBCGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C68482E2AFEB500A7085E /* GBCGame.swift */; };
 		E88C684D2E2B017D00A7085E /* GamesListViewInner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */; };
 		E89681A72CD440CF00F7A316 /* StateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E89681A62CD440CF00F7A316 /* StateManager.swift */; };
@@ -136,6 +140,10 @@
 		E882D2D730CA7F0600FB5E36 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 		E882D2D930CE4A7600FB5E36 /* PS1ViewWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1ViewWrapper.swift; sourceTree = "<group>"; };
 		E882D2DB30CE51F500FB5E36 /* ShadersEmu.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ShadersEmu.metal; sourceTree = "<group>"; };
+		E882D34130D49B6800FB5E36 /* PS1BackupFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1BackupFile.swift; sourceTree = "<group>"; };
+		E882D34330D4B45500FB5E36 /* PS1SaveEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1SaveEntry.swift; sourceTree = "<group>"; };
+		E882D34530D5077200FB5E36 /* PS1SaveManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1SaveManagementView.swift; sourceTree = "<group>"; };
+		E882D34730D6160D00FB5E36 /* MemoryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryCardView.swift; sourceTree = "<group>"; };
 		E88C68482E2AFEB500A7085E /* GBCGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GBCGame.swift; sourceTree = "<group>"; };
 		E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesListViewInner.swift; sourceTree = "<group>"; };
 		E89681A62CD440CF00F7A316 /* StateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateManager.swift; sourceTree = "<group>"; };
@@ -297,6 +305,7 @@
 				E806EA312C9935D00081D3E8 /* GraphicsParser.swift */,
 				E8A214EC2CD052B700173E06 /* OrientationInfo.swift */,
 				E89681A62CD440CF00F7A316 /* StateManager.swift */,
+				E882D34130D49B6800FB5E36 /* PS1BackupFile.swift */,
 			);
 			path = util;
 			sourceTree = "<group>";
@@ -314,6 +323,7 @@
 				E88C68482E2AFEB500A7085E /* GBCGame.swift */,
 				E8F1EE4F2E30B020009F7301 /* GBCSaveState.swift */,
 				E8F1EE512E30B0F4009F7301 /* Snapshottable.swift */,
+				E882D34330D4B45500FB5E36 /* PS1SaveEntry.swift */,
 			);
 			path = models;
 			sourceTree = "<group>";
@@ -415,6 +425,8 @@
 				E806EA9F2CA3AD080081D3E8 /* SaveManagementView.swift */,
 				E806EA592C9A834D0081D3E8 /* SettingsView.swift */,
 				E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */,
+				E882D34530D5077200FB5E36 /* PS1SaveManagementView.swift */,
+				E882D34730D6160D00FB5E36 /* MemoryCardView.swift */,
 			);
 			path = main;
 			sourceTree = "<group>";
@@ -607,6 +619,7 @@
 		};
 		E882D2D230CA6F1400FB5E36 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -629,6 +642,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E882D34430D4B45500FB5E36 /* PS1SaveEntry.swift in Sources */,
 				E8EE5D882CC2221600CD77B6 /* LibraryView.swift in Sources */,
 				E882D2DA30CE4A7600FB5E36 /* PS1ViewWrapper.swift in Sources */,
 				E806EA782CA1078F0081D3E8 /* TouchControlsView.swift in Sources */,
@@ -649,6 +663,7 @@
 				E8F1EE502E30B020009F7301 /* GBCSaveState.swift in Sources */,
 				E8BA68152CC4790800CE7E54 /* ResumeGameDialog.swift in Sources */,
 				E8C245E22CB0F4E300B6DF67 /* GameScreen.swift in Sources */,
+				E882D34830D6160D00FB5E36 /* MemoryCardView.swift in Sources */,
 				E806EA9E2CA2498B0081D3E8 /* FileJSON.swift in Sources */,
 				E8BBBC6A2CF96AEA0065EF4E /* MainLibraryView.swift in Sources */,
 				E806EA5C2C9A8EA70081D3E8 /* GameController.swift in Sources */,
@@ -665,6 +680,7 @@
 				E80C5CD12E37475C0061C18B /* PalettePickerView.swift in Sources */,
 				E8EE5D932CC238F500CD77B6 /* NavigationBarView.swift in Sources */,
 				E8A214EF2CD0553800173E06 /* DualScreenView.swift in Sources */,
+				E882D34230D49B6800FB5E36 /* PS1BackupFile.swift in Sources */,
 				E8DF26C02CC5FA5000A88821 /* LoadStateEntryView.swift in Sources */,
 				E806E9FA2C97E1B10081D3E8 /* ContentView.swift in Sources */,
 				E882D2DC30CE51F500FB5E36 /* ShadersEmu.metal in Sources */,
@@ -696,6 +712,7 @@
 				E89681AD2CD6D68500F7A316 /* ControllerMappingButtonView.swift in Sources */,
 				E8C245F62CBDBA4500B6DF67 /* GameMenuView.swift in Sources */,
 				E806EA2D2C982E8B0081D3E8 /* CurrentFile.swift in Sources */,
+				E882D34630D5077200FB5E36 /* PS1SaveManagementView.swift in Sources */,
 				E882D2D530CA73A200FB5E36 /* ShadersFb.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

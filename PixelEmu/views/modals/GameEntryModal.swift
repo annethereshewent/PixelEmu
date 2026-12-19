@@ -9,6 +9,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct GameEntryModal: View {
+    let gameType: GameType
     @Binding var entry: SaveEntry?
     @Binding var localSaves: [SaveEntry]
     @Binding var cloudSaves: [SaveEntry]
@@ -19,6 +20,7 @@ struct GameEntryModal: View {
     @Binding var showErrorAlert: Bool
     @Binding var showDeleteAlert: Bool
     @Binding var showDeleteDialog: Bool
+    @Binding var memoryCard: String?
     @Binding var deleteAction: () -> Void
 
     @Binding var themeColor: Color
@@ -29,11 +31,22 @@ struct GameEntryModal: View {
 
     private let savType = UTType(filenameExtension: "sav", conformingTo: .data)
 
-    private func deleteSave(saveType: SaveType) {
+    private var memoryCardName: String {
+        switch memoryCard {
+        case "memory_card1.mcd": "memory card 1"
+        case "memory_card2.mcd": "memory card 2"
+        case "memory_card3.mcd": "memory card 3"
+        case "memory_card4.mcd": "memory card 4"
+        case "memory_card5.mcd": "memory card 5"
+        default: "unknown memory card"
+        }
+    }
+
+    private func deleteSave() {
         if let entry = entry {
             showDeleteDialog = true
             if !isCloudSave {
-                let saveName = replaceExtension()
+                let saveName = gameType != .ps1 ? replaceExtension() : memoryCard!
                 let entryCopy = entry
                 deleteAction = {
                     if BackupFile.deleteSave(saveName: saveName) {
@@ -44,13 +57,13 @@ struct GameEntryModal: View {
                     }
                 }
             } else {
-                let saveName = replaceExtension()
+                let saveName = gameType != .ps1 ? replaceExtension() : memoryCard!
                 let entryCopy = entry
                 deleteAction = {
                     loading = true
                     Task {
                         let success =
-                            await cloudService?.deleteSave(saveName: saveName, saveType: saveType)
+                            await cloudService?.deleteSave(saveName: saveName, gameType: gameType)
                             ?? false
 
                         loading = false
@@ -71,20 +84,21 @@ struct GameEntryModal: View {
 
     private func getExtension() -> String {
         return entry != nil
-            ? String(entry!.game.gameName[entry!.game.gameName.lastIndex(of: ".")!...]) : ""
+            ? String(entry!.game?.gameName[entry!.game!.gameName.lastIndex(of: ".")!...] ?? "") : ""
     }
 
     private func replaceExtension() -> String {
-        return entry != nil ? entry!.game.gameName.replacing(getExtension(), with: ".sav") : ""
+        return entry != nil
+            ? entry!.game?.gameName.replacing(getExtension(), with: ".sav") ?? "" : ""
     }
 
-    private func downloadCloudSave(saveType: SaveType) {
+    private func downloadCloudSave() {
         // download save for offline use
-        let saveName = replaceExtension()
+        let saveName = gameType != .ps1 ? replaceExtension() : memoryCard!
 
         loading = true
         Task {
-            if let save = await cloudService?.getFile(fileName: saveName, saveType: saveType),
+            if let save = await cloudService?.getFile(fileName: saveName, gameType: gameType),
                 let entry = entry
             {
                 BackupFile.saveCloudFile(saveName: saveName, saveFile: save)
@@ -101,15 +115,15 @@ struct GameEntryModal: View {
         }
     }
 
-    private func uploadSave(saveType: SaveType) {
+    private func uploadSave() {
         // upload local entry to cloud
         loading = true
         Task {
             if let entry = entry {
-                let saveName = replaceExtension()
+                let saveName = gameType != .ps1 ? replaceExtension() : memoryCard!
                 if let saveData = BackupFile.getSave(saveName: saveName) {
                     await self.cloudService?.uploadFile(
-                        fileName: saveName, data: saveData, saveType: saveType)
+                        fileName: saveName, data: saveData, gameType: gameType)
                     loading = false
                     if cloudSaves.firstIndex(of: entry) == nil {
                         cloudSaves.insert(SaveEntry(game: entry.game), at: 0)
@@ -122,7 +136,7 @@ struct GameEntryModal: View {
         }
     }
 
-    private func modifyCloudSave(_ result: Result<URL, any Error>, saveType: SaveType) {
+    private func modifyCloudSave(_ result: Result<URL, any Error>) {
         do {
             let url = try result.get()
 
@@ -134,10 +148,11 @@ struct GameEntryModal: View {
                 let data = try Data(contentsOf: url)
                 loading = true
                 Task {
+                    let fileName = gameType != .ps1 ? replaceExtension() : memoryCard!
                     await cloudService?.uploadFile(
-                        fileName: replaceExtension(),
+                        fileName: fileName,
                         data: data,
-                        saveType: saveType
+                        gameType: gameType
                     )
                     showUploadAlert = true
 
@@ -153,9 +168,11 @@ struct GameEntryModal: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                if let entry = entry {
-                    Text("Modify save for \(entry.game.gameName)")
+                if let game = entry?.game {
+                    Text("Modify save for \(game.gameName)")
                         .foregroundColor(themeColor)
+                } else {
+                    Text("Modify PS1 \(memoryCardName)")
                 }
                 if isCloudSave {
                     Button {
@@ -168,18 +185,8 @@ struct GameEntryModal: View {
                         }
                     }
                     .padding(.top, 20)
-
-                    // TODO: refactor these and remove saveType since it's redundant. just keep game.type and pass it to downloadCloudSave
                     Button {
-                        if let entry = entry {
-                            switch entry.game.type {
-                            case .gba: downloadCloudSave(saveType: .gba)
-                            case .nds: downloadCloudSave(saveType: .nds)
-                            case .gbc: downloadCloudSave(saveType: .gbc)
-                            case .ps1: downloadCloudSave(saveType: .ps1)
-                            }
-                        }
-
+                        downloadCloudSave()
                     } label: {
                         HStack {
                             Image(systemName: "arrow.down")
@@ -189,14 +196,7 @@ struct GameEntryModal: View {
                     }
                 } else {
                     Button {
-                        if let entry = entry {
-                            switch entry.game.type {
-                            case .gba: uploadSave(saveType: .gba)
-                            case .nds: uploadSave(saveType: .nds)
-                            case .gbc: uploadSave(saveType: .gbc)
-                            case .ps1: uploadSave(saveType: .ps1)
-                            }
-                        }
+                        uploadSave()
                     } label: {
                         HStack {
                             Image(systemName: "arrow.up")
@@ -206,14 +206,7 @@ struct GameEntryModal: View {
                     }
                 }
                 Button {
-                    if let entry = entry {
-                        switch entry.game.type {
-                        case .gba: deleteSave(saveType: .gba)
-                        case .nds: deleteSave(saveType: .nds)
-                        case .gbc: deleteSave(saveType: .gbc)
-                        case .ps1: deleteSave(saveType: .ps1)
-                        }
-                    }
+                    deleteSave()
                 } label: {
                     HStack {
                         Image(systemName: "minus.circle")
@@ -224,22 +217,15 @@ struct GameEntryModal: View {
             }
             .foregroundColor(.white)
             .padding()
-
         }
+
         .background(Colors.backgroundColor)
         .font(.custom("Departure Mono", size: 20))
         .border(.gray)
         .opacity(0.80)
         .frame(width: 225, height: 225)
         .fileImporter(isPresented: $isPresented, allowedContentTypes: [savType!]) { result in
-            if let entry = entry {
-                switch entry.game.type {
-                case .nds: modifyCloudSave(result, saveType: .nds)
-                case .gba: modifyCloudSave(result, saveType: .gba)
-                case .gbc: modifyCloudSave(result, saveType: .gbc)
-                case .ps1: modifyCloudSave(result, saveType: .ps1)
-                }
-            }
+            modifyCloudSave(result)
         }
     }
 }

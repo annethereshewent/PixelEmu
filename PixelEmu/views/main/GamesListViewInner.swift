@@ -410,7 +410,7 @@ struct GamesListViewInner: View {
                     }
 
                     filteredPs1GamesClosure = { game in
-                        if let biosPS1Data = biosPS1Data {
+                        if biosPS1Data != nil {
                             var isStale = false
                             if let url = try? URL(
                                 resolvingBookmarkData: game.bookmark,

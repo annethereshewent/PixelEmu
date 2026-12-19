@@ -62,6 +62,7 @@ protocol EmulatorWrapper {
     func setLeftThumbstick(_ x: UInt8, _ y: UInt8) throws
     func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws
     func toggleDigitalMode() throws
+    func getMemoryBytes() throws -> [UInt8]?
 }
 
 class DSEmulatorWrapper: EmulatorWrapper {
@@ -69,6 +70,10 @@ class DSEmulatorWrapper: EmulatorWrapper {
 
     init(emu: MobileEmulator) {
         self.emu = emu
+    }
+
+    func getMemoryBytes() throws -> [UInt8]? {
+        throw "not implemented"
     }
 
     func toggleDigitalMode() throws {
@@ -265,6 +270,10 @@ class GBAEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBAEmulator) {
         self.emu = emu
+    }
+
+    func getMemoryBytes() throws -> [UInt8]? {
+        throw "not implemented"
     }
 
     func toggleDigitalMode() throws {
@@ -467,6 +476,10 @@ class GBCEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBCMobileEmulator) {
         self.emu = emu
+    }
+
+    func getMemoryBytes() throws -> [UInt8]? {
+        throw "not implemented"
     }
 
     func toggleDigitalMode() throws {
@@ -754,6 +767,14 @@ class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
 
     func hasSaved() -> Bool {
         return false
+    }
+
+    func getMemoryBytes() throws -> [UInt8]? {
+        if let memoryBytes = emu.getMemoryBytes() {
+            return Array(memoryBytes)
+        }
+
+        return nil
     }
 
     func setSaved(_ value: Bool) throws {
