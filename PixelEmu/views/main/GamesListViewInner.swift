@@ -421,6 +421,26 @@ struct GamesListViewInner: View {
                                 if url.startAccessingSecurityScopedResource() {
                                     gameUrl = url
 
+                                    if let binBookmarks = game.binBookmarks {
+                                        for bookmark in binBookmarks {
+                                            var isStale = false
+                                            if let url = try? URL(
+                                                resolvingBookmarkData: bookmark,
+                                                options: [.withoutUI],
+                                                relativeTo: nil,
+                                                bookmarkDataIsStale: &isStale
+                                            ) {
+                                                if !url.startAccessingSecurityScopedResource() {
+                                                    showGameError = true
+                                                    return
+                                                }
+                                            } else {
+                                                showGameError = true
+                                                return
+                                            }
+                                        }
+                                    }
+
                                     let ps1Game = self.game as! PS1Game?
                                     if ps1Game != nil && ps1Game! == game {
                                         updateLastPlayed()

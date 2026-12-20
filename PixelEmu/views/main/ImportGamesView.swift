@@ -48,14 +48,16 @@ struct ImportGamesView: View {
     private func storePs1Game(
         emu: (any EmulatorWrapper)?,
         url: URL,
-        gameName: String
+        gameName: String,
+        binUrls: [URL]? = nil
     ) async {
         if var game = PS1Game.storeGame(
             gameName: gameName,
             // TODO: is this even needed
             data: Data(),
             url: url,
-            isZip: false
+            isZip: false,
+            binUrls: binUrls
         ) {
             if !gameNamesSet.contains(game.gameName) {
                 if let artwork = await artworkService.fetchArtwork(
@@ -318,123 +320,158 @@ struct ImportGamesView: View {
                     print(error)
                 }
 
-                Task {
-                    await withTaskGroup(of: Void.self) { group in
-                        for url in urls {
-                            group.addTask {
-                                do {
-                                    if url.startAccessingSecurityScopedResource() {
-                                        defer {
-                                            url.stopAccessingSecurityScopedResource()
-                                        }
+                if let index = urls.map({ $0.pathExtension.lowercased() }).firstIndex(of: "cue") {
+                    let cueUrl = urls.remove(at: index)
 
-                                        var data: Data!
+                    let gameName = String(
+                        cueUrl
+                            .relativeString
+                            .split(separator: "/")
+                            .last
+                            .unsafelyUnwrapped
+                    )
+                    .removingPercentEncoding
+                    .unsafelyUnwrapped
 
-                                        var isZip = false
+                    Task {
+                        await storePs1Game(
+                            emu: emu,
+                            url: cueUrl,
+                            gameName: gameName,
+                            binUrls: urls
+                        )
 
-                                        if url.pathExtension == "zip" {
-                                            isZip = true
-                                            (actualUrl, data) = await unzipGame(
-                                                url: url, appSupportUrl: appSupportUrl)
-                                        } else if !["bin", "cue"].contains(
-                                            url.pathExtension.lowercased())
-                                        {
-                                            data = try Data(contentsOf: url)
-                                            actualUrl = url
-                                        } else {
-                                            actualUrl = url
-                                        }
+                        // once done processing all games, return back to library view
+                        currentView = .library
+                        loading = false
 
-                                        if actualUrl == nil {
-                                            return
-                                        }
+                        currentLibrary = "ps1"
 
-                                        if firstUrl == nil {
-                                            firstUrl = actualUrl
-                                        }
+                        let defaults = UserDefaults.standard
 
-                                        let gameName = String(
-                                            actualUrl
-                                                .relativeString
-                                                .split(separator: "/")
-                                                .last
-                                                .unsafelyUnwrapped
-                                        )
-                                        .removingPercentEncoding
-                                        .unsafelyUnwrapped
+                        defaults.set(currentLibrary, forKey: "currentLibrary")
 
-                                        switch actualUrl.pathExtension.lowercased() {
-                                        case "nds":
-                                            await storeDSGame(
-                                                data: data,
-                                                emu: emu,
-                                                url: actualUrl,
-                                                romData: data!,
-                                                gameName: gameName,
-                                                isZip
+                        emu = nil
+                    }
+                } else {
+                    Task {
+                        await withTaskGroup(of: Void.self) { group in
+                            for url in urls {
+                                group.addTask {
+                                    do {
+                                        if url.startAccessingSecurityScopedResource() {
+                                            defer {
+                                                url.stopAccessingSecurityScopedResource()
+                                            }
+
+                                            var data: Data!
+
+                                            var isZip = false
+
+                                            if url.pathExtension == "zip" {
+                                                isZip = true
+                                                (actualUrl, data) = await unzipGame(
+                                                    url: url, appSupportUrl: appSupportUrl)
+                                            } else if !["bin", "cue"].contains(
+                                                url.pathExtension.lowercased())
+                                            {
+                                                data = try Data(contentsOf: url)
+                                                actualUrl = url
+                                            } else {
+                                                actualUrl = url
+                                            }
+
+                                            if actualUrl == nil {
+                                                return
+                                            }
+
+                                            if firstUrl == nil {
+                                                firstUrl = actualUrl
+                                            }
+
+                                            let gameName = String(
+                                                actualUrl
+                                                    .relativeString
+                                                    .split(separator: "/")
+                                                    .last
+                                                    .unsafelyUnwrapped
                                             )
-                                        case "gba":
-                                            await storeGBAGame(
-                                                data: data,
-                                                emu: emu,
-                                                url: actualUrl,
-                                                romData: data!,
-                                                gameName: gameName,
-                                                isZip
-                                            )
-                                        case "gbc":
-                                            await storeGBCGame(
-                                                data: data,
-                                                emu: emu,
-                                                url: actualUrl,
-                                                romData: data!,
-                                                gameName: gameName,
-                                                isZip
-                                            )
-                                        case "gb":
-                                            await storeGBCGame(
-                                                data: data,
-                                                emu: emu,
-                                                url: actualUrl,
-                                                romData: data!,
-                                                gameName: gameName,
-                                                isZip
-                                            )
-                                        case "bin":
-                                            await storePs1Game(
-                                                emu: emu,
-                                                url: actualUrl,
-                                                gameName: gameName,
-                                            )
-                                        default: break
-                                        }
+                                            .removingPercentEncoding
+                                            .unsafelyUnwrapped
 
+                                            switch actualUrl.pathExtension.lowercased() {
+                                            case "nds":
+                                                await storeDSGame(
+                                                    data: data,
+                                                    emu: emu,
+                                                    url: actualUrl,
+                                                    romData: data!,
+                                                    gameName: gameName,
+                                                    isZip
+                                                )
+                                            case "gba":
+                                                await storeGBAGame(
+                                                    data: data,
+                                                    emu: emu,
+                                                    url: actualUrl,
+                                                    romData: data!,
+                                                    gameName: gameName,
+                                                    isZip
+                                                )
+                                            case "gbc":
+                                                await storeGBCGame(
+                                                    data: data,
+                                                    emu: emu,
+                                                    url: actualUrl,
+                                                    romData: data!,
+                                                    gameName: gameName,
+                                                    isZip
+                                                )
+                                            case "gb":
+                                                await storeGBCGame(
+                                                    data: data,
+                                                    emu: emu,
+                                                    url: actualUrl,
+                                                    romData: data!,
+                                                    gameName: gameName,
+                                                    isZip
+                                                )
+                                            case "bin":
+                                                await storePs1Game(
+                                                    emu: emu,
+                                                    url: actualUrl,
+                                                    gameName: gameName,
+                                                )
+                                            default: break
+                                            }
+
+                                        }
+                                    } catch {
+                                        print(error)
                                     }
-                                } catch {
-                                    print(error)
                                 }
                             }
                         }
+
+                        // once done processing all games, return back to library view
+                        currentView = .library
+                        loading = false
+
+                        var current = firstUrl.pathExtension.lowercased()
+
+                        if current == "gb" {
+                            current = "gbc"
+                        } else if ["bin", "cue"].contains(current) {
+                            current = "ps1"
+                        }
+                        currentLibrary = current
+
+                        let defaults = UserDefaults.standard
+
+                        defaults.set(currentLibrary, forKey: "currentLibrary")
+
+                        emu = nil
                     }
-
-                    // once done processing all games, return back to library view
-                    currentView = .library
-                    loading = false
-
-                    var current = firstUrl.pathExtension.lowercased()
-
-                    if current == "gb" {
-                        current = "gbc"
-                    } else if ["bin", "cue"].contains(current) {
-                        current = "ps1"
-                    }
-                    currentLibrary = current
-
-                    let defaults = UserDefaults.standard
-
-                    defaults.set(currentLibrary, forKey: "currentLibrary")
-
-                    emu = nil
                 }
 
             }

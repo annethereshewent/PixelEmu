@@ -25,6 +25,7 @@ enum GameType {
 protocol Playable: Identifiable {
     var gameName: String { get set }
     var bookmark: Data { get set }
+    var binBookmarks: [Data]? { get set }
     var albumArt: Data? { get set }
     var lastPlayed: Date { get set }
     var gameIcon: Data? { get set }
@@ -35,5 +36,7 @@ protocol Playable: Identifiable {
 
     var type: GameType { get }
 
-    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool) -> (any Playable)?
+    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool, binUrls: [URL]?) -> (
+        any Playable
+    )?
 }

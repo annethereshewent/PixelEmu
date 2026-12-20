@@ -35,9 +35,14 @@ class GBCGame: Playable {
     var gbaSaveStates: [GBASaveState]? = nil
 
     @Transient
+    var binBookmarks: [Data]? = nil
+
+    @Transient
     var saveStates: [SaveState]? = nil
 
-    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool = false) -> (
+    static func storeGame(
+        gameName: String, data: Data, url: URL, isZip: Bool = false, binUrls: [URL]? = nil
+    ) -> (
         any Playable
     )? {
         // store bookmark for later use

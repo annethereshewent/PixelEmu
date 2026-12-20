@@ -48,6 +48,7 @@
 		E882D34230D49B6800FB5E36 /* PS1BackupFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34130D49B6800FB5E36 /* PS1BackupFile.swift */; };
 		E882D34430D4B45500FB5E36 /* PS1SaveEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34330D4B45500FB5E36 /* PS1SaveEntry.swift */; };
 		E882D34830D6160D00FB5E36 /* MemoryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34730D6160D00FB5E36 /* MemoryCardView.swift */; };
+		E882D34A30D794A800FB5E36 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E882D34930D794A300FB5E36 /* Extensions.swift */; };
 		E88C68492E2AFEB500A7085E /* GBCGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C68482E2AFEB500A7085E /* GBCGame.swift */; };
 		E88C684D2E2B017D00A7085E /* GamesListViewInner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */; };
 		E89681A72CD440CF00F7A316 /* StateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E89681A62CD440CF00F7A316 /* StateManager.swift */; };
@@ -142,6 +143,7 @@
 		E882D34130D49B6800FB5E36 /* PS1BackupFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1BackupFile.swift; sourceTree = "<group>"; };
 		E882D34330D4B45500FB5E36 /* PS1SaveEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PS1SaveEntry.swift; sourceTree = "<group>"; };
 		E882D34730D6160D00FB5E36 /* MemoryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryCardView.swift; sourceTree = "<group>"; };
+		E882D34930D794A300FB5E36 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		E88C68482E2AFEB500A7085E /* GBCGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GBCGame.swift; sourceTree = "<group>"; };
 		E88C684C2E2B017D00A7085E /* GamesListViewInner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesListViewInner.swift; sourceTree = "<group>"; };
 		E89681A62CD440CF00F7A316 /* StateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateManager.swift; sourceTree = "<group>"; };
@@ -291,6 +293,7 @@
 		E806EA642C9E9B290081D3E8 /* util */ = {
 			isa = PBXGroup;
 			children = (
+				E882D34930D794A300FB5E36 /* Extensions.swift */,
 				E8293CCD2E2A05DE0052BEA4 /* EmulatorWrapper.swift */,
 				E8BBBC852CFA71A20065EF4E /* ArtworkService.swift */,
 				E896C28C2CA67FFA008161AA /* AudioManager.swift */,
@@ -658,6 +661,7 @@
 				E89681A92CD561A100F7A316 /* ControllerMappingsView.swift in Sources */,
 				E8F1EE442E2CC2D9009F7301 /* MetalView.swift in Sources */,
 				E8F1EE502E30B020009F7301 /* GBCSaveState.swift in Sources */,
+				E882D34A30D794A800FB5E36 /* Extensions.swift in Sources */,
 				E8BA68152CC4790800CE7E54 /* ResumeGameDialog.swift in Sources */,
 				E8C245E22CB0F4E300B6DF67 /* GameScreen.swift in Sources */,
 				E882D34830D6160D00FB5E36 /* MemoryCardView.swift in Sources */,

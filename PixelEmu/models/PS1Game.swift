@@ -13,6 +13,7 @@ class PS1Game: Playable {
     @Attribute(.unique)
     var gameName: String
     var bookmark: Data
+    var binBookmarks: [Data]?
     var albumArt: Data? = nil
     var lastPlayed: Date
 
@@ -36,12 +37,31 @@ class PS1Game: Playable {
         self.lastPlayed = lastPlayed
     }
 
-    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool) -> (any Playable)? {
+    static func storeGame(
+        gameName: String, data: Data, url: URL, isZip: Bool, binUrls: [URL]? = nil
+    ) -> (any Playable)? {
         if url.startAccessingSecurityScopedResource() {
+
             if let bookmark = try? url.bookmarkData(options: []) {
-                return PS1Game(
-                    gameName: gameName, bookmark: bookmark, lastPlayed: Date.now
-                ) as any Playable
+                var ps1Game =
+                    PS1Game(
+                        gameName: gameName, bookmark: bookmark, lastPlayed: Date.now
+                    ) as any Playable
+
+                if let binUrls = binUrls {
+                    var binBookmarks: [Data] = []
+
+                    for binUrl in binUrls {
+                        if binUrl.startAccessingSecurityScopedResource() {
+                            if let bookmark = try? binUrl.bookmarkData(options: []) {
+                                binBookmarks.append(bookmark)
+                            }
+                        }
+                    }
+                    ps1Game.binBookmarks = binBookmarks
+                }
+
+                return ps1Game
             }
         }
 

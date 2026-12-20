@@ -38,6 +38,9 @@ class Game: Playable {
     @Transient
     var gbcSaveStates: [GBCSaveState]? = nil
 
+    @Transient
+    var binBookmarks: [Data]? = nil
+
     init(
         gameName: String, bookmark: Data, gameIcon: [UInt8], saveStates: [SaveState],
         lastPlayed: Date
@@ -49,7 +52,9 @@ class Game: Playable {
         self.saveStates = saveStates
     }
 
-    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool) -> (any Playable)? {
+    static func storeGame(
+        gameName: String, data: Data, url: URL, isZip: Bool, binUrls: [URL]? = nil
+    ) -> (any Playable)? {
         // store bookmark for later use
         if isZip {
             if let bookmark = try? url.bookmarkData(options: []) {

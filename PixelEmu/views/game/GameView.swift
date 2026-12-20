@@ -1196,37 +1196,10 @@ struct GameView: View {
                 goHome()
             }
         }
-        .onChange(of: gameController?.controller?.extendedGamepad) {
-            if gameController?.controller?.extendedGamepad != nil {
-                // Note: a timer is necessary to allow the view to render properly. Otherwise
-                // the app will throw an error saying that only portrait mode is supported
-                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
-                    windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) {
-                        error in
-                        print(error)
-                    }
-                }
-            } else {
-                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
-                    windowScene?.requestGeometryUpdate(
-                        .iOS(interfaceOrientations: .allButUpsideDown)
-                    ) {
-                        error in
-                        print(error)
-                    }
-                }
-            }
-        }
         .onChange(of: scenePhase) {
             switch scenePhase {
             case .active:
                 if isPaused {
-                    if gameController?.controller?.extendedGamepad != nil {
-                        windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) {
-                            error in
-                            print(error)
-                        }
-                    }
                     resumeGame()
                 }
                 break

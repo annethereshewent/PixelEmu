@@ -23,28 +23,7 @@ struct GameEntryView: View {
     }
 
     func removeExtension(game: any Playable) -> String {
-        switch game.type {
-        case .nds:
-            return game.gameName.replacing(".nds", with: "")
-        case .gba:
-            if game.gameName.hasSuffix(".gba") {
-                return game.gameName.replacing(".gba", with: "")
-            } else if game.gameName.hasSuffix(".GBA") {
-                return game.gameName.replacing(".GBA", with: "")
-            }
-        case .gbc:
-            if game.gameName.hasSuffix(".gb") {
-                return game.gameName.replacing(".gb", with: "")
-            } else if game.gameName.hasSuffix(".gbc") {
-                return game.gameName.replacing(".gbc", with: "")
-            }
-        case .ps1:
-            if game.gameName.hasSuffix(".bin") {
-                return game.gameName.replacing(".bin", with: "")
-            }
-        }
-
-        return ""
+        return withExtension(gameName: game.gameName)
     }
 
     var body: some View {

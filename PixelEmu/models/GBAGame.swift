@@ -23,6 +23,9 @@ class GBAGame: Playable {
     @Transient
     var type: GameType = .gba
 
+    @Transient
+    var binBookmarks: [Data]? = nil
+
     @Relationship(deleteRule: .cascade, inverse: \GBASaveState.gbaGame)
     var gbaSaveStates: [GBASaveState]?
 
@@ -38,7 +41,9 @@ class GBAGame: Playable {
         self.gbaSaveStates = saveStates
     }
 
-    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool) -> (any Playable)? {
+    static func storeGame(
+        gameName: String, data: Data, url: URL, isZip: Bool, binUrls: [URL]? = nil
+    ) -> (any Playable)? {
         // store bookmark for later use
         if isZip {
             if let bookmark = try? url.bookmarkData(options: []) {

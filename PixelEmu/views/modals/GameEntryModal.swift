@@ -82,14 +82,12 @@ struct GameEntryModal: View {
         entry = nil
     }
 
-    private func getExtension() -> String {
-        return entry != nil
-            ? String(entry!.game?.gameName[entry!.game!.gameName.lastIndex(of: ".")!...] ?? "") : ""
-    }
-
     private func replaceExtension() -> String {
-        return entry != nil
-            ? entry!.game?.gameName.replacing(getExtension(), with: ".sav") ?? "" : ""
+        if let gameName = entry?.game?.gameName {
+            return withExtension(gameName: gameName, replacement: ".sav")
+        }
+
+        return ""
     }
 
     private func downloadCloudSave() {
