@@ -63,6 +63,7 @@ protocol EmulatorWrapper {
     func setRightThumbstick(_ x: UInt8, _ y: UInt8) throws
     func toggleDigitalMode() throws
     func getMemoryBytes() throws -> [UInt8]?
+    func updateLayer() throws
 }
 
 class DSEmulatorWrapper: EmulatorWrapper {
@@ -70,6 +71,10 @@ class DSEmulatorWrapper: EmulatorWrapper {
 
     init(emu: MobileEmulator) {
         self.emu = emu
+    }
+
+    func updateLayer() throws {
+        throw "not implemented"
     }
 
     func getMemoryBytes() throws -> [UInt8]? {
@@ -270,6 +275,10 @@ class GBAEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBAEmulator) {
         self.emu = emu
+    }
+
+    func updateLayer() throws {
+        throw "not implemented"
     }
 
     func getMemoryBytes() throws -> [UInt8]? {
@@ -478,6 +487,10 @@ class GBCEmulatorWrapper: EmulatorWrapper {
         self.emu = emu
     }
 
+    func updateLayer() throws {
+        throw "not implemented"
+    }
+
     func getMemoryBytes() throws -> [UInt8]? {
         throw "not implemented"
     }
@@ -676,7 +689,7 @@ class GBCEmulatorWrapper: EmulatorWrapper {
     }
 }
 
-class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
+class PS1EmulatorWrapper: EmulatorWrapper {
     // will be initialized when metal layer is available
     var emu: PsxMacIOSEmulator
     var layer: CAMetalLayer
@@ -884,5 +897,10 @@ class PS1EmulatorWrapper: EmulatorWrapper, ObservableObject {
 
     func toggleDigitalMode() throws {
         emu.toggleDigitalMode()
+    }
+
+    func updateLayer() throws {
+        let ptr = Unmanaged.passUnretained(self.layer).toOpaque()
+        emu.updateLayer(ptr)
     }
 }

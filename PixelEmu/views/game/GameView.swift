@@ -983,6 +983,15 @@ struct GameView: View {
 
         isPaused = false
 
+        if game.type == .ps1 && ps1View == nil {
+            print("ps1View is nil, creating a new one")
+            ps1View = PS1UIView(frame: .zero)
+
+            (emulator as! PS1EmulatorWrapper?)?.layer = ps1View!.metalLayer
+
+            try! emulator?.updateLayer()
+        }
+
         workItem = DispatchWorkItem {
             mainGameLoop()
         }
@@ -1120,6 +1129,9 @@ struct GameView: View {
                             Spacer()
                         }
                     }
+                }
+                .onLongPressGesture {
+                    isMenuPresented = true
                 }
             } else {
                 VStack {
