@@ -434,6 +434,10 @@ struct ContentView: View {
                 print("error while decoding button mappings: \(error)")
             }
 
+            if let memoryCard = defaults.string(forKey: "memoryCard") {
+                self.memoryCard = memoryCard
+            }
+
             GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
                 if let signedInUser = user {
                     self.user = signedInUser

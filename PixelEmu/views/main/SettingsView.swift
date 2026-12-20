@@ -173,6 +173,9 @@ struct SettingsView: View {
                         ForEach(1...5, id: \.self) { i in
                             Button("Memory card \(i)") {
                                 memoryCard = "memory_card\(i).mcd"
+                                let defaults = UserDefaults.standard
+
+                                defaults.set(memoryCard!, forKey: "memoryCard")
                             }
                         }
                     } label: {

@@ -984,7 +984,6 @@ struct GameView: View {
         isPaused = false
 
         if game.type == .ps1 && ps1View == nil {
-            print("ps1View is nil, creating a new one")
             ps1View = PS1UIView(frame: .zero)
 
             (emulator as! PS1EmulatorWrapper?)?.layer = ps1View!.metalLayer
@@ -1222,6 +1221,12 @@ struct GameView: View {
             switch scenePhase {
             case .active:
                 if isPaused {
+                    if gameController?.controller?.extendedGamepad != nil {
+                        windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) {
+                            error in
+                            print(error)
+                        }
+                    }
                     resumeGame()
                 }
                 break
