@@ -63,7 +63,6 @@ struct ImportGamesView: View {
                 {
                     game.albumArt = artwork
                 }
-                print("inserting game into db")
                 context.insert(game as! PS1Game)
                 gameNamesSet.insert(game.gameName)
             }
