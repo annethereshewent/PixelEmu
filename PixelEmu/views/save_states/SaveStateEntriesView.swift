@@ -78,7 +78,7 @@ struct SaveStateEntriesView: View {
                             timestamp: timestamp,
                             updateState: updateState as! GBCSaveState?
                         )
-                    case .ps1: break // will be handled in the else block below
+                    case .ps1: break  // will be handled in the else block below
                     }
 
                 } catch {
@@ -195,7 +195,7 @@ struct SaveStateEntriesView: View {
                                 )
                             }
                         case .ps1:
-                            ForEach(game.ps1SaveStates!.sorted{ $0.compare($1) }) { saveState in
+                            ForEach(game.ps1SaveStates!.sorted { $0.compare($1) }) { saveState in
                                 SaveStateView(
                                     gameType: game.type,
                                     saveState: saveState,

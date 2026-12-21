@@ -48,7 +48,8 @@ class PS1Game: Playable {
             if let bookmark = try? url.bookmarkData(options: []) {
                 var ps1Game =
                     PS1Game(
-                        gameName: gameName, bookmark: bookmark, lastPlayed: Date.now, ps1SaveStates: []
+                        gameName: gameName, bookmark: bookmark, lastPlayed: Date.now,
+                        ps1SaveStates: []
                     ) as any Playable
 
                 if let binUrls = binUrls {

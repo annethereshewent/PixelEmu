@@ -54,7 +54,9 @@ struct LoadStatesView: View {
                         )
 
                         if !binUrl.startAccessingSecurityScopedResource() {
-                            print("[Warning] Could not load one or more of the required bin files, bailing")
+                            print(
+                                "[Warning] Could not load one or more of the required bin files, bailing"
+                            )
                             return
                         }
                     }
@@ -295,11 +297,12 @@ struct LoadStatesView: View {
                         }
                     case .ps1:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.ps1SaveStates!.sorted { $0.compare($1 )}) {
+                            ForEach(selectedGame.ps1SaveStates!.sorted { $0.compare($1) }) {
                                 saveState in
 
                                 LoadStateEntryView(
-                                    gameType: selectedGame.type, saveState: saveState, currentState: $currentState
+                                    gameType: selectedGame.type, saveState: saveState,
+                                    currentState: $currentState
                                 )
                             }
                         }

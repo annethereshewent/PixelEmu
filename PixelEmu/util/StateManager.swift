@@ -60,25 +60,26 @@ class StateManager {
     ) {
         let dateString = getCurrentDateString()
 
-        let saveState = if saveName == "quick_save.save" {
-            PS1SaveState(
-                saveName: "Quick save",
-                screenshot: screenshot,
-                bookmark: bookmark,
-                timestamp: timestamp,
-                width: Int(width),
-                height: Int(height)
-            )
-        } else {
-            PS1SaveState(
-                saveName: "Save on \(dateString)",
-                screenshot: screenshot,
-                bookmark: bookmark,
-                timestamp: timestamp,
-                width: Int(width),
-                height: Int(height)
-            )
-        }
+        let saveState =
+            if saveName == "quick_save.save" {
+                PS1SaveState(
+                    saveName: "Quick save",
+                    screenshot: screenshot,
+                    bookmark: bookmark,
+                    timestamp: timestamp,
+                    width: Int(width),
+                    height: Int(height)
+                )
+            } else {
+                PS1SaveState(
+                    saveName: "Save on \(dateString)",
+                    screenshot: screenshot,
+                    bookmark: bookmark,
+                    timestamp: timestamp,
+                    width: Int(width),
+                    height: Int(height)
+                )
+            }
 
         var index: Int? = nil
 
@@ -338,7 +339,9 @@ class StateManager {
             try loadNdsSaveState(
                 currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
         case .gba, .gbc: try loadGbSaveState(currentState: currentState, isQuickSave: isQuickSave)
-        case .ps1: try loadPS1SaveState(currentState: currentState as! PS1SaveState?, isQuickSave: isQuickSave)
+        case .ps1:
+            try loadPS1SaveState(
+                currentState: currentState as! PS1SaveState?, isQuickSave: isQuickSave)
         }
     }
 
@@ -370,10 +373,12 @@ class StateManager {
             return
         }
 
-        if let emu = emu, let gameUrl = gameUrl, let biosPS1Data = biosPS1Data, let memoryBytes = try emu.getMemoryBytesForState() {
+        if let emu = emu, let gameUrl = gameUrl, let biosPS1Data = biosPS1Data,
+            let memoryBytes = try emu.getMemoryBytesForState()
+        {
             let data = try Array(Data(contentsOf: url))
 
-            let ptr = data.withUnsafeBufferPointer() { ptr in
+            let ptr = data.withUnsafeBufferPointer { ptr in
                 ptr
             }
 
@@ -383,11 +388,11 @@ class StateManager {
 
             let biosArr = Array(biosPS1Data)
 
-            let biosPtr = biosArr.withUnsafeBufferPointer() { ptr in
+            let biosPtr = biosArr.withUnsafeBufferPointer { ptr in
                 ptr
             }
 
-            let memoryPtr = memoryBytes.withUnsafeBufferPointer() { ptr in
+            let memoryPtr = memoryBytes.withUnsafeBufferPointer { ptr in
                 ptr
             }
 
@@ -468,7 +473,9 @@ class StateManager {
         }
     }
 
-    func createPS1SaveState(data: Data, saveName: String, timestamp: Int, updateState: PS1SaveState? = nil) throws {
+    func createPS1SaveState(
+        data: Data, saveName: String, timestamp: Int, updateState: PS1SaveState? = nil
+    ) throws {
         var location = try FileManager.default.url(
             for: .applicationSupportDirectory,
             in: .userDomainMask,

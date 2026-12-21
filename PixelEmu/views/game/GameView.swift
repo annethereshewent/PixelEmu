@@ -245,7 +245,7 @@ struct GameView: View {
                         case .nds: gameType = .nds
                         case .gbc: gameType = .gbc
                         case .gba: gameType = .gba
-                        case .ps1: break // This will be handled below
+                        case .ps1: break  // This will be handled below
                         }
                         saveGame(gameType: gameType)
                     }
