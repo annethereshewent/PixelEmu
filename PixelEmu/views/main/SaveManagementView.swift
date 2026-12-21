@@ -44,7 +44,8 @@ struct SaveManagementView: View {
 
             user = result.user
             cloudService = CloudService(user: user!)
-            Task {
+
+            Task { @MainActor in
                 saveEntries = await cloudService!.getSaves(games: games, gameType: .nds)
                 gbaSaveEntries = await cloudService!.getSaves(games: gbaGames, gameType: .gba)
                 gbcSaveEntries = await cloudService!.getSaves(games: gbcGames, gameType: .gbc)
