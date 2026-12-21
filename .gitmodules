@@ -9,4 +9,4 @@
 	url = git@github.com:annethereshewent/gba-plus.git
 [submodule "external/rsx-redux"]
 	path = external/rsx-redux
-	url = https://github.com/annethereshewent/rsx-redux
+	url = git@github.com:annethereshewent/rsx-redux.git
