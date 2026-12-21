@@ -1,12 +1,4 @@
 //
-//  Shaders.swift
-//  PixelEmu
-//
-//  Created by Anne Castrillon on 12/12/26.
-//
-
-
-//
 //  ShadersEmu.metal
 //  PixelEmu
 //
