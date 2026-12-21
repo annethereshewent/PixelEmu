@@ -75,6 +75,8 @@ struct ContentView: View {
     @State private var renderingDataBottom = RenderingData()
 
     @State private var memoryCard: String? = "memory_card1.mcd"
+    @State private var ps1View: PS1UIView? = nil
+    @State private var fromState: Bool = false
 
     @AppStorage("themeColor") var themeColor: Color = Colors.accentColor
 
@@ -212,7 +214,9 @@ struct ContentView: View {
                             ps1Game: $ps1Game,
                             themeColor: $themeColor,
                             isPaused: $isPaused,
-                            currentLibrary: $currentLibrary
+                            currentLibrary: $currentLibrary,
+                            ps1View: $ps1View,
+                            fromState: $fromState
                         )
                     case .importGames:
                         ImportGamesView(
@@ -297,7 +301,9 @@ struct ContentView: View {
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
                         renderingDataBottom: $renderingDataBottom,
-                        memoryCard: .constant(nil)
+                        memoryCard: .constant(nil),
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 case "GBAGameView":
                     GameView(
@@ -329,7 +335,9 @@ struct ContentView: View {
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
                         renderingDataBottom: $renderingDataBottom,
-                        memoryCard: .constant(nil)
+                        memoryCard: .constant(nil),
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 case "GBCGameView":
                     GameView(
@@ -361,7 +369,9 @@ struct ContentView: View {
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
                         renderingDataBottom: $renderingDataBottom,
-                        memoryCard: .constant(nil)
+                        memoryCard: .constant(nil),
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 case "PS1GameView":
                     GameView(
@@ -393,7 +403,9 @@ struct ContentView: View {
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
                         renderingDataBottom: $renderingDataBottom,
-                        memoryCard: $memoryCard
+                        memoryCard: $memoryCard,
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 default: Text("UNSUPPORTED")
                 }

@@ -84,7 +84,7 @@ struct GameEntryModal: View {
 
     private func replaceExtension() -> String {
         if let gameName = entry?.game?.gameName {
-            return withExtension(gameName: gameName, replacement: ".sav")
+            return PixelEmu.replaceExtension(gameName: gameName, replacement: ".sav")
         }
 
         return ""

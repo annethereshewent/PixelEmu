@@ -19,27 +19,37 @@ struct LoadStateEntryView: View {
 
     var width: Int {
         switch gameType {
-        case .nds:
-            return NDS_SCREEN_WIDTH
-        case .gba:
-            return GBA_SCREEN_WIDTH
-        case .gbc:
-            return GBC_SCREEN_WIDTH
-        case .ps1:
-            return PS1_SCREEN_WIDTH
+        case .nds: return NDS_SCREEN_WIDTH
+        case .gba: return GBA_SCREEN_WIDTH
+        case .gbc: return GBC_SCREEN_WIDTH
+        case .ps1: return (saveState as! PS1SaveState).width ?? PS1_SCREEN_WIDTH
         }
     }
 
     var height: Int {
         switch gameType {
-        case .nds:
-            return NDS_SCREEN_HEIGHT * 2
-        case .gba:
-            return GBA_SCREEN_HEIGHT
-        case .gbc:
-            return GBC_SCREEN_HEIGHT
-        case .ps1:
-            return PS1_SCREEN_HEIGHT
+        case .nds: return NDS_SCREEN_HEIGHT * 2
+        case .gba: return GBA_SCREEN_HEIGHT
+        case .gbc: return GBC_SCREEN_HEIGHT
+        case .ps1: return (saveState as! PS1SaveState).height ?? PS1_SCREEN_HEIGHT
+        }
+    }
+
+    var imageWidth: CGFloat {
+        switch gameType {
+        case .nds: return CGFloat(NDS_SCREEN_WIDTH) * 0.5
+        case .gba: return CGFloat(GBA_SCREEN_WIDTH) * 0.5
+        case .gbc: return CGFloat(GBC_SCREEN_WIDTH) * 0.5
+        case .ps1: return CGFloat(PS1_SCREEN_WIDTH) * 0.25
+        }
+    }
+
+    var imageHeight: CGFloat {
+        switch gameType {
+        case .nds: return CGFloat(NDS_SCREEN_HEIGHT) * 0.5
+        case .gba: return CGFloat(GBA_SCREEN_HEIGHT) * 0.5
+        case .gbc: return CGFloat(GBC_SCREEN_HEIGHT) * 0.5
+        case .ps1: return CGFloat(PS1_SCREEN_HEIGHT) * 0.25
         }
     }
 
@@ -50,7 +60,7 @@ struct LoadStateEntryView: View {
             VStack {
                 Image(uiImage: screenshot)
                     .resizable()
-                    .frame(width: CGFloat(width) * 0.5, height: CGFloat(height) * 0.5)
+                    .frame(width: imageWidth, height: imageHeight)
                 Text(saveState.saveName)
             }
         }

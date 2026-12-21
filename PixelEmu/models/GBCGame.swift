@@ -39,6 +39,8 @@ class GBCGame: Playable {
 
     @Transient
     var saveStates: [SaveState]? = nil
+    @Transient
+    var ps1SaveStates: [PS1SaveState]? = nil
 
     static func storeGame(
         gameName: String, data: Data, url: URL, isZip: Bool = false, binUrls: [URL]? = nil

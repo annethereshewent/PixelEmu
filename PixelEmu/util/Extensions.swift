@@ -9,6 +9,6 @@ func getExtension(gameName: String) -> String {
     return String(gameName[gameName.lastIndex(of: ".")!...])
 }
 
-func withExtension(gameName: String, replacement: String = "") -> String {
+func replaceExtension(gameName: String, replacement: String = "") -> String {
     return gameName.replacing(getExtension(gameName: gameName), with: replacement)
 }

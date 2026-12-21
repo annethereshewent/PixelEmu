@@ -78,7 +78,7 @@ struct SaveStateEntriesView: View {
                             timestamp: timestamp,
                             updateState: updateState as! GBCSaveState?
                         )
-                    case .ps1: break
+                    case .ps1: break // will be handled in the else block below
                     }
 
                 } catch {
@@ -86,6 +86,20 @@ struct SaveStateEntriesView: View {
                 }
             } else {
                 // PS1 only
+                do {
+                    let data = try emu.createSaveStatePS1()
+                    let timestamp = Int(Date().timeIntervalSince1970)
+                    let saveName = "state_\(timestamp).save"
+
+                    try stateManager.createPS1SaveState(
+                        data: data,
+                        saveName: saveName,
+                        timestamp: timestamp,
+                        updateState: updateState as! PS1SaveState?
+                    )
+                } catch {
+                    print(error)
+                }
             }
         }
         isMenuPresented = false
@@ -124,7 +138,11 @@ struct SaveStateEntriesView: View {
                     game.gbcSaveStates?.remove(at: index)
                     context.delete(saveState as! GBCSaveState)
                 }
-            case .ps1: break  // TODO:  delete PS1 save state
+            case .ps1:
+                if let index = game.ps1SaveStates?.firstIndex(of: saveState as! PS1SaveState) {
+                    game.ps1SaveStates?.remove(at: index)
+                    context.delete(saveState as! PS1SaveState)
+                }
             }
 
         }
@@ -176,7 +194,15 @@ struct SaveStateEntriesView: View {
                                     currentState: $currentState
                                 )
                             }
-                        case .ps1: Text("TODO: PS1 Save states")
+                        case .ps1:
+                            ForEach(game.ps1SaveStates!.sorted{ $0.compare($1) }) { saveState in
+                                SaveStateView(
+                                    gameType: game.type,
+                                    saveState: saveState,
+                                    action: $action,
+                                    currentState: $currentState
+                                )
+                            }
                         }
 
                     }

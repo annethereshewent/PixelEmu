@@ -19,6 +19,7 @@ struct PixelEmuApp: App {
                     GBASaveState.self,
                     GBCGame.self,
                     PS1Game.self,
+                    PS1SaveState.self
                 ])
                 .environmentObject(OrientationInfo())
         }

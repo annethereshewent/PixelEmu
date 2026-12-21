@@ -31,6 +31,8 @@ struct MainLibraryView: View {
     @Binding var game: (any Playable)?
     @Binding var themeColor: Color
     @Binding var isPaused: Bool
+    @Binding var ps1View: PS1UIView?
+    @Binding var fromState: Bool
 
     let callback: () -> Void
 
@@ -89,6 +91,8 @@ struct MainLibraryView: View {
                 filter: $filter,
                 themeColor: $themeColor,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 callback: callback
             )
             Spacer()

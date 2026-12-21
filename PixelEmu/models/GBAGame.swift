@@ -33,6 +33,8 @@ class GBAGame: Playable {
     var saveStates: [SaveState]? = nil
     @Transient
     var gbcSaveStates: [GBCSaveState]? = nil
+    @Transient
+    var ps1SaveStates: [PS1SaveState]? = nil
 
     init(gameName: String, bookmark: Data, saveStates: [GBASaveState], lastPlayed: Date) {
         self.gameName = gameName

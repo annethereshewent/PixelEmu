@@ -64,6 +64,9 @@ protocol EmulatorWrapper {
     func toggleDigitalMode() throws
     func getMemoryBytes() throws -> [UInt8]?
     func updateLayer() throws
+    func getMemoryBytesForState() throws -> [UInt8]?
+    func getScreenshot() throws -> [UInt8]
+    func getDimensions() throws -> (UInt32, UInt32)
 }
 
 class DSEmulatorWrapper: EmulatorWrapper {
@@ -71,6 +74,18 @@ class DSEmulatorWrapper: EmulatorWrapper {
 
     init(emu: MobileEmulator) {
         self.emu = emu
+    }
+
+    func getDimensions() throws -> (UInt32, UInt32) {
+        throw "not implemented"
+    }
+
+    func getScreenshot() throws -> [UInt8] {
+        throw "not implemented"
+    }
+
+    func getMemoryBytesForState() throws -> [UInt8]? {
+        throw "not implemented"
     }
 
     func updateLayer() throws {
@@ -275,6 +290,18 @@ class GBAEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBAEmulator) {
         self.emu = emu
+    }
+
+    func getDimensions() throws -> (UInt32, UInt32) {
+        throw "not implemented"
+    }
+
+    func getScreenshot() throws -> [UInt8] {
+        throw "not implemented"
+    }
+
+    func getMemoryBytesForState() throws -> [UInt8]? {
+        throw "not implemented"
     }
 
     func updateLayer() throws {
@@ -485,6 +512,18 @@ class GBCEmulatorWrapper: EmulatorWrapper {
 
     init(emu: GBCMobileEmulator) {
         self.emu = emu
+    }
+
+    func getDimensions() throws -> (UInt32, UInt32) {
+        throw "not implemented"
+    }
+
+    func getScreenshot() throws -> [UInt8] {
+        throw "not implemented"
+    }
+
+    func getMemoryBytesForState() throws -> [UInt8]? {
+        throw "not implemented"
     }
 
     func updateLayer() throws {
@@ -750,6 +789,14 @@ class PS1EmulatorWrapper: EmulatorWrapper {
         throw "not implemented"
     }
 
+    func getScreenshot() throws -> [UInt8] {
+        return Array(emu.getScreenshot())
+    }
+
+    func getDimensions() throws -> (UInt32, UInt32) {
+        return emu.getDimensions()
+    }
+
     func createSaveState() throws -> UnsafePointer<UInt8>? {
         throw "not implemented"
     }
@@ -784,6 +831,14 @@ class PS1EmulatorWrapper: EmulatorWrapper {
 
     func getMemoryBytes() throws -> [UInt8]? {
         if let memoryBytes = emu.getMemoryBytes() {
+            return Array(memoryBytes)
+        }
+
+        return nil
+    }
+
+    func getMemoryBytesForState() throws -> [UInt8]? {
+        if let memoryBytes = emu.getMemoryBytesForState() {
             return Array(memoryBytes)
         }
 

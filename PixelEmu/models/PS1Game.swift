@@ -30,11 +30,14 @@ class PS1Game: Playable {
     var saveStates: [SaveState]? = nil
     @Transient
     var gbcSaveStates: [GBCSaveState]? = nil
+    @Relationship(deleteRule: .cascade, inverse: \PS1SaveState.ps1Game)
+    var ps1SaveStates: [PS1SaveState]?
 
-    init(gameName: String, bookmark: Data, lastPlayed: Date) {
+    init(gameName: String, bookmark: Data, lastPlayed: Date, ps1SaveStates: [PS1SaveState]) {
         self.gameName = gameName
         self.bookmark = bookmark
         self.lastPlayed = lastPlayed
+        self.ps1SaveStates = ps1SaveStates
     }
 
     static func storeGame(
@@ -45,7 +48,7 @@ class PS1Game: Playable {
             if let bookmark = try? url.bookmarkData(options: []) {
                 var ps1Game =
                     PS1Game(
-                        gameName: gameName, bookmark: bookmark, lastPlayed: Date.now
+                        gameName: gameName, bookmark: bookmark, lastPlayed: Date.now, ps1SaveStates: []
                     ) as any Playable
 
                 if let binUrls = binUrls {

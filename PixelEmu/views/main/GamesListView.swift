@@ -30,6 +30,8 @@ struct GamesListView: View {
     @Binding var filter: LibraryFilter
     @Binding var themeColor: Color
     @Binding var isPaused: Bool
+    @Binding var ps1View: PS1UIView?
+    @Binding var fromState: Bool
 
     var callback: () -> Void
 
@@ -90,6 +92,8 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredGames: filteredGames as! [Game]?,
                 callback: callback
             )
@@ -111,6 +115,8 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredGbaGames: filteredGames as! [GBAGame]?,
                 callback: callback
             )
@@ -132,6 +138,8 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredGbcGames: filteredGames as! [GBCGame]?,
                 callback: callback
             )
@@ -153,6 +161,8 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredPs1Games: filteredGames as! [PS1Game]?,
                 callback: callback
             )

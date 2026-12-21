@@ -19,6 +19,8 @@ class GBASaveState: Snapshottable {
     var gbcGame: GBCGame? = nil
     @Transient
     var game: Game? = nil
+    @Transient
+    var ps1Game: PS1Game? = nil
 
     var timestamp: Int
 

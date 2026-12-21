@@ -58,6 +58,8 @@ struct GamesListViewInner: View {
     @Binding var isRunning: Bool
     @Binding var path: NavigationPath
     @Binding var isPaused: Bool
+    @Binding var ps1View: PS1UIView?
+    @Binding var fromState: Bool
 
     var filteredGames: [Game]? = nil
     var filteredGbcGames: [GBCGame]? = nil
@@ -466,11 +468,14 @@ struct GamesListViewInner: View {
                         biosData: $biosData,
                         bios7Data: $bios7Data,
                         bios9Data: $bios9Data,
+                        biosPS1Data: $biosPS1Data,
                         firmwareData: $firmwareData,
                         path: $path,
                         isRunning: $isRunning,
                         workItem: $workItem,
-                        gameUrl: $gameUrl
+                        gameUrl: $gameUrl,
+                        ps1View: $ps1View,
+                        fromState: $fromState
                     )
                 }
             }

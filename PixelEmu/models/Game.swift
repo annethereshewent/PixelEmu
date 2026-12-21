@@ -37,6 +37,8 @@ class Game: Playable {
     var gbaSaveStates: [GBASaveState]? = nil
     @Transient
     var gbcSaveStates: [GBCSaveState]? = nil
+    @Transient
+    var ps1SaveStates: [PS1SaveState]? = nil
 
     @Transient
     var binBookmarks: [Data]? = nil

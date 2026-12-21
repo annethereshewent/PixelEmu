@@ -23,7 +23,7 @@ struct GameEntryView: View {
     }
 
     func removeExtension(game: any Playable) -> String {
-        return withExtension(gameName: game.gameName)
+        return replaceExtension(gameName: game.gameName)
     }
 
     var body: some View {

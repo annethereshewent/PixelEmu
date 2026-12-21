@@ -39,7 +39,6 @@ struct GameView: View {
 
     @State private var controller: GCController? = GCController.controllers().first
 
-    @State private var ps1View: PS1UIView? = nil
     @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
     @State private var touchpadLatch = false
     @State private var ps1BackupFile: PS1BackupFile? = nil
@@ -78,6 +77,8 @@ struct GameView: View {
     @Binding var renderingData: RenderingData
     @Binding var renderingDataBottom: RenderingData
     @Binding var memoryCard: String?
+    @Binding var fromState: Bool
+    @Binding var ps1View: PS1UIView?
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
@@ -174,7 +175,7 @@ struct GameView: View {
                             try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
                         case .gba, .gbc:
                             try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
-                        case .ps1: break  // TODO: PS1 save states
+                        case .ps1: break  // PS1 doesn't have any available buttons for this. can only save states via the touch menu.
                         }
                     } catch {
                         print(error)
@@ -192,35 +193,31 @@ struct GameView: View {
                     quickSaveLoadKeyPressed = true
 
                     if let emu = emulator {
-                        if game.type != .ps1 {
-                            let dataPtr = try! emu.createSaveState()
-                            let dataSize = try! emu.compressedLength()
+                        let dataPtr = try! emu.createSaveState()
+                        let dataSize = try! emu.compressedLength()
 
-                            let bufferPtr = UnsafeBufferPointer(
-                                start: dataPtr, count: Int(dataSize))
-                            let data = Data(bufferPtr)
+                        let bufferPtr = UnsafeBufferPointer(
+                            start: dataPtr, count: Int(dataSize))
+                        let data = Data(bufferPtr)
 
-                            do {
-                                switch game.type {
-                                case .nds:
-                                    try stateManager?.createNdsSaveState(
-                                        data: data, saveName: "quick_save.save",
-                                        timestamp: Int(Date().timeIntervalSince1970))
-                                case .gba, .gbc:
-                                    try stateManager?.createGbSaveState(
-                                        data: data, saveName: "quick_save.save",
-                                        timestamp: Int(Date().timeIntervalSince1970))
-                                case .ps1: break  // this will be handled in the else block below
-                                }
-                            } catch {
-                                print(error)
+                        do {
+                            switch game.type {
+                            case .nds:
+                                try stateManager?.createNdsSaveState(
+                                    data: data, saveName: "quick_save.save",
+                                    timestamp: Int(Date().timeIntervalSince1970))
+                            case .gba, .gbc:
+                                try stateManager?.createGbSaveState(
+                                    data: data, saveName: "quick_save.save",
+                                    timestamp: Int(Date().timeIntervalSince1970))
+                            case .ps1: break  // PS1 doesn't have any dedicated hot key buttons. this will be handled by the touch menu
                             }
+                        } catch {
+                            print(error)
+                        }
 
-                            Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
-                                quickSaveLoadKeyPressed = false
-                            }
-                        } else {
-                            // TODO: PS1 quick load save state
+                        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
+                            quickSaveLoadKeyPressed = false
                         }
                     }
                 }
@@ -248,7 +245,7 @@ struct GameView: View {
                         case .nds: gameType = .nds
                         case .gbc: gameType = .gbc
                         case .gba: gameType = .gba
-                        case .ps1: break
+                        case .ps1: break // This will be handled below
                         }
                         saveGame(gameType: gameType)
                     }
@@ -264,7 +261,7 @@ struct GameView: View {
     }
 
     private func savePs1Game(memoryBytes: [UInt8]) {
-        if let emu = emulator, let memoryCard = memoryCard {
+        if let memoryCard = memoryCard {
             let data = Data(memoryBytes)
             if let cloudService = cloudService {
                 Task {
@@ -355,8 +352,8 @@ struct GameView: View {
     }
 
     // note: PS1 buttons are not configurable on gamepad as they all map 1:1 to the gamepad buttons
-    // they also don't have hotkeys, which is a todo.
-    // TODO: figure out how to go back to home screen and other hot key functions for PS1
+    // they also don't have hotkeys, but doing a long press will bring up the appropriate menu
+    // even when controller is connected
     private func handleExtendedGamepadInput(_ controller: GCExtendedGamepad?) {
         if let controller = controller {
             controller.buttonB.pressedChangedHandler = { (button, value, pressed) in
@@ -629,7 +626,7 @@ struct GameView: View {
         }
     }
 
-    private func loadPS1Save(gameType: GameType) async {
+    private func loadPS1Save() async {
         if let emu = emulator, let memoryCard = memoryCard {
             loading = true
             if let saveData = await cloudService?.getFile(fileName: memoryCard, gameType: .ps1) {
@@ -776,7 +773,7 @@ struct GameView: View {
                     await loadRtc()
                     loading = false
                 }
-            case .ps1: await loadPS1Save(gameType: .ps1)
+            case .ps1: await loadPS1Save()
             }
             isRunning = true
 
@@ -969,7 +966,7 @@ struct GameView: View {
         }
     }
 
-    func resumeGame() {
+    func resumeGame() async {
         emulator?.setPaused(false)
         if audioManager == nil {
             audioManager = AudioManager()
@@ -983,12 +980,18 @@ struct GameView: View {
 
         isPaused = false
 
-        if game.type == .ps1 && ps1View == nil {
-            ps1View = PS1UIView(frame: .zero)
+        if game.type == .ps1 {
+            if ps1View == nil {
+                ps1View = PS1UIView(frame: .zero)
 
-            (emulator as! PS1EmulatorWrapper?)?.layer = ps1View!.metalLayer
+                (emulator as! PS1EmulatorWrapper?)?.layer = ps1View!.metalLayer
 
-            try! emulator?.updateLayer()
+                try! emulator?.updateLayer()
+            }
+            if fromState {
+                await loadPS1Save()
+                fromState = false
+            }
         }
 
         workItem = DispatchWorkItem {
@@ -1130,6 +1133,7 @@ struct GameView: View {
                     }
                 }
                 .onLongPressGesture {
+                    emulator?.setPaused(true)
                     isMenuPresented = true
                 }
             } else {
@@ -1184,7 +1188,7 @@ struct GameView: View {
                     }
                     await run()
                 } else {
-                    resumeGame()
+                    await resumeGame()
                 }
             }
         }
@@ -1200,7 +1204,9 @@ struct GameView: View {
             switch scenePhase {
             case .active:
                 if isPaused {
-                    resumeGame()
+                    Task {
+                        await resumeGame()
+                    }
                 }
                 break
             case .inactive:
