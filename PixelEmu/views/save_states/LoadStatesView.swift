@@ -81,7 +81,7 @@ struct LoadStatesView: View {
 
                 workItem = nil
 
-                gameUrl = url
+                gameUrl = romUrl
 
                 game = selectedGame
 
@@ -134,7 +134,7 @@ struct LoadStatesView: View {
 
             workItem = nil
 
-            gameUrl = url
+            gameUrl = romUrl
 
             game = selectedGame
 
