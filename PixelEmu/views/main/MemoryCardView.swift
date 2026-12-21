@@ -36,7 +36,6 @@ struct MemoryCardView: View {
                 .frame(width: 80, height: 80)
                 .fixedSize(horizontal: false, vertical: true)
                 .font(.custom("Departure Mono", size: 10))
-                .foregroundColor(Colors.primaryColor)
         }
     }
 }

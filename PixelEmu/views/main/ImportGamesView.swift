@@ -254,7 +254,7 @@ struct ImportGamesView: View {
 
             return (actualUrl, data)
         } catch {
-            print("couldn't open application support directory")
+            print(error)
 
             return (nil, nil)
         }

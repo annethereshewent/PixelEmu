@@ -191,63 +191,6 @@ class BackupFile {
             var gameDictionary = [String: any Playable]()
 
             for game in games {
-                var actualGameName = ""
-
-                switch game.type {
-                case .nds: actualGameName = game.gameName.replacing(".nds", with: ".sav")
-                case .gba:
-                    if game.gameName.contains(".GBA") {
-                        actualGameName = game.gameName.replacing(".GBA", with: ".sav")
-                    } else if game.gameName.contains(".gba") {
-                        actualGameName = game.gameName.replacing(".gba", with: ".sav")
-                    }
-                case .gbc:
-                    if game.gameName.contains(".gbc") {
-                        actualGameName = game.gameName.replacing(".gbc", with: ".sav")
-                    } else if game.gameName.contains(".gb") {
-                        actualGameName = game.gameName.replacing(".gb", with: ".sav")
-                    }
-                case .ps1: break
-                }
-                if actualGameName != "" {
-                    gameDictionary[actualGameName] = game
-                }
-            }
-
-            for item in items {
-                if let game = gameDictionary[item] {
-                    saveEntries.append(SaveEntry(game: game))
-                }
-            }
-
-        } catch {
-            print(error)
-        }
-
-        return saveEntries
-    }
-
-    static func getLocalGBSaves(games: [any Playable], gameType: GameType) -> [SaveEntry] {
-        var saveEntries = [SaveEntry]()
-        do {
-            var location = try FileManager.default.url(
-                for: .applicationSupportDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: true
-            )
-            location.appendPathComponent("saves")
-
-            if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(
-                    at: location, withIntermediateDirectories: true)
-            }
-
-            let items = try FileManager.default.contentsOfDirectory(atPath: location.path)
-
-            var gameDictionary = [String: any Playable]()
-
-            for game in games {
                 let gameName = "\(game.gameName[..<game.gameName.lastIndex(of: ".")!]).sav"
                 gameDictionary[gameName] = game
             }
