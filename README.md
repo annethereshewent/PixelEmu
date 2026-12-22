@@ -6,7 +6,7 @@ To install on iOS you will need to find a way to sideload the app onto your phon
 
 ## Building project
 
-This is a mobile emulator that supports several emulator cores, including NDS, GBA, and GBC.
+This is a mobile emulator that supports several emulator cores, including NDS, GBA, GBC, and PS1.
 
 To get the project up and running locally, you'll need to go through the following steps:
 
@@ -34,10 +34,9 @@ To get the project up and running locally, you'll need to go through the followi
 12. Install Cocoapods if it's not already installed, then in the root directory of this project, run `pod install`.
 13. Open the generated workspace file from the above command, then go to `File -> Add Package Dependencies`
 14. Select `Add Local` then select the `external/nds-plus-emulator/mobile/DSEmulatorMobile` directory.
-15. Go to the project's general panel, and under `Frameworks, Libraries, and Embedded Content` and hit the `+` button.
-16. Select the `DSEmulatorMobile` package from under `Workspace`.
-17. Repeat steps 12-14 two more times, but select `GBAEmulatorMobile`, `GBCEmulatorMobile`, and `PSXMacIOSEmulator` instead
-18. Build/run the project like normal.
+15. Repeat steps 13-14 three more times, but select `GBAEmulatorMobile`, `GBCEmulatorMobile`, and `PSXMacIOSEmulator` from the appropriate `external` mobile directories instead.
+16. For the PS1 emulator, under the xcode shaders directory, add the files `Shaders.metal` and `ShadersFb.metal` from the `rsx-redux/renderer-metal/src/shaders` directory.
+17. Build/run the project like normal.
 
 Supported features:
 
