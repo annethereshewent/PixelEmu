@@ -29,13 +29,15 @@ To get the project up and running locally, you'll need to go through the followi
 7. Run `./compile.sh`
 8. Change directory to `external/gbc-plus/mobile`
 9. Run `./compile.sh`
-10. Install Cocoapods if it's not already installed, then in the root directory of this project, run `pod install`.
-11. Open the generated workspace file from the above command, then go to `File -> Add Package Dependencies`
-12. Select `Add Local` then select the `external/nds-plus-emulator/mobile/DSEmulatorMobile` directory.
-13. Go to the project's general panel, and under `Frameworks, Libraries, and Embedded Content` and hit the `+` button.
-14. Select the `DSEmulatorMobile` package from under `Workspace`.
-15. Repeat steps 12-14 two more times, but select `GBAEmulatorMobile` and `GBCEmulatorMobile` instead
-16. Build/run the project like normal.
+10. Change directory to `external/rsx-redux/macos_ios`
+11. Run `./compile.sh`
+12. Install Cocoapods if it's not already installed, then in the root directory of this project, run `pod install`.
+13. Open the generated workspace file from the above command, then go to `File -> Add Package Dependencies`
+14. Select `Add Local` then select the `external/nds-plus-emulator/mobile/DSEmulatorMobile` directory.
+15. Go to the project's general panel, and under `Frameworks, Libraries, and Embedded Content` and hit the `+` button.
+16. Select the `DSEmulatorMobile` package from under `Workspace`.
+17. Repeat steps 12-14 two more times, but select `GBAEmulatorMobile`, `GBCEmulatorMobile`, and `PSXMacIOSEmulator` instead
+18. Build/run the project like normal.
 
 Supported features:
 
