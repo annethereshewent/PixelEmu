@@ -240,14 +240,7 @@ struct GameView: View {
 
                     debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: false) {
                         _ in
-                        var gameType: GameType!
-                        switch game.type {
-                        case .nds: gameType = .nds
-                        case .gbc: gameType = .gbc
-                        case .gba: gameType = .gba
-                        case .ps1: break  // This will be handled below
-                        }
-                        saveGame(gameType: gameType)
+                        saveGame()
                     }
                 }
             } else if let memoryBytes = try! emu.getMemoryBytes() {
@@ -277,7 +270,7 @@ struct GameView: View {
         }
     }
 
-    private func saveGame(gameType: GameType) {
+    private func saveGame() {
         if let emu = emulator {
             let ptr = try! emu.backupPointer()
             let backupLength = try! Int(emu.backupLength())
@@ -292,7 +285,7 @@ struct GameView: View {
                         await cloudService.uploadFile(
                             fileName: BackupFile.getSaveName(gameUrl: url),
                             data: data,
-                            gameType: gameType
+                            gameType: game.type
                         )
                     }
                 }
@@ -604,11 +597,11 @@ struct GameView: View {
         }
     }
 
-    private func loadGbSave(gameType: GameType) async {
+    private func loadGbSave() async {
         if let emu = emulator, let gameUrl = gameUrl {
             loading = true
             if let saveData = await self.cloudService?.getFile(
-                fileName: BackupFile.getSaveName(gameUrl: gameUrl), gameType: gameType)
+                fileName: BackupFile.getSaveName(gameUrl: gameUrl), gameType: game.type)
             {
                 let ptr = BackupFile.getPointer(saveData)
                 try! emu.loadSave(ptr)
@@ -765,9 +758,9 @@ struct GameView: View {
         if let game = game {
             switch game.type {
             case .nds: await loadNdsSave(game as! Game)
-            case .gba: await loadGbSave(gameType: .gba)
+            case .gba: await loadGbSave()
             case .gbc:
-                await loadGbSave(gameType: .gbc)
+                await loadGbSave()
                 if emulator!.hasRtc() {
                     loading = true
                     await loadRtc()

@@ -130,12 +130,20 @@ struct MainSaveManagementView: View {
                         Task {
                             if let cloudService = cloudService {
                                 loading = true
-                                saveEntries = switch gameType {
-                                case .nds: await cloudService.getSaves(games: games, gameType: gameType)
-                                case .gba: await cloudService.getSaves(games: gbaGames, gameType: gameType)
-                                case .gbc: await cloudService.getSaves(games: gbcGames, gameType: gameType)
-                                case .ps1: await cloudService.getSaves(games: nil, gameType: gameType)
-                                }
+                                saveEntries =
+                                    switch gameType {
+                                    case .nds:
+                                        await cloudService.getSaves(
+                                            games: games, gameType: gameType)
+                                    case .gba:
+                                        await cloudService.getSaves(
+                                            games: gbaGames, gameType: gameType)
+                                    case .gbc:
+                                        await cloudService.getSaves(
+                                            games: gbcGames, gameType: gameType)
+                                    case .ps1:
+                                        await cloudService.getSaves(games: nil, gameType: gameType)
+                                    }
                                 loading = false
                             }
 

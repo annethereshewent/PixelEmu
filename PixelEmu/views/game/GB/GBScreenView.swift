@@ -86,9 +86,6 @@ struct GBScreenView: View {
     }
 
     var body: some View {
-        //        if gameController?.controller?.extendedGamepad != nil {
-        //            Spacer()
-        //        }
         ZStack {
             MetalView(renderingData: renderingData, width: screenWidth, height: screenHeight)
                 .frame(

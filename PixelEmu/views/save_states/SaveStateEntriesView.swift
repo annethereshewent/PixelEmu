@@ -262,7 +262,9 @@ struct SaveStateEntriesView: View {
                     )
                 }
             case .ps1:
-                if let emu = emulator, let game = game, let gameUrl = gameUrl {
+                if let emu = emulator, let game = game, let gameUrl = gameUrl,
+                    let biosPS1Data = biosPS1Data
+                {
                     stateManager = StateManager(
                         emu: emu,
                         game: game,
