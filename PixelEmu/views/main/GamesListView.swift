@@ -5,10 +5,10 @@
 //  Created by Anne Castrillon on 9/22/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import SwiftData
+import SwiftUI
 
 struct GamesListView: View {
     @State private var showGameError = false
@@ -17,6 +17,7 @@ struct GamesListView: View {
     @Binding var romData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var gbaBios: Data?
 
@@ -29,12 +30,15 @@ struct GamesListView: View {
     @Binding var filter: LibraryFilter
     @Binding var themeColor: Color
     @Binding var isPaused: Bool
+    @Binding var ps1View: PS1UIView?
+    @Binding var fromState: Bool
 
     var callback: () -> Void
 
     @Query private var games: [Game]
     @Query private var gbaGames: [GBAGame]
     @Query private var gbcGames: [GBCGame]
+    @Query private var ps1Games: [PS1Game]
 
     private var filteredGames: [any Playable] {
         var sortedGames: [any Playable] = []
@@ -46,6 +50,8 @@ struct GamesListView: View {
             sortedGames = gbaGames
         case .gbc:
             sortedGames = gbcGames
+        case .ps1:
+            sortedGames = ps1Games
         }
         switch filter {
         case .all:
@@ -78,6 +84,7 @@ struct GamesListView: View {
                 biosData: .constant(nil),
                 bios7Data: $bios7Data,
                 bios9Data: $bios9Data,
+                biosPS1Data: .constant(nil),
                 firmwareData: $firmwareData,
                 emulator: $emulator,
                 game: $game,
@@ -85,6 +92,8 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredGames: filteredGames as! [Game]?,
                 callback: callback
             )
@@ -98,6 +107,7 @@ struct GamesListView: View {
                 biosData: $gbaBios,
                 bios7Data: .constant(nil),
                 bios9Data: .constant(nil),
+                biosPS1Data: .constant(nil),
                 firmwareData: .constant(nil),
                 emulator: $emulator,
                 game: $game,
@@ -105,6 +115,8 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredGbaGames: filteredGames as! [GBAGame]?,
                 callback: callback
             )
@@ -118,6 +130,7 @@ struct GamesListView: View {
                 biosData: .constant(nil),
                 bios7Data: .constant(nil),
                 bios9Data: .constant(nil),
+                biosPS1Data: .constant(nil),
                 firmwareData: .constant(nil),
                 emulator: $emulator,
                 game: $game,
@@ -125,10 +138,34 @@ struct GamesListView: View {
                 isRunning: $isRunning,
                 path: $path,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 filteredGbcGames: filteredGames as! [GBCGame]?,
+                callback: callback
+            )
+        case .ps1:
+            GamesListViewInner(
+                gameType: gameType,
+                showGameError: $showGameError,
+                gameUrl: $gameUrl,
+                themeColor: $themeColor,
+                romData: $romData,
+                biosData: .constant(nil),
+                bios7Data: .constant(nil),
+                bios9Data: .constant(nil),
+                biosPS1Data: $biosPS1Data,
+                firmwareData: .constant(nil),
+                emulator: $emulator,
+                game: $game,
+                workItem: $workItem,
+                isRunning: $isRunning,
+                path: $path,
+                isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
+                filteredPs1Games: filteredGames as! [PS1Game]?,
                 callback: callback
             )
         }
     }
 }
-

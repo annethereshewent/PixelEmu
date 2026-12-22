@@ -5,25 +5,25 @@
 //  Created by Anne Castrillon on 10/13/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
+import SwiftUI
 
 struct DualScreenViewWrapper: View {
     @Binding var gameController: GameController?
     @Binding var topImage: CGImage?
     @Binding var bottomImage: CGImage?
     @Binding var emulator: (any EmulatorWrapper)?
-    @Binding var buttonStarted: [PressedButton:Bool]
+    @Binding var buttonStarted: [PressedButton: Bool]
     @Binding var audioManager: AudioManager?
     @Binding var isSoundOn: Bool
     @Binding var isHoldButtonsPresented: Bool
     @Binding var heldButtons: Set<PressedButton>
     @Binding var themeColor: Color
 
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+
     var renderingData: RenderingData
     var renderingDataBottom: RenderingData
-
-    @EnvironmentObject var orientationInfo: OrientationInfo
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
@@ -33,7 +33,7 @@ struct DualScreenViewWrapper: View {
     private let volumeButton = UIImage(named: "Volume Button")
 
     private var buttonScale: CGFloat {
-        if orientationInfo.orientation == .landscape {
+        if windowScene?.interfaceOrientation.isLandscape ?? false {
             return 0.90
         }
 
@@ -63,20 +63,17 @@ struct DualScreenViewWrapper: View {
     }
 
     private var rectangleWidth: CGFloat {
-        switch orientationInfo.orientation {
-        case .landscape:
+        if windowScene?.interfaceOrientation.isLandscape ?? false {
             return rectangleImage!.size.height * 1.02
-        case .portrait:
+        } else {
             return rectangleImage!.size.width * 1.05
-
         }
     }
 
     private var rectangleHeight: CGFloat {
-        switch orientationInfo.orientation {
-        case .landscape:
+        if windowScene?.interfaceOrientation.isLandscape ?? false {
             return rectangleImage!.size.width * 0.70
-        case .portrait:
+        } else {
             return rectangleImage!.size.height * 0.9
         }
     }
@@ -94,10 +91,10 @@ struct DualScreenViewWrapper: View {
             if gameController?.controller?.extendedGamepad == nil {
                 Image("Rectangle")
                     .resizable()
-                    .frame(width: rectangleWidth, height: rectangleHeight )
+                    .frame(width: rectangleWidth, height: rectangleHeight)
             }
             VStack(spacing: 0) {
-                if orientationInfo.orientation == .portrait {
+                if windowScene?.interfaceOrientation.isPortrait ?? false {
                     VStack {
                         DualScreenView(
                             gameController: $gameController,
@@ -112,7 +109,7 @@ struct DualScreenViewWrapper: View {
                         )
                     }
                     .padding(.top, padding)
-                } else if orientationInfo.orientation == .landscape {
+                } else {
                     HStack {
                         DualScreenView(
                             gameController: $gameController,
@@ -137,19 +134,21 @@ struct DualScreenViewWrapper: View {
                                 .resizable()
                                 .simultaneousGesture(
                                     DragGesture(minimumDistance: 0)
-                                        .onChanged() { result in
+                                        .onChanged { result in
                                             if !buttonStarted[PressedButton.ButtonL]! {
                                                 feedbackGenerator.impactOccurred()
                                                 buttonStarted[PressedButton.ButtonL] = true
                                             }
-                                            emulator?.updateInput(PressedButton.ButtonL, true)
+                                            try! emulator?.updateInput(PressedButton.ButtonL, true)
                                         }
-                                        .onEnded() { result in
+                                        .onEnded { result in
                                             buttonStarted[PressedButton.ButtonL] = false
-                                            emulator?.updateInput(PressedButton.ButtonL, false)
+                                            try! emulator?.updateInput(PressedButton.ButtonL, false)
                                         }
                                 )
-                                .frame(width: shoulderButton!.size.width * buttonScale, height: shoulderButton!.size.height * buttonScale)
+                                .frame(
+                                    width: shoulderButton!.size.width * buttonScale,
+                                    height: shoulderButton!.size.height * buttonScale)
                             Spacer()
                             Button {
                                 if let manager = audioManager {
@@ -158,7 +157,7 @@ struct DualScreenViewWrapper: View {
 
                                     isSoundOn = !manager.playerPaused
 
-                                    emulator!.setPausedAudio(manager.playerPaused)
+                                    try! emulator!.setPausedAudio(manager.playerPaused)
 
                                     let defaults = UserDefaults.standard
 
@@ -167,26 +166,30 @@ struct DualScreenViewWrapper: View {
                             } label: {
                                 Image("Volume Button")
                                     .resizable()
-                                    .frame(width: volumeButton!.size.width * buttonScale, height: volumeButton!.size.height * buttonScale)
+                                    .frame(
+                                        width: volumeButton!.size.width * buttonScale,
+                                        height: volumeButton!.size.height * buttonScale)
                             }
                             Spacer()
                             Image("R Button")
                                 .resizable()
                                 .simultaneousGesture(
                                     DragGesture(minimumDistance: 0)
-                                        .onChanged() { result in
+                                        .onChanged { result in
                                             if !buttonStarted[PressedButton.ButtonR]! {
                                                 feedbackGenerator.impactOccurred()
                                                 buttonStarted[PressedButton.ButtonR] = true
                                             }
-                                            emulator?.updateInput(PressedButton.ButtonR, true)
+                                            try! emulator?.updateInput(PressedButton.ButtonR, true)
                                         }
-                                        .onEnded() { result in
+                                        .onEnded { result in
                                             buttonStarted[PressedButton.ButtonR] = false
-                                            emulator?.updateInput(PressedButton.ButtonR, false)
+                                            try! emulator?.updateInput(PressedButton.ButtonR, false)
                                         }
                                 )
-                                .frame(width: shoulderButton!.size.width * buttonScale, height: shoulderButton!.size.height * buttonScale)
+                                .frame(
+                                    width: shoulderButton!.size.width * buttonScale,
+                                    height: shoulderButton!.size.height * buttonScale)
                             Spacer()
                         }
                     }

@@ -15,6 +15,7 @@ protocol Snapshottable {
     var game: Game? { get set }
     var gbaGame: GBAGame? { get set }
     var gbcGame: GBCGame? { get set }
+    var ps1Game: PS1Game? { get set }
 
     var timestamp: Int { get set }
 }

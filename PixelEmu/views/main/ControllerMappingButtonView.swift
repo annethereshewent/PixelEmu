@@ -5,15 +5,15 @@
 //  Created by Anne Castrillon on 11/2/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
+import SwiftUI
 
 struct ControllerMappingButtonView: View {
     var pressedButton: PressedButton
-    @Binding var buttonMappings: [PressedButton:ButtonMapping]
-    @Binding var buttonDict: [ButtonMapping:PressedButton]
-    @Binding var awaitingInput: [PressedButton:Bool]
+    @Binding var buttonMappings: [PressedButton: ButtonMapping]
+    @Binding var buttonDict: [ButtonMapping: PressedButton]
+    @Binding var awaitingInput: [PressedButton: Bool]
     @Binding var gameController: GameController?
 
     var defaultButton: String
@@ -68,7 +68,9 @@ struct ControllerMappingButtonView: View {
                 while awaitingInput[pressedButton]! {
                     let button = detectButtonPressed()
                     if button != .noButton {
-                        if let switchEvent = buttonDict[button], let oldButton = buttonMappings[pressedButton] {
+                        if let switchEvent = buttonDict[button],
+                            let oldButton = buttonMappings[pressedButton]
+                        {
                             buttonMappings[switchEvent] = oldButton
                         }
                         buttonMappings[pressedButton] = button

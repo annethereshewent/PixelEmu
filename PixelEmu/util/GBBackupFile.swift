@@ -20,16 +20,17 @@ class GBBackupFile {
     }
 
     static func getRtcName(gameUrl: URL) -> String {
-        return String(gameUrl
-            .deletingPathExtension()
-            .appendingPathExtension("rtc")
-            .relativeString
-            .split(separator: "/")
-            .last
-            .unsafelyUnwrapped
+        return String(
+            gameUrl
+                .deletingPathExtension()
+                .appendingPathExtension("rtc")
+                .relativeString
+                .split(separator: "/")
+                .last
+                .unsafelyUnwrapped
         )
-            .removingPercentEncoding
-            .unsafelyUnwrapped
+        .removingPercentEncoding
+        .unsafelyUnwrapped
     }
 
     func saveGame(ptr: UnsafePointer<UInt8>, backupLength: Int) {
@@ -68,19 +69,22 @@ class GBBackupFile {
         }
     }
 
-    func createBackupFile(fileName: String? = nil, _ json: String? = nil) -> UnsafeBufferPointer<UInt8>? {
+    func createBackupFile(fileName: String? = nil, _ json: String? = nil) -> UnsafeBufferPointer<
+        UInt8
+    >? {
         let name = fileName != nil ? fileName! : BackupFile.getSaveName(gameUrl: gameUrl)
 
         if var location = try? FileManager.default.url(
-             for: .applicationSupportDirectory,
-             in: .userDomainMask,
-             appropriateFor: nil,
-             create: true
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
         ) {
             location.appendPathComponent("saves")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try? FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try? FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             // finally, see if the file exists in the directory and load that, otherwise create it

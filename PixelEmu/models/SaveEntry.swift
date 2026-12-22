@@ -11,16 +11,16 @@ import Foundation
 // without altering the underlying game model
 class SaveEntry: Equatable {
     static func == (lhs: SaveEntry, rhs: SaveEntry) -> Bool {
-        lhs.game.gameName == rhs.game.gameName
+        lhs.game?.gameName == rhs.game?.gameName
     }
 
-    let game: any Playable
+    let game: (any Playable)?
 
-    init(game: any Playable) {
+    init(game: (any Playable)?) {
         self.game = game
     }
 
     func copy() -> SaveEntry {
-        return SaveEntry(game: game)
+        return SaveEntry(game: game!)
     }
 }

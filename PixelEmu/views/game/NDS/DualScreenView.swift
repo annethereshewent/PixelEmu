@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 10/28/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
+import SwiftUI
 
 struct DualScreenView: View {
     @Binding var gameController: GameController?
@@ -20,17 +20,16 @@ struct DualScreenView: View {
     var renderingData: RenderingData
     var renderingDataBottom: RenderingData
 
-    @EnvironmentObject var orientationInfo: OrientationInfo
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
 
     private var screenRatio: Float {
-        switch orientationInfo.orientation {
-        case .portrait:
+        if windowScene?.interfaceOrientation.isPortrait ?? false {
             if gameController?.controller?.extendedGamepad == nil {
                 return SCREEN_RATIO
             }
 
             return FULLSCREEN_RATIO
-        case .landscape:
+        } else {
             if gameController?.controller?.extendedGamepad == nil {
                 return LANDSCAPE_RATIO
             }
@@ -81,11 +80,13 @@ struct DualScreenView: View {
             Spacer()
         }
         ZStack {
-            MetalView(renderingData: renderingData, width: NDS_SCREEN_WIDTH, height: NDS_SCREEN_HEIGHT)
-                .frame(
-                    width: CGFloat(NDS_SCREEN_WIDTH) * CGFloat(screenRatio),
-                    height: CGFloat(NDS_SCREEN_HEIGHT) * CGFloat(screenRatio)
-                )
+            MetalView(
+                renderingData: renderingData, width: NDS_SCREEN_WIDTH, height: NDS_SCREEN_HEIGHT
+            )
+            .frame(
+                width: CGFloat(NDS_SCREEN_WIDTH) * CGFloat(screenRatio),
+                height: CGFloat(NDS_SCREEN_HEIGHT) * CGFloat(screenRatio)
+            )
             if isHoldButtonsPresented {
                 VStack {
                     Text("Hold buttons")
@@ -111,47 +112,53 @@ struct DualScreenView: View {
                 .opacity(0.9)
             }
         }
-        MetalView(renderingData: renderingDataBottom, width: NDS_SCREEN_WIDTH, height: NDS_SCREEN_HEIGHT)
-            .frame(
-                width: CGFloat(NDS_SCREEN_WIDTH) * CGFloat(screenRatio),
-                height: CGFloat(NDS_SCREEN_HEIGHT) * CGFloat(screenRatio)
-            )
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged() { value in
-                        if value.location.x >= 0 &&
-                            value.location.y >= 0 &&
-                            value.location.x < CGFloat(NDS_SCREEN_WIDTH) * CGFloat(screenRatio) &&
-                            value.location.y < CGFloat(NDS_SCREEN_HEIGHT) * CGFloat(screenRatio)
-                        {
-                            let x = UInt16(Float(value.location.x) / screenRatio)
-                            let y = UInt16(Float(value.location.y) / screenRatio)
-                            try! emulator?.touchScreen(x, y)
-                        } else {
+        MetalView(
+            renderingData: renderingDataBottom, width: NDS_SCREEN_WIDTH, height: NDS_SCREEN_HEIGHT
+        )
+        .frame(
+            width: CGFloat(NDS_SCREEN_WIDTH) * CGFloat(screenRatio),
+            height: CGFloat(NDS_SCREEN_HEIGHT) * CGFloat(screenRatio)
+        )
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    if value.location.x >= 0 && value.location.y >= 0
+                        && value.location.x < CGFloat(NDS_SCREEN_WIDTH) * CGFloat(screenRatio)
+                        && value.location.y < CGFloat(NDS_SCREEN_HEIGHT) * CGFloat(screenRatio)
+                    {
+                        let x = UInt16(Float(value.location.x) / screenRatio)
+                        let y = UInt16(Float(value.location.y) / screenRatio)
+
+                        try! emulator?.touchScreen(x, y)
+                    } else {
+                        Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
                             try! emulator?.releaseScreen()
                         }
                     }
-                    .onEnded() { value in
-                        if value.location.x >= 0 &&
-                            value.location.y >= 0 &&
-                            value.location.x < CGFloat(NDS_SCREEN_WIDTH) &&
-                            value.location.y < CGFloat(NDS_SCREEN_HEIGHT)
-                        {
-                            let x = UInt16(Float(value.location.x) / screenRatio)
-                            let y = UInt16(Float(value.location.y) / screenRatio)
-                            try! emulator?.touchScreen(x, y)
-                            DispatchQueue.global().async(execute: DispatchWorkItem {
+                }
+                .onEnded { value in
+                    if value.location.x >= 0 && value.location.y >= 0
+                        && value.location.x < CGFloat(NDS_SCREEN_WIDTH)
+                        && value.location.y < CGFloat(NDS_SCREEN_HEIGHT)
+                    {
+                        let x = UInt16(Float(value.location.x) / screenRatio)
+                        let y = UInt16(Float(value.location.y) / screenRatio)
+                        try! emulator?.touchScreen(x, y)
+                        DispatchQueue.global().async(
+                            execute: DispatchWorkItem {
                                 usleep(200)
-                                DispatchQueue.main.sync() {
+                                DispatchQueue.main.sync {
                                     try! emulator?.releaseScreen()
                                 }
                             })
-                        } else {
+                    } else {
+                        Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
                             try! emulator?.releaseScreen()
                         }
-
                     }
-            )
+
+                }
+        )
         if gameController?.controller?.extendedGamepad != nil {
             Spacer()
         }

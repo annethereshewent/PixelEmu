@@ -5,12 +5,12 @@
 //  Created by Anne Castrillon on 7/19/25.
 //
 
+import MetalKit
+import SwiftUI
+
 class RenderingData {
     var framebuffer: [UInt8]? = nil
 }
-
-import SwiftUI
-import MetalKit
 
 struct MetalView: UIViewRepresentable {
     var renderingData: RenderingData
@@ -22,13 +22,13 @@ struct MetalView: UIViewRepresentable {
         }
 
         let mtkView = MTKView(frame: .zero, device: device)
-        mtkView.clearColor = MTLClearColorMake(0.2, 0.2, 0.4, 1.0) // dark blue-ish
+        mtkView.clearColor = MTLClearColorMake(0.2, 0.2, 0.4, 1.0)  // dark blue-ish
         mtkView.colorPixelFormat = .rgba8Unorm
 
-
-        let renderer = Renderer(mtkView: mtkView, renderingData: renderingData, width: width, height: height)
+        let renderer = Renderer(
+            mtkView: mtkView, renderingData: renderingData, width: width, height: height)
         mtkView.delegate = renderer
-        context.coordinator.renderer = renderer // retain the renderer
+        context.coordinator.renderer = renderer  // retain the renderer
 
         mtkView.depthStencilPixelFormat = .depth32Float
 

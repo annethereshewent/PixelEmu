@@ -5,9 +5,9 @@
 //  Created by Anne Castrillon on 10/14/24.
 //
 
-import SwiftUI
-import SwiftData
 import DSEmulatorMobile
+import SwiftData
+import SwiftUI
 
 enum SaveStateAction {
     case none
@@ -29,8 +29,10 @@ struct SaveStateEntriesView: View {
     @Binding var biosData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var romData: Data?
+    @Binding var gameUrl: URL?
 
     @State private var action: SaveStateAction = .none
 
@@ -42,42 +44,62 @@ struct SaveStateEntriesView: View {
         // create a new save state
 
         if let emu = emulator {
-            let dataPtr = emu.createSaveState()
-            let compressedLength = emu.compressedLength()
+            if let dataPtr = try? emu.createSaveState(),
+                let compressedLength = try? emu.compressedLength()
+            {
+                let unsafeBufferPtr = UnsafeBufferPointer(
+                    start: dataPtr, count: Int(compressedLength))
 
-            let unsafeBufferPtr = UnsafeBufferPointer(start: dataPtr, count: Int(compressedLength))
+                let data = Data(unsafeBufferPtr)
 
-            let data = Data(unsafeBufferPtr)
+                let timestamp = Int(Date().timeIntervalSince1970)
+                let saveName = "state_\(timestamp).save"
 
-            let timestamp = Int(Date().timeIntervalSince1970)
-            let saveName = "state_\(timestamp).save"
+                do {
+                    switch game!.type {
+                    case .nds:
+                        try stateManager.createNdsSaveState(
+                            data: data,
+                            saveName: saveName,
+                            timestamp: timestamp,
+                            updateState: updateState as! SaveState?
+                        )
+                    case .gba:
+                        try stateManager.createGbSaveState(
+                            data: data,
+                            saveName: saveName,
+                            timestamp: timestamp,
+                            updateState: updateState as! GBASaveState?
+                        )
+                    case .gbc:
+                        try stateManager.createGbSaveState(
+                            data: data,
+                            saveName: saveName,
+                            timestamp: timestamp,
+                            updateState: updateState as! GBCSaveState?
+                        )
+                    case .ps1: break  // will be handled in the else block below
+                    }
 
-            do {
-                switch game!.type {
-                case .nds:
-                    try stateManager.createNdsSaveState(
-                        data: data,
-                        saveName: saveName,
-                        timestamp: timestamp,
-                        updateState: updateState as! SaveState?
-                    )
-                case .gba:
-                    try stateManager.createGbSaveState(
-                        data: data,
-                        saveName: saveName,
-                        timestamp: timestamp,
-                        updateState: updateState as! GBASaveState?
-                    )
-                case .gbc:
-                    try stateManager.createGbSaveState(
-                        data: data,
-                        saveName: saveName,
-                        timestamp: timestamp,
-                        updateState: updateState as! GBCSaveState?
-                    )
+                } catch {
+                    print(error)
                 }
-            } catch {
-                print(error)
+            } else {
+                // PS1 only
+                do {
+                    let data = try emu.createSaveStatePS1()
+                    let timestamp = Int(Date().timeIntervalSince1970)
+                    let saveName = "state_\(timestamp).save"
+
+                    try stateManager.createPS1SaveState(
+                        data: data,
+                        saveName: saveName,
+                        timestamp: timestamp,
+                        updateState: updateState as! PS1SaveState?
+                    )
+                } catch {
+                    print(error)
+                }
             }
         }
         isMenuPresented = false
@@ -116,6 +138,11 @@ struct SaveStateEntriesView: View {
                     game.gbcSaveStates?.remove(at: index)
                     context.delete(saveState as! GBCSaveState)
                 }
+            case .ps1:
+                if let index = game.ps1SaveStates?.firstIndex(of: saveState as! PS1SaveState) {
+                    game.ps1SaveStates?.remove(at: index)
+                    context.delete(saveState as! PS1SaveState)
+                }
             }
 
         }
@@ -129,10 +156,10 @@ struct SaveStateEntriesView: View {
                 Button("+") {
                     createSaveState()
                 }
-                    .font(.largeTitle)
-                    .foregroundColor(.green)
-                    .padding(.trailing, 25)
-                    .padding(.top, 25)
+                .font(.largeTitle)
+                .foregroundColor(.green)
+                .padding(.trailing, 25)
+                .padding(.top, 25)
             }
             Text("Save States")
                 .font(.custom("Departure Mono", size: 24))
@@ -167,6 +194,15 @@ struct SaveStateEntriesView: View {
                                     currentState: $currentState
                                 )
                             }
+                        case .ps1:
+                            ForEach(game.ps1SaveStates!.sorted { $0.compare($1) }) { saveState in
+                                SaveStateView(
+                                    gameType: game.type,
+                                    saveState: saveState,
+                                    action: $action,
+                                    currentState: $currentState
+                                )
+                            }
                         }
 
                     }
@@ -174,23 +210,29 @@ struct SaveStateEntriesView: View {
             }
             Spacer()
         }
-        .onAppear() {
+        .onAppear {
             switch game!.type {
             case .nds:
-                if let emu = emulator, let game = game, let bios7Data = bios7Data, let bios9Data = bios9Data, let romData = romData {
+                if let emu = emulator, let game = game, let bios7Data = bios7Data,
+                    let bios9Data = bios9Data, let romData = romData
+                {
                     stateManager = StateManager(
                         emu: emu,
                         game: game,
                         context: context,
-                        biosData: biosData,
+                        biosData: nil,
                         bios7Data: bios7Data,
                         bios9Data: bios9Data,
+                        biosPS1Data: nil,
+                        gameUrl: gameUrl,
                         romData: romData,
                         firmwareData: firmwareData
                     )
                 }
             case .gba:
-                if let emu = emulator, let game = game, let biosData = biosData, let romData = romData {
+                if let emu = emulator, let game = game, let biosData = biosData,
+                    let romData = romData
+                {
                     stateManager = StateManager(
                         emu: emu,
                         game: game,
@@ -198,6 +240,8 @@ struct SaveStateEntriesView: View {
                         biosData: biosData,
                         bios7Data: nil,
                         bios9Data: nil,
+                        biosPS1Data: nil,
+                        gameUrl: gameUrl,
                         romData: romData,
                         firmwareData: nil
                     )
@@ -211,7 +255,26 @@ struct SaveStateEntriesView: View {
                         biosData: nil,
                         bios7Data: nil,
                         bios9Data: nil,
+                        biosPS1Data: nil,
+                        gameUrl: gameUrl,
                         romData: romData,
+                        firmwareData: nil
+                    )
+                }
+            case .ps1:
+                if let emu = emulator, let game = game, let gameUrl = gameUrl,
+                    let biosPS1Data = biosPS1Data
+                {
+                    stateManager = StateManager(
+                        emu: emu,
+                        game: game,
+                        context: context,
+                        biosData: nil,
+                        bios7Data: nil,
+                        bios9Data: nil,
+                        biosPS1Data: biosPS1Data,
+                        gameUrl: gameUrl,
+                        romData: nil,
                         firmwareData: nil
                     )
                 }

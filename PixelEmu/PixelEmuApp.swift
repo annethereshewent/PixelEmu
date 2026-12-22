@@ -8,11 +8,19 @@
 import SwiftUI
 
 @main
-struct NDS_PlusApp: App {
+struct PixelEmuApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .modelContainer(for: [Game.self, SaveState.self, GBAGame.self, GBASaveState.self, GBCGame.self])
+                .modelContainer(for: [
+                    Game.self,
+                    SaveState.self,
+                    GBAGame.self,
+                    GBASaveState.self,
+                    GBCGame.self,
+                    PS1Game.self,
+                    PS1SaveState.self,
+                ])
                 .environmentObject(OrientationInfo())
         }
     }

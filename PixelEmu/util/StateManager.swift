@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 10/31/24.
 //
 
-import Foundation
 import DSEmulatorMobile
+import Foundation
 import GBAEmulatorMobile
 import SwiftData
 
@@ -15,10 +15,12 @@ class StateManager {
     private var game: any Playable
     private let context: ModelContext
 
+    private let gameUrl: URL?
+    private let biosPS1Data: Data?
     private let biosData: Data?
     private let bios7Data: Data?
     private let bios9Data: Data?
-    private let romData: Data
+    private let romData: Data?
     private let firmwareData: Data?
 
     init(
@@ -28,7 +30,9 @@ class StateManager {
         biosData: Data?,
         bios7Data: Data?,
         bios9Data: Data?,
-        romData: Data,
+        biosPS1Data: Data?,
+        gameUrl: URL?,
+        romData: Data?,
         firmwareData: Data?
     ) {
         self.emu = emu
@@ -38,8 +42,64 @@ class StateManager {
         self.biosData = biosData
         self.bios7Data = bios7Data
         self.bios9Data = bios9Data
+        self.biosPS1Data = biosPS1Data
         self.romData = romData
         self.firmwareData = firmwareData
+        self.gameUrl = gameUrl
+    }
+
+    func savePS1State(
+        _ game: PS1Game,
+        _ updateState: PS1SaveState?,
+        screenshot: [UInt8],
+        bookmark: Data,
+        timestamp: Int,
+        saveName: String,
+        width: UInt32,
+        height: UInt32
+    ) {
+        let dateString = getCurrentDateString()
+
+        let saveState =
+            if saveName == "quick_save.save" {
+                PS1SaveState(
+                    saveName: "Quick save",
+                    screenshot: screenshot,
+                    bookmark: bookmark,
+                    timestamp: timestamp,
+                    width: Int(width),
+                    height: Int(height)
+                )
+            } else {
+                PS1SaveState(
+                    saveName: "Save on \(dateString)",
+                    screenshot: screenshot,
+                    bookmark: bookmark,
+                    timestamp: timestamp,
+                    width: Int(width),
+                    height: Int(height)
+                )
+            }
+
+        var index: Int? = nil
+
+        if let updateState = updateState {
+            index = game.ps1SaveStates!.firstIndex(of: updateState)
+        } else if saveName == "Quick save" {
+            index = game.ps1SaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
+        }
+
+        if let index = index {
+            let currState = game.ps1SaveStates![index]
+
+            currState.screenshot = Data(saveState.screenshot)
+            currState.bookmark = saveState.bookmark
+
+            context.insert(currState)
+        } else {
+            game.ps1SaveStates!.append(saveState)
+            context.insert(saveState)
+        }
     }
 
     func saveGbState(
@@ -53,7 +113,7 @@ class StateManager {
         let dateString = getCurrentDateString()
 
         var saveState: (any Snapshottable)!
-        if (saveName == "quick_save.save") {
+        if saveName == "quick_save.save" {
             if game.type == .gba {
                 saveState = GBASaveState(
                     saveName: "Quick save",
@@ -91,12 +151,14 @@ class StateManager {
 
         if let updateState = updateState {
             index =
-                game.type == .gba ? game.gbaSaveStates!.firstIndex(of: updateState as! GBASaveState) :
-                game.gbcSaveStates!.firstIndex(of: updateState as! GBCSaveState)
+                game.type == .gba
+                ? game.gbaSaveStates!.firstIndex(of: updateState as! GBASaveState)
+                : game.gbcSaveStates!.firstIndex(of: updateState as! GBCSaveState)
         } else if saveName == "quick_save.save" {
             index =
-                game.type == .gbc ? game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save") :
-                game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
+                game.type == .gbc
+                ? game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
+                : game.gbcSaveStates!.map({ $0.saveName }).firstIndex(of: "Quick save")
         }
 
         if let index = index {
@@ -112,7 +174,7 @@ class StateManager {
 
                 currState.screenshot = Data(saveState.screenshot)
                 currState.bookmark = saveState.bookmark
-                
+
                 context.insert(currState)
             }
         } else {
@@ -136,7 +198,7 @@ class StateManager {
     ) {
         let dateString = getCurrentDateString()
         var saveState: SaveState!
-        if (saveName == "quick_save.save") {
+        if saveName == "quick_save.save" {
             saveState = SaveState(
                 saveName: "Quick save",
                 screenshot: screenshot,
@@ -185,7 +247,8 @@ class StateManager {
         let day = calendar.component(.day, from: date)
         let year = calendar.component(.year, from: date)
 
-        let dateString = String(format: "%02d/%02d/%04d %02d:%02d:%02d", month, day, year, hour, minutes, seconds)
+        let dateString = String(
+            format: "%02d/%02d/%04d %02d:%02d:%02d", month, day, year, hour, minutes, seconds)
 
         return dateString
     }
@@ -197,11 +260,11 @@ class StateManager {
             url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
         } else if isQuickSave {
             url = try FileManager.default.url(
-                 for: .applicationSupportDirectory,
-                 in: .userDomainMask,
-                 appropriateFor: nil,
-                 create: true
-             )
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
 
             url.appendPathComponent("save_states")
 
@@ -244,7 +307,7 @@ class StateManager {
                     bios9Ptr = ptr
                 }
 
-                let romArr = Array(romData)
+                let romArr = Array(romData!)
 
                 romArr.withUnsafeBufferPointer { ptr in
                     romPtr = ptr
@@ -265,15 +328,76 @@ class StateManager {
                 } else {
                     try! emu.hleFirmware()
                 }
-                emu.reloadRom(romPtr)
+                try! emu.reloadRom(romPtr)
             }
         }
     }
 
     func loadSaveState(currentState: (any Snapshottable)?, isQuickSave: Bool = false) throws {
         switch game.type {
-        case .nds: try loadNdsSaveState(currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
+        case .nds:
+            try loadNdsSaveState(
+                currentState: currentState as! SaveState?, isQuickSave: isQuickSave)
         case .gba, .gbc: try loadGbSaveState(currentState: currentState, isQuickSave: isQuickSave)
+        case .ps1:
+            try loadPS1SaveState(
+                currentState: currentState as! PS1SaveState?, isQuickSave: isQuickSave)
+        }
+    }
+
+    func loadPS1SaveState(currentState: PS1SaveState?, isQuickSave: Bool = false) throws {
+        var url: URL!
+        if let saveState = currentState {
+            var isStale = false
+            url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
+        } else if isQuickSave {
+            url = try FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
+
+            url.appendPathComponent("save_states")
+
+            if !FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            }
+
+            let gameFolder = replaceExtension(gameName: game.gameName)
+
+            url.appendPathComponent(gameFolder)
+
+            url.appendPathComponent("quick_save.save")
+        } else {
+            return
+        }
+
+        if let emu = emu, let gameUrl = gameUrl, let biosPS1Data = biosPS1Data,
+            let memoryBytes = try emu.getMemoryBytesForState()
+        {
+            let data = try Array(Data(contentsOf: url))
+
+            let ptr = data.withUnsafeBufferPointer { ptr in
+                ptr
+            }
+
+            emu.loadSaveState(ptr)
+
+            try emu.loadPath(path: gameUrl.path)
+
+            let biosArr = Array(biosPS1Data)
+
+            let biosPtr = biosArr.withUnsafeBufferPointer { ptr in
+                ptr
+            }
+
+            let memoryPtr = memoryBytes.withUnsafeBufferPointer { ptr in
+                ptr
+            }
+
+            try emu.loadSave(memoryPtr)
+            try emu.loadBios(biosPtr)
         }
     }
 
@@ -284,11 +408,11 @@ class StateManager {
             url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
         } else if isQuickSave {
             url = try FileManager.default.url(
-                 for: .applicationSupportDirectory,
-                 in: .userDomainMask,
-                 appropriateFor: nil,
-                 create: true
-             )
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
 
             url.appendPathComponent("save_states")
 
@@ -296,17 +420,18 @@ class StateManager {
                 try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
             }
 
-            let gameFolder = if game.type == .gba {
-                game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
-            } else if game.type == .gbc {
-                if game.gameName.hasSuffix(".gbc") {
-                    game.gameName.replacing(".gbc", with: "")
+            let gameFolder =
+                if game.type == .gba {
+                    game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
+                } else if game.type == .gbc {
+                    if game.gameName.hasSuffix(".gbc") {
+                        game.gameName.replacing(".gbc", with: "")
+                    } else {
+                        game.gameName.replacing(".gb", with: "")
+                    }
                 } else {
-                    game.gameName.replacing(".gb", with: "")
+                    throw "Invalid game type passed"
                 }
-            } else {
-                throw "Invalid game type passed"
-            }
 
             url.appendPathComponent(gameFolder)
 
@@ -329,7 +454,7 @@ class StateManager {
                 var biosPtr: UnsafeBufferPointer<UInt8>!
                 var romPtr: UnsafeBufferPointer<UInt8>!
 
-                Array(romData).withUnsafeBufferPointer { ptr in
+                Array(romData!).withUnsafeBufferPointer { ptr in
                     romPtr = ptr
                 }
 
@@ -343,18 +468,20 @@ class StateManager {
                     try! emu.loadBios(biosPtr)
                 }
 
-                emu.reloadRom(romPtr)
+                try! emu.reloadRom(romPtr)
             }
         }
     }
 
-    func createGbSaveState(data: Data, saveName: String, timestamp: Int, updateState: (any Snapshottable)? = nil) throws {
+    func createPS1SaveState(
+        data: Data, saveName: String, timestamp: Int, updateState: PS1SaveState? = nil
+    ) throws {
         var location = try FileManager.default.url(
-             for: .applicationSupportDirectory,
-             in: .userDomainMask,
-             appropriateFor: nil,
-             create: true
-         )
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
 
         location.appendPathComponent("save_states")
 
@@ -362,11 +489,60 @@ class StateManager {
             try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
         }
 
-        let gameFolder = if game.type == .gba {
-            game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
-        } else {
-            game.gameName.hasSuffix(".gb") ? game.gameName.replacing(".gb", with: "") : game.gameName.replacing(".gbc", with: "")
+        let gameFolder = replaceExtension(gameName: game.gameName)
+
+        location.appendPathComponent(gameFolder)
+
+        if !FileManager.default.fileExists(atPath: location.path) {
+            try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
         }
+
+        location.appendPathComponent(saveName)
+
+        try data.write(to: location)
+        let bookmark = try location.bookmarkData(options: [])
+
+        if let emu = emu {
+            let pictureBytes = try emu.getScreenshot()
+            let (width, height) = try emu.getDimensions()
+
+            savePS1State(
+                game as! PS1Game,
+                updateState,
+                screenshot: pictureBytes,
+                bookmark: bookmark,
+                timestamp: timestamp,
+                saveName: saveName,
+                width: width,
+                height: height
+            )
+        }
+    }
+
+    func createGbSaveState(
+        data: Data, saveName: String, timestamp: Int, updateState: (any Snapshottable)? = nil
+    ) throws {
+        var location = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+
+        location.appendPathComponent("save_states")
+
+        if !FileManager.default.fileExists(atPath: location.path) {
+            try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+        }
+
+        let gameFolder =
+            if game.type == .gba {
+                game.gameName.replacing(".gba", with: "").replacing(".GBA", with: "")
+            } else {
+                game.gameName.hasSuffix(".gb")
+                    ? game.gameName.replacing(".gb", with: "")
+                    : game.gameName.replacing(".gbc", with: "")
+            }
 
         location.appendPathComponent(gameFolder)
 
@@ -408,7 +584,9 @@ class StateManager {
         )
     }
 
-    func createNdsSaveState(data: Data, saveName: String, timestamp: Int, updateState: SaveState? = nil) throws {
+    func createNdsSaveState(
+        data: Data, saveName: String, timestamp: Int, updateState: SaveState? = nil
+    ) throws {
         if let emu = emu {
             var location = try FileManager.default.url(
                 for: .applicationSupportDirectory,
@@ -420,7 +598,8 @@ class StateManager {
             location.appendPathComponent("save_states")
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             let gameFolder = game.gameName.replacing(".nds", with: "")
@@ -428,7 +607,8 @@ class StateManager {
             location.appendPathComponent(gameFolder)
 
             if !FileManager.default.fileExists(atPath: location.path) {
-                try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
+                try FileManager.default.createDirectory(
+                    at: location, withIntermediateDirectories: true)
             }
 
             location.appendPathComponent(saveName)
@@ -439,17 +619,25 @@ class StateManager {
             var screenshot: [UInt8]!
 
             if emu.isTopA() {
-                let topBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineAPicturePointer(), count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
+                let topBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineAPicturePointer(),
+                    count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
                 screenshot = Array(topBufferPtr)
 
-                let bottomBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineBPicturePointer(), count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
+                let bottomBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineBPicturePointer(),
+                    count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
 
                 screenshot.append(contentsOf: Array(bottomBufferPtr))
             } else {
-                let topBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineBPicturePointer(), count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
+                let topBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineBPicturePointer(),
+                    count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4)
                 screenshot = Array(topBufferPtr)
 
-                let bottomBufferPtr = UnsafeBufferPointer(start: try! emu.getEngineAPicturePointer(), count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
+                let bottomBufferPtr = UnsafeBufferPointer(
+                    start: try! emu.getEngineAPicturePointer(),
+                    count: NDS_SCREEN_HEIGHT * NDS_SCREEN_WIDTH * 4)
 
                 screenshot.append(contentsOf: Array(bottomBufferPtr))
             }

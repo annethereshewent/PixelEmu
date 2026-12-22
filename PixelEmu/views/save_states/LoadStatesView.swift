@@ -5,10 +5,11 @@
 //  Created by Anne Castrillon on 10/20/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
+import PSXMacIOSEmulator
+import SwiftUI
 
 struct LoadStatesView: View {
     @Binding var emulator: (any EmulatorWrapper)?
@@ -20,23 +21,92 @@ struct LoadStatesView: View {
     @Binding var biosData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var path: NavigationPath
     @Binding var isRunning: Bool
     @Binding var workItem: DispatchWorkItem?
     @Binding var gameUrl: URL?
+    @Binding var ps1View: PS1UIView?
+    @Binding var fromState: Bool
+
     @State private var currentState: (any Snapshottable)? = nil
 
     private let columns = [GridItem(.flexible()), GridItem(.flexible())]
 
-    private func loadGbState(saveState: any Snapshottable, _ gameType: GameType) throws {
+    private func loadPS1State(saveState: PS1SaveState) throws {
         if let emu = emulator, let selectedGame = selectedGame {
             var isStale = false
-            let url = try URL(resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
+            let url = try URL(
+                resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
             let data = try Array(Data(contentsOf: url))
 
             var isStale2 = false
-            let romUrl = try URL(resolvingBookmarkData: selectedGame.bookmark, bookmarkDataIsStale: &isStale2)
+            let romUrl = try URL(
+                resolvingBookmarkData: selectedGame.bookmark, bookmarkDataIsStale: &isStale2)
+
+            if romUrl.startAccessingSecurityScopedResource() {
+                if let binBookmarks = selectedGame.binBookmarks {
+                    for binBookmark in binBookmarks {
+                        var binIsStale = false
+                        let binUrl = try URL(
+                            resolvingBookmarkData: binBookmark, bookmarkDataIsStale: &binIsStale
+                        )
+
+                        if !binUrl.startAccessingSecurityScopedResource() {
+                            print(
+                                "[Warning] Could not load one or more of the required bin files, bailing"
+                            )
+                            return
+                        }
+                    }
+                }
+                data.withUnsafeBufferPointer { ptr in
+                    emu.loadSaveState(ptr)
+                }
+
+                if let biosPS1Data = biosPS1Data {
+                    let biosArr = Array(biosPS1Data)
+                    biosArr.withUnsafeBufferPointer { ptr in
+                        try! emu.loadBios(ptr)
+                    }
+
+                } else {
+                    print("[Warning] PS1 selected but BIOS not found. Emulation may fail.")
+                    return
+                }
+
+                try! emu.loadPath(path: romUrl.path)
+
+                workItem?.cancel()
+                isRunning = true
+
+                workItem = nil
+
+                gameUrl = romUrl
+
+                game = selectedGame
+
+                fromState = true
+                path.append("PS1GameView")
+            }
+
+            isPresented = false
+        } else {
+            isPresented = false
+        }
+    }
+
+    private func loadGbState(saveState: any Snapshottable, _ gameType: GameType) throws {
+        if let emu = emulator, let selectedGame = selectedGame {
+            var isStale = false
+            let url = try URL(
+                resolvingBookmarkData: saveState.bookmark, bookmarkDataIsStale: &isStale)
+            let data = try Array(Data(contentsOf: url))
+
+            var isStale2 = false
+            let romUrl = try URL(
+                resolvingBookmarkData: selectedGame.bookmark, bookmarkDataIsStale: &isStale2)
             let romData = try Data(contentsOf: romUrl)
 
             data.withUnsafeBufferPointer { ptr in
@@ -58,7 +128,7 @@ struct LoadStatesView: View {
             let romArr = Array(romData)
 
             romArr.withUnsafeBufferPointer { ptr in
-                emu.reloadRom(ptr)
+                try! emu.reloadRom(ptr)
             }
 
             workItem?.cancel()
@@ -66,7 +136,7 @@ struct LoadStatesView: View {
 
             workItem = nil
 
-            gameUrl = url
+            gameUrl = romUrl
 
             game = selectedGame
 
@@ -90,7 +160,8 @@ struct LoadStatesView: View {
 
         var isStale2 = false
 
-        let romUrl = try URL(resolvingBookmarkData: saveState.game!.bookmark, bookmarkDataIsStale: &isStale2)
+        let romUrl = try URL(
+            resolvingBookmarkData: saveState.game!.bookmark, bookmarkDataIsStale: &isStale2)
         let romData = try Data(contentsOf: romUrl)
 
         if let emu = emulator, let bios7 = bios7Data, let bios9 = bios9Data {
@@ -137,7 +208,7 @@ struct LoadStatesView: View {
                 try! emu.hleFirmware()
             }
 
-            emu.reloadRom(romPtr)
+            try! emu.reloadRom(romPtr)
 
             workItem?.cancel()
             isRunning = true
@@ -145,7 +216,8 @@ struct LoadStatesView: View {
             workItem = nil
 
             var isStale = false
-            let url = try URL(resolvingBookmarkData: selectedGame!.bookmark, bookmarkDataIsStale: &isStale)
+            let url = try URL(
+                resolvingBookmarkData: selectedGame!.bookmark, bookmarkDataIsStale: &isStale)
 
             gameUrl = url
 
@@ -172,6 +244,10 @@ struct LoadStatesView: View {
             case .gbc:
                 emulator = GBCEmulatorWrapper(emu: GBCMobileEmulator())
                 try loadGbState(saveState: saveState, selectedGame.type)
+            case .ps1:
+                ps1View = PS1UIView(frame: .zero)
+                emulator = PS1EmulatorWrapper(layer: ps1View!.metalLayer)
+                try loadPS1State(saveState: saveState as! PS1SaveState)
             }
         }
     }
@@ -192,7 +268,8 @@ struct LoadStatesView: View {
                     switch selectedGame.type {
                     case .nds:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.saveStates!.sorted { $0.compare($1) }) { saveState in
+                            ForEach(selectedGame.saveStates!.sorted { $0.compare($1) }) {
+                                saveState in
                                 LoadStateEntryView(
                                     gameType: selectedGame.type,
                                     saveState: saveState,
@@ -202,14 +279,31 @@ struct LoadStatesView: View {
                         }
                     case .gba:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.gbaSaveStates!.sorted { $0.compare($1) }) { saveState in
-                                LoadStateEntryView(gameType: selectedGame.type, saveState: saveState, currentState: $currentState)
+                            ForEach(selectedGame.gbaSaveStates!.sorted { $0.compare($1) }) {
+                                saveState in
+                                LoadStateEntryView(
+                                    gameType: selectedGame.type, saveState: saveState,
+                                    currentState: $currentState)
                             }
                         }
                     case .gbc:
                         LazyVGrid(columns: columns) {
-                            ForEach(selectedGame.gbcSaveStates!.sorted { $0.compare($1) }) { saveState in
-                                LoadStateEntryView(gameType: selectedGame.type, saveState: saveState, currentState: $currentState)
+                            ForEach(selectedGame.gbcSaveStates!.sorted { $0.compare($1) }) {
+                                saveState in
+                                LoadStateEntryView(
+                                    gameType: selectedGame.type, saveState: saveState,
+                                    currentState: $currentState)
+                            }
+                        }
+                    case .ps1:
+                        LazyVGrid(columns: columns) {
+                            ForEach(selectedGame.ps1SaveStates!.sorted { $0.compare($1) }) {
+                                saveState in
+
+                                LoadStateEntryView(
+                                    gameType: selectedGame.type, saveState: saveState,
+                                    currentState: $currentState
+                                )
                             }
                         }
                     }

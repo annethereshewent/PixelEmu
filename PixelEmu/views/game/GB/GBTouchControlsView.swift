@@ -5,8 +5,8 @@
 //  Created by Anne Castrillon on 11/29/24.
 //
 
-import SwiftUI
 import GBAEmulatorMobile
+import SwiftUI
 
 struct GBTouchControlsView: View {
 
@@ -17,7 +17,7 @@ struct GBTouchControlsView: View {
     @Binding var audioManager: AudioManager?
     @Binding var workItem: DispatchWorkItem?
     @Binding var isRunning: Bool
-    @Binding var buttonStarted: [PressedButton:Bool]
+    @Binding var buttonStarted: [PressedButton: Bool]
     @Binding var gameName: String
     @Binding var isMenuPresented: Bool
     @Binding var isHoldButtonsPresented: Bool
@@ -27,9 +27,9 @@ struct GBTouchControlsView: View {
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
-    @State private var buttons: [PressedButton:CGRect] = [PressedButton:CGRect]()
-    @State private var controlPad: [PressedButton:CGRect] = [PressedButton:CGRect]()
-    @State private var buttonsMisc: [PressedButton:CGRect] = [PressedButton:CGRect]()
+    @State private var buttons: [PressedButton: CGRect] = [PressedButton: CGRect]()
+    @State private var controlPad: [PressedButton: CGRect] = [PressedButton: CGRect]()
+    @State private var buttonsMisc: [PressedButton: CGRect] = [PressedButton: CGRect]()
 
     @EnvironmentObject var orientationInfo: OrientationInfo
 
@@ -49,7 +49,7 @@ struct GBTouchControlsView: View {
         .Right,
         .Down,
         .Select,
-        .Start
+        .Start,
     ]
 
     private var buttonScale: CGFloat {
@@ -71,7 +71,7 @@ struct GBTouchControlsView: View {
         buttonStarted[PressedButton.ButtonB] = false
     }
 
-    private func checkForHapticFeedback(point: CGPoint, entries: [PressedButton:CGRect]) {
+    private func checkForHapticFeedback(point: CGPoint, entries: [PressedButton: CGRect]) {
         for entry in entries {
             if entry.value.contains(point) && !buttonStarted[entry.key]! {
                 feedbackGenerator.impactOccurred()
@@ -104,7 +104,7 @@ struct GBTouchControlsView: View {
         self.handleInput(point: point, entries: controlPad)
     }
 
-    private func handleInput(point: CGPoint, entries: [PressedButton:CGRect]) {
+    private func handleInput(point: CGPoint, entries: [PressedButton: CGRect]) {
         if let emu = emulator {
             for entry in entries {
                 if gameType == .gbc && (entry.key == .ButtonL || entry.key == .ButtonR) {
@@ -119,17 +119,17 @@ struct GBTouchControlsView: View {
                         }
                     } else {
                         if heldButtons.contains(entry.key) {
-                            emu.updateInput(entry.key, false)
+                            try! emu.updateInput(entry.key, false)
                             // exactly one frame delay
                             Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) { _ in
-                                emu.updateInput(entry.key, true)
+                                try! emu.updateInput(entry.key, true)
                             }
                         } else {
-                            emu.updateInput(entry.key, true)
+                            try! emu.updateInput(entry.key, true)
                         }
                     }
                 } else if !heldButtons.contains(entry.key) {
-                    emu.updateInput(entry.key, false)
+                    try! emu.updateInput(entry.key, false)
                 }
             }
         }
@@ -137,10 +137,10 @@ struct GBTouchControlsView: View {
 
     private func releaseControlPad() {
         if let emu = emulator {
-            emu.updateInput(PressedButton.Up, false)
-            emu.updateInput(PressedButton.Left, false)
-            emu.updateInput(PressedButton.Right, false)
-            emu.updateInput(PressedButton.Down, false)
+            try! emu.updateInput(PressedButton.Up, false)
+            try! emu.updateInput(PressedButton.Left, false)
+            try! emu.updateInput(PressedButton.Right, false)
+            try! emu.updateInput(PressedButton.Down, false)
         }
     }
 
@@ -153,7 +153,7 @@ struct GBTouchControlsView: View {
         if let emu = emulator {
             for button in buttons {
                 if !heldButtons.contains(button) {
-                    emu.updateInput(button, false)
+                    try! emu.updateInput(button, false)
                 }
             }
         }
@@ -172,11 +172,11 @@ struct GBTouchControlsView: View {
                 if entry.key == .Home {
                     goHome()
                 } else if let emu = emulator {
-                    emu.updateInput(entry.key, true)
+                    try! emu.updateInput(entry.key, true)
                 }
             } else {
                 if let emu = emulator {
-                    emu.updateInput(entry.key, false)
+                    try! emu.updateInput(entry.key, false)
                 }
             }
         }
@@ -184,8 +184,8 @@ struct GBTouchControlsView: View {
 
     private func releaseMiscButtons() {
         if let emu = emulator {
-            emu.updateInput(PressedButton.Start, false)
-            emu.updateInput(PressedButton.Select, false)
+            try! emu.updateInput(PressedButton.Start, false)
+            try! emu.updateInput(PressedButton.Select, false)
         }
     }
 
@@ -228,7 +228,7 @@ struct GBTouchControlsView: View {
 
         let startButton = CGRect(x: 0, y: 0, width: width, height: height)
         let selectButton = CGRect(x: 0, y: selectY, width: width, height: height)
-        let homeButton = CGRect(x:0, y: homeY, width: width, height: height)
+        let homeButton = CGRect(x: 0, y: homeY, width: width, height: height)
 
         buttonsMisc[PressedButton.Start] = startButton
         buttonsMisc[PressedButton.Select] = selectButton
@@ -261,10 +261,18 @@ struct GBTouchControlsView: View {
                             Color.clear
                                 .onAppear {
                                     let frame = geometry.frame(in: .local)
-                                    let up = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height / 3)
-                                    let down = CGRect(x: frame.minX, y: (frame.maxY / 3) * 2, width: frame.width, height: frame.height / 3)
-                                    let right = CGRect(x: (frame.maxX / 3) * 2, y: frame.minY, width: frame.width / 3, height: frame.height)
-                                    let left = CGRect(x: frame.minX, y: frame.minY, width: frame.width / 3, height: frame.height)
+                                    let up = CGRect(
+                                        x: frame.minX, y: frame.minY, width: frame.width,
+                                        height: frame.height / 3)
+                                    let down = CGRect(
+                                        x: frame.minX, y: (frame.maxY / 3) * 2, width: frame.width,
+                                        height: frame.height / 3)
+                                    let right = CGRect(
+                                        x: (frame.maxX / 3) * 2, y: frame.minY,
+                                        width: frame.width / 3, height: frame.height)
+                                    let left = CGRect(
+                                        x: frame.minX, y: frame.minY, width: frame.width / 3,
+                                        height: frame.height)
 
                                     controlPad[PressedButton.Up] = up
                                     controlPad[PressedButton.Down] = down
@@ -275,7 +283,7 @@ struct GBTouchControlsView: View {
                     )
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 0)
-                            .onChanged() { result in
+                            .onChanged { result in
                                 // you can use any of the control pad buttons here and it'll work ok
                                 // the choice to use up is arbitrary
                                 if !buttonStarted[PressedButton.Up]! {
@@ -284,30 +292,36 @@ struct GBTouchControlsView: View {
                                 }
                                 handleControlPad(point: result.location)
                             }
-                            .onEnded() { result in
+                            .onEnded { result in
                                 buttonStarted[PressedButton.Up] = false
-                                releaseControlPad()
+                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) {
+                                    _ in
+                                    releaseControlPad()
+                                }
                             }
                     )
-                    .frame(width: controlPadImage!.size.width * buttonScale, height: controlPadImage!.size.height * buttonScale)
+                    .frame(
+                        width: controlPadImage!.size.width * buttonScale,
+                        height: controlPadImage!.size.height * buttonScale)
                 Spacer()
                 VStack {
                     Image("Buttons Misc")
                         .padding(.bottom, 10)
                         .simultaneousGesture(
                             DragGesture(minimumDistance: 0)
-                                .onChanged() { result in
-                                    checkForHapticFeedback(point: result.location, entries: buttonsMisc)
+                                .onChanged { result in
+                                    checkForHapticFeedback(
+                                        point: result.location, entries: buttonsMisc)
                                     handleMiscButtons(point: result.location)
                                 }
-                                .onEnded() { result in
+                                .onEnded { result in
                                     buttonStarted[PressedButton.Start] = false
                                     buttonStarted[PressedButton.Select] = false
 
                                     releaseMiscButtons()
                                 }
                         )
-                    Button() {
+                    Button {
                         isMenuPresented = !isMenuPresented
                         if let emu = emulator {
                             emu.setPaused(isMenuPresented)
@@ -323,16 +337,21 @@ struct GBTouchControlsView: View {
                     .resizable()
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 0)
-                            .onChanged() { result in
+                            .onChanged { result in
                                 checkForHapticFeedback(point: result.location, entries: buttons)
                                 handleButtons(point: result.location)
                             }
-                            .onEnded() { result in
-                                releaseButtons()
+                            .onEnded { result in
                                 releaseHapticFeedback()
+                                Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: false) {
+                                    _ in
+                                    releaseButtons()
+                                }
                             }
                     )
-                    .frame(width: buttonImage!.size.width * buttonScale, height: buttonImage!.size.height * buttonScale)
+                    .frame(
+                        width: buttonImage!.size.width * buttonScale,
+                        height: buttonImage!.size.height * buttonScale)
                 Spacer()
             }
             Spacer()
@@ -340,17 +359,19 @@ struct GBTouchControlsView: View {
         .onChange(of: heldButtons) {
             if let emu = emulator {
                 for button in heldButtons {
-                    emu.updateInput(button, true)
+                    try! emu.updateInput(button, true)
                 }
 
                 let difference = allButtons.subtracting(heldButtons)
 
                 for button in difference {
-                    emu.updateInput(button, false)
+                    try! emu.updateInput(button, false)
                 }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)
+        ) { _ in
             recalculateButtonCoordinates()
         }
         .onAppear {

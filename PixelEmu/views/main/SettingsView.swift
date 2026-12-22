@@ -5,16 +5,17 @@
 //  Created by Anne Castrillon on 9/17/24.
 //
 
-import SwiftUI
-import UniformTypeIdentifiers
-import GoogleSignIn
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GameController
+import GoogleSignIn
+import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var gbaBiosData: Data?
     @Binding var loggedInCloud: Bool
@@ -25,12 +26,14 @@ struct SettingsView: View {
     @Binding var bios7Loaded: Bool
     @Binding var bios9Loaded: Bool
     @Binding var gbaBiosLoaded: Bool
+    @Binding var biosPS1Loaded: Bool
 
     @Binding var themeColor: Color
 
     @Binding var gameController: GameController?
 
-    @Binding var buttonDict: [ButtonMapping:PressedButton]
+    @Binding var buttonDict: [ButtonMapping: PressedButton]
+    @Binding var memoryCard: String?
 
     @State private var isActive = true
     @State private var showColorPickerModal = false
@@ -59,7 +62,26 @@ struct SettingsView: View {
             if let url = URL(string: "gba_bios.bin", relativeTo: location) {
                 try? data.write(to: url)
             }
+        case .ps1:
+            if let url = URL(string: "ps1_bios.bin", relativeTo: location) {
+                try? data.write(to: url)
+            }
         }
+    }
+
+    private var memoryCardName: String {
+        if let memoryCard = memoryCard {
+            switch memoryCard {
+            case "memory_card1.mcd": return "Memory card 1"
+            case "memory_card2.mcd": return "Memory card 2"
+            case "memory_card3.mcd": return "Memory card 3"
+            case "memory_card4.mcd": return "Memory card 4"
+            case "memory_card5.mcd": return "Memory card 5"
+            default: return "Unknown"
+            }
+        }
+
+        return "Unknown"
     }
 
     var body: some View {
@@ -129,6 +151,43 @@ struct SettingsView: View {
                     }
                 }
 
+                Text("Required PS1 binary")
+                    .padding(.bottom, 20)
+                    .padding(.top, 20)
+
+                HStack {
+                    Button("Bios") {
+                        showFileBrowser = true
+                        currentFile = .ps1
+                    }
+                    .padding(.leading, 20)
+                    Spacer()
+                    if biosPS1Loaded {
+                        Image(systemName: "checkmark")
+                            .foregroundColor(.green)
+                            .padding(.trailing, 20)
+                    }
+                }
+                HStack {
+                    Menu {
+                        ForEach(1...5, id: \.self) { i in
+                            Button("Memory card \(i)") {
+                                memoryCard = "memory_card\(i).mcd"
+                                let defaults = UserDefaults.standard
+
+                                defaults.set(memoryCard!, forKey: "memoryCard")
+                            }
+                        }
+                    } label: {
+                        Text("PS1 memory card")
+                        Image(systemName: "chevron.compact.down")
+                    }
+                    .padding(.leading, 20)
+                    Spacer()
+                    Text(memoryCardName)
+                        .padding(.trailing, 20)
+                }
+
                 HStack {
                     Spacer()
                     ColorPicker("Change theme color", selection: $themeColor)
@@ -175,8 +234,8 @@ struct SettingsView: View {
             }
             Spacer()
         }
-        .onAppear() {
-            gameController = GameController() { _ in }
+        .onAppear {
+            gameController = GameController { _ in }
         }
         .font(.custom("Departure Mono", size: 20))
         .foregroundColor(Colors.primaryColor)
@@ -193,7 +252,7 @@ struct SettingsView: View {
                         if let file = currentFile {
                             let defaults = UserDefaults.standard
                             switch file {
-                                // store the file in application support
+                            // store the file in application support
                             case .bios7:
                                 bios7Data = data
                                 bios7Loaded = true
@@ -211,6 +270,11 @@ struct SettingsView: View {
                                 gbaBiosLoaded = true
 
                                 defaults.set(gbaBiosLoaded, forKey: "gbaBiosLoaded")
+                            case .ps1:
+                                biosPS1Data = data
+                                biosPS1Loaded = true
+
+                                defaults.set(biosPS1Loaded, forKey: "biosPS1Loaded")
                             }
                             if let location = try? FileManager.default.url(
                                 for: .applicationSupportDirectory,

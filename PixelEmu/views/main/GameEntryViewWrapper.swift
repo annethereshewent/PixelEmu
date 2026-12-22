@@ -28,7 +28,7 @@ struct GameEntryViewWrapper: View {
                 isLoadStatesPresented = true
                 self.selectedGame = game
             }
-            Button (role: .destructive){
+            Button(role: .destructive) {
                 showDeleteConfirmation = true
                 gameToDelete = game
             } label: {

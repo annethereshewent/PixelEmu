@@ -18,30 +18,14 @@ struct GameEntryView: View {
         case .nds: return "NDS"
         case .gba: return "GBA"
         case .gbc: return "GBC"
+        case .ps1: return "PS1"
         }
     }
 
     func removeExtension(game: any Playable) -> String {
-        switch game.type {
-        case .nds:
-            return game.gameName.replacing(".nds", with: "")
-        case .gba:
-            if game.gameName.hasSuffix(".gba") {
-                return game.gameName.replacing(".gba", with: "")
-            } else if game.gameName.hasSuffix(".GBA") {
-                return game.gameName.replacing(".GBA", with: "")
-            }
-        case .gbc:
-            if game.gameName.hasSuffix(".gb") {
-                return game.gameName.replacing(".gb", with: "")
-            } else if game.gameName.hasSuffix(".gbc") {
-                return game.gameName.replacing(".gbc", with: "")
-            }
-        }
-
-        return ""
+        return replaceExtension(gameName: game.gameName)
     }
-    
+
     var body: some View {
         VStack(spacing: 0) {
             Button {
@@ -59,9 +43,11 @@ struct GameEntryView: View {
                             .resizable()
                             .frame(width: 80, height: 80)
                             .background(themeColor)
-                        if let gameIcon = game.gameIcon{
+                        if let gameIcon = game.gameIcon {
                             VStack {
-                                if let image = graphicsParser.fromBytes(bytes: Array(gameIcon), width: 32, height: 32) {
+                                if let image = graphicsParser.fromBytes(
+                                    bytes: Array(gameIcon), width: 32, height: 32)
+                                {
                                     let uiImage = UIImage(cgImage: image)
                                     Image(uiImage: uiImage)
                                         .resizable()

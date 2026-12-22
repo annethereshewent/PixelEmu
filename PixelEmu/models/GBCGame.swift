@@ -35,18 +35,29 @@ class GBCGame: Playable {
     var gbaSaveStates: [GBASaveState]? = nil
 
     @Transient
-    var saveStates: [SaveState]? = nil
+    var binBookmarks: [Data]? = nil
 
-    static func storeGame(gameName: String, data: Data, url: URL, isZip: Bool = false) -> (any Playable)? {
+    @Transient
+    var saveStates: [SaveState]? = nil
+    @Transient
+    var ps1SaveStates: [PS1SaveState]? = nil
+
+    static func storeGame(
+        gameName: String, data: Data, url: URL, isZip: Bool = false, binUrls: [URL]? = nil
+    ) -> (
+        any Playable
+    )? {
         // store bookmark for later use
         if isZip {
             let bookmark = try! url.bookmarkData(options: [])
-            return GBCGame(gameName: gameName, bookmark: bookmark, lastPlayed: Date.now) as any Playable
+            return GBCGame(gameName: gameName, bookmark: bookmark, lastPlayed: Date.now)
+                as any Playable
         }
 
         if url.startAccessingSecurityScopedResource() {
             let bookmark = try! url.bookmarkData(options: [])
-            return GBCGame(gameName: gameName, bookmark: bookmark, lastPlayed: Date.now) as any Playable
+            return GBCGame(gameName: gameName, bookmark: bookmark, lastPlayed: Date.now)
+                as any Playable
         }
 
         return nil

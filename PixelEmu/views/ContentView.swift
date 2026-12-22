@@ -5,12 +5,12 @@
 //  Created by Anne Castrillon on 9/15/24.
 //
 
-import SwiftUI
-import UniformTypeIdentifiers
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
 import GoogleSignIn
+import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @State private var showSettings = false
@@ -19,10 +19,12 @@ struct ContentView: View {
     @State private var bios7Data: Data?
     @State private var bios9Data: Data?
     @State private var gbaBiosData: Data?
+    @State private var biosPS1Data: Data?
 
     @State private var bios7Loaded = false
     @State private var bios9Loaded = false
     @State private var gbaBiosLoaded = false
+    @State private var biosPS1Loaded = false
 
     @State private var firmwareData: Data?
     @State private var romData: Data? = nil
@@ -40,6 +42,7 @@ struct ContentView: View {
     @State private var game: (any Playable)? = nil
     @State private var gbaGame: (any Playable)? = nil
     @State private var gbcGame: (any Playable)? = nil
+    @State private var ps1Game: (any Playable)? = nil
 
     @State private var currentView: CurrentView = .library
     @State private var isSoundOn: Bool = true
@@ -56,7 +59,7 @@ struct ContentView: View {
     @State private var backupFile: BackupFile? = nil
     @State private var gbBackupFile: GBBackupFile? = nil
 
-    @State private var buttonDict: [ButtonMapping:PressedButton] = getDefaultMappings()
+    @State private var buttonDict: [ButtonMapping: PressedButton] = getDefaultMappings()
 
     @State private var isMenuPresented = false
 
@@ -71,6 +74,10 @@ struct ContentView: View {
     @State private var renderingData = RenderingData()
     @State private var renderingDataBottom = RenderingData()
 
+    @State private var memoryCard: String? = "memory_card1.mcd"
+    @State private var ps1View: PS1UIView? = nil
+    @State private var fromState: Bool = false
+
     @AppStorage("themeColor") var themeColor: Color = Colors.accentColor
 
     init() {
@@ -82,9 +89,10 @@ struct ContentView: View {
         self.checkForBinaries(currentFile: .bios9)
         self.checkForBinaries(currentFile: .firmware)
         self.checkForBinaries(currentFile: .gba)
+        self.checkForBinaries(currentFile: .ps1)
     }
 
-    static func getDefaultMappings() -> [ButtonMapping:PressedButton] {
+    static func getDefaultMappings() -> [ButtonMapping: PressedButton] {
         return [
             .cross: .ButtonB,
             .circle: .ButtonA,
@@ -100,10 +108,10 @@ struct ContentView: View {
             .right: .Right,
             .leftStick: .QuickSave,
             .rightStick: .QuickLoad,
-            .l2: .ControlStickMode
+            .l2: .ControlStickMode,
         ]
     }
-    
+
     mutating func checkForBinaries(currentFile: CurrentFile) {
         if let applicationUrl = try? FileManager.default.url(
             for: .applicationSupportDirectory,
@@ -118,7 +126,8 @@ struct ContentView: View {
                         _bios7Data = State(initialValue: data)
                         _bios7Loaded = State(initialValue: true)
                     } else {
-                        let filePath = Bundle.main.path(forResource: "drastic_bios_arm7", ofType: "bin")!
+                        let filePath = Bundle.main.path(
+                            forResource: "drastic_bios_arm7", ofType: "bin")!
                         do {
                             let data = try Data(contentsOf: URL(fileURLWithPath: filePath))
                             _bios7Data = State(initialValue: data)
@@ -134,7 +143,8 @@ struct ContentView: View {
                         _bios9Data = State(initialValue: data)
                         _bios9Loaded = State(initialValue: true)
                     } else {
-                        let filePath = Bundle.main.path(forResource: "drastic_bios_arm9", ofType: "bin")!
+                        let filePath = Bundle.main.path(
+                            forResource: "drastic_bios_arm9", ofType: "bin")!
                         do {
                             let data = try Data(contentsOf: URL(fileURLWithPath: filePath))
                             _bios9Data = State(initialValue: data)
@@ -164,6 +174,13 @@ struct ContentView: View {
                         }
                     }
                 }
+            case .ps1:
+                if let fileUrl = URL(string: "ps1_bios.bin", relativeTo: applicationUrl) {
+                    if let data = try? Data(contentsOf: fileUrl) {
+                        _biosPS1Data = State(initialValue: data)
+                        _biosPS1Loaded = State(initialValue: true)
+                    }
+                }
             }
         }
     }
@@ -183,6 +200,7 @@ struct ContentView: View {
                             romData: $romData,
                             bios7Data: $bios7Data,
                             bios9Data: $bios9Data,
+                            biosPS1Data: $biosPS1Data,
                             gbaBiosData: $gbaBiosData,
                             firmwareData: $firmwareData,
                             isRunning: $isRunning,
@@ -193,9 +211,12 @@ struct ContentView: View {
                             game: $game,
                             gbaGame: $gbaGame,
                             gbcGame: $gbcGame,
+                            ps1Game: $ps1Game,
                             themeColor: $themeColor,
                             isPaused: $isPaused,
-                            currentLibrary: $currentLibrary
+                            currentLibrary: $currentLibrary,
+                            ps1View: $ps1View,
+                            fromState: $fromState
                         )
                     case .importGames:
                         ImportGamesView(
@@ -217,12 +238,14 @@ struct ContentView: View {
                         SaveManagementView(
                             user: $user,
                             cloudService: $cloudService,
-                            themeColor: $themeColor
+                            themeColor: $themeColor,
+                            memoryCard: $memoryCard
                         )
                     case .settings:
                         SettingsView(
                             bios7Data: $bios7Data,
                             bios9Data: $bios9Data,
+                            biosPS1Data: $biosPS1Data,
                             firmwareData: $firmwareData,
                             gbaBiosData: $gbaBiosData,
                             loggedInCloud: $loggedInCloud,
@@ -232,9 +255,11 @@ struct ContentView: View {
                             bios7Loaded: $bios7Loaded,
                             bios9Loaded: $bios9Loaded,
                             gbaBiosLoaded: $gbaBiosLoaded,
+                            biosPS1Loaded: $biosPS1Loaded,
                             themeColor: $themeColor,
                             gameController: $gameController,
-                            buttonDict: $buttonDict
+                            buttonDict: $buttonDict,
+                            memoryCard: $memoryCard
                         )
                     }
                     if loading {
@@ -252,6 +277,7 @@ struct ContentView: View {
                         emulator: $emulator,
                         bios7Data: $bios7Data,
                         bios9Data: $bios9Data,
+                        biosPS1Data: $biosPS1Data,
                         firmwareData: $firmwareData,
                         gbaBiosData: .constant(nil),
                         romData: $romData,
@@ -274,7 +300,10 @@ struct ContentView: View {
                         isPaused: $isPaused,
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
-                        renderingDataBottom: $renderingDataBottom
+                        renderingDataBottom: $renderingDataBottom,
+                        memoryCard: .constant(nil),
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 case "GBAGameView":
                     GameView(
@@ -282,6 +311,7 @@ struct ContentView: View {
                         emulator: $emulator,
                         bios7Data: .constant(nil),
                         bios9Data: .constant(nil),
+                        biosPS1Data: .constant(nil),
                         firmwareData: .constant(nil),
                         gbaBiosData: $gbaBiosData,
                         romData: $romData,
@@ -304,7 +334,10 @@ struct ContentView: View {
                         isPaused: $isPaused,
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
-                        renderingDataBottom: $renderingDataBottom
+                        renderingDataBottom: $renderingDataBottom,
+                        memoryCard: .constant(nil),
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 case "GBCGameView":
                     GameView(
@@ -312,6 +345,7 @@ struct ContentView: View {
                         emulator: $emulator,
                         bios7Data: .constant(nil),
                         bios9Data: .constant(nil),
+                        biosPS1Data: .constant(nil),
                         firmwareData: .constant(nil),
                         gbaBiosData: .constant(nil),
                         romData: $romData,
@@ -334,7 +368,44 @@ struct ContentView: View {
                         isPaused: $isPaused,
                         buttonDict: $buttonDict,
                         renderingData: $renderingData,
-                        renderingDataBottom: $renderingDataBottom
+                        renderingDataBottom: $renderingDataBottom,
+                        memoryCard: .constant(nil),
+                        fromState: $fromState,
+                        ps1View: $ps1View
+                    )
+                case "PS1GameView":
+                    GameView(
+                        isMenuPresented: $isMenuPresented,
+                        emulator: $emulator,
+                        bios7Data: .constant(nil),
+                        bios9Data: .constant(nil),
+                        biosPS1Data: $biosPS1Data,
+                        firmwareData: .constant(nil),
+                        gbaBiosData: .constant(nil),
+                        romData: $romData,
+                        gameUrl: $gameUrl,
+                        user: $user,
+                        cloudService: $cloudService,
+                        game: $ps1Game,
+                        isSoundOn: $isSoundOn,
+                        themeColor: $themeColor,
+                        gameName: $gameName,
+                        backupFile: $backupFile,
+                        gbBackupFile: $gbBackupFile,
+                        gameController: $gameController,
+                        audioManager: $audioManager,
+                        isRunning: $isRunning,
+                        workItem: $workItem,
+                        topImage: .constant(nil),
+                        bottomImage: .constant(nil),
+                        image: $gbcImage,
+                        isPaused: $isPaused,
+                        buttonDict: $buttonDict,
+                        renderingData: $renderingData,
+                        renderingDataBottom: $renderingDataBottom,
+                        memoryCard: $memoryCard,
+                        fromState: $fromState,
+                        ps1View: $ps1View
                     )
                 default: Text("UNSUPPORTED")
                 }
@@ -361,10 +432,10 @@ struct ContentView: View {
             do {
                 if let data = defaults.object(forKey: "buttonMappings") as? Data {
                     let decodedButtonMappings = try JSONDecoder()
-                        .decode([ButtonMapping:String].self, from: data)
+                        .decode([ButtonMapping: String].self, from: data)
 
                     buttonDict = Dictionary(
-                        uniqueKeysWithValues: decodedButtonMappings.map{ key, value in
+                        uniqueKeysWithValues: decodedButtonMappings.map { key, value in
                             (key, PressedButton(rawValue: Int(value) ?? 0) ?? .ButtonL)
                         }
                     )
@@ -373,6 +444,10 @@ struct ContentView: View {
                 buttonDict = ContentView.getDefaultMappings()
                 defaults.removeObject(forKey: "buttonMappings")
                 print("error while decoding button mappings: \(error)")
+            }
+
+            if let memoryCard = defaults.string(forKey: "memoryCard") {
+                self.memoryCard = memoryCard
             }
 
             GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in

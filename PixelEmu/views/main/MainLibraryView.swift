@@ -5,11 +5,10 @@
 //  Created by Anne Castrillon on 11/28/24.
 //
 
-import SwiftUI
-
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
+import SwiftUI
 
 struct MainLibraryView: View {
     let gameType: GameType
@@ -22,6 +21,7 @@ struct MainLibraryView: View {
     @Binding var gbaBiosData: Data?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var isRunning: Bool
     @Binding var workItem: DispatchWorkItem?
@@ -31,6 +31,8 @@ struct MainLibraryView: View {
     @Binding var game: (any Playable)?
     @Binding var themeColor: Color
     @Binding var isPaused: Bool
+    @Binding var ps1View: PS1UIView?
+    @Binding var fromState: Bool
 
     let callback: () -> Void
 
@@ -77,6 +79,7 @@ struct MainLibraryView: View {
                 romData: $romData,
                 bios7Data: $bios7Data,
                 bios9Data: $bios9Data,
+                biosPS1Data: $biosPS1Data,
                 firmwareData: $firmwareData,
                 gbaBios: $gbaBiosData,
                 isRunning: $isRunning,
@@ -88,12 +91,14 @@ struct MainLibraryView: View {
                 filter: $filter,
                 themeColor: $themeColor,
                 isPaused: $isPaused,
+                ps1View: $ps1View,
+                fromState: $fromState,
                 callback: callback
             )
             Spacer()
             Spacer()
         }
-        .onAppear() {
+        .onAppear {
             recentColor = themeColor
             filter = LibraryFilter.recent
             allColor = Colors.primaryColor

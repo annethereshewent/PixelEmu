@@ -5,20 +5,23 @@
 //  Created by Anne Castrillon on 11/29/24.
 //
 
-import SwiftUI
 import GBAEmulatorMobile
+import SwiftUI
 
 struct GBScreenViewWrapper: View {
     let gameType: GameType
     @Binding var gameController: GameController?
     @Binding var image: CGImage?
     @Binding var emulator: (any EmulatorWrapper)?
-    @Binding var buttonStarted: [PressedButton:Bool]
+    @Binding var buttonStarted: [PressedButton: Bool]
     @Binding var audioManager: AudioManager?
     @Binding var isSoundOn: Bool
     @Binding var isHoldButtonsPresented: Bool
     @Binding var heldButtons: Set<PressedButton>
     @Binding var themeColor: Color
+
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+
     var renderingData: RenderingData
 
     @EnvironmentObject var orientationInfo: OrientationInfo
@@ -45,7 +48,7 @@ struct GBScreenViewWrapper: View {
     }
 
     private var padding: CGFloat {
-        if orientationInfo.orientation == .portrait {
+        if windowScene?.interfaceOrientation.isPortrait ?? false {
             if gameController?.controller?.extendedGamepad == nil {
                 return 40.0
             }
@@ -98,7 +101,7 @@ struct GBScreenViewWrapper: View {
             if gameController?.controller?.extendedGamepad == nil {
                 Image("Rectangle")
                     .resizable()
-                    .frame(width: rectangleWidth, height: rectangleHeight )
+                    .frame(width: rectangleWidth, height: rectangleHeight)
             }
             VStack(spacing: 0) {
                 VStack {
@@ -123,19 +126,23 @@ struct GBScreenViewWrapper: View {
                                     .resizable()
                                     .simultaneousGesture(
                                         DragGesture(minimumDistance: 0)
-                                            .onChanged() { result in
+                                            .onChanged { result in
                                                 if !buttonStarted[PressedButton.ButtonL]! {
                                                     feedbackGenerator.impactOccurred()
                                                     buttonStarted[PressedButton.ButtonL] = true
                                                 }
-                                                emulator?.updateInput(PressedButton.ButtonL, true)
+                                                try! emulator?.updateInput(
+                                                    PressedButton.ButtonL, true)
                                             }
-                                            .onEnded() { result in
+                                            .onEnded { result in
                                                 buttonStarted[PressedButton.ButtonL] = false
-                                                emulator?.updateInput(PressedButton.ButtonL, false)
+                                                try! emulator?.updateInput(
+                                                    PressedButton.ButtonL, false)
                                             }
                                     )
-                                    .frame(width: shoulderButton!.size.width * buttonScale, height: shoulderButton!.size.height * buttonScale)
+                                    .frame(
+                                        width: shoulderButton!.size.width * buttonScale,
+                                        height: shoulderButton!.size.height * buttonScale)
                             }
                             Spacer()
                             Button {
@@ -144,7 +151,7 @@ struct GBScreenViewWrapper: View {
                                     manager.toggleAudio()
 
                                     isSoundOn = !manager.playerPaused
-                                    emulator.setPausedAudio(manager.playerPaused)
+                                    try! emulator.setPausedAudio(manager.playerPaused)
 
                                     let defaults = UserDefaults.standard
 
@@ -153,7 +160,9 @@ struct GBScreenViewWrapper: View {
                             } label: {
                                 Image("Volume Button")
                                     .resizable()
-                                    .frame(width: volumeButton!.size.width * buttonScale, height: volumeButton!.size.height * buttonScale)
+                                    .frame(
+                                        width: volumeButton!.size.width * buttonScale,
+                                        height: volumeButton!.size.height * buttonScale)
                             }
                             Spacer()
                             if gameType != .gbc {
@@ -161,19 +170,21 @@ struct GBScreenViewWrapper: View {
                                     .resizable()
                                     .simultaneousGesture(
                                         DragGesture(minimumDistance: 0)
-                                            .onChanged() { result in
+                                            .onChanged { result in
                                                 if !buttonStarted[.ButtonR]! {
                                                     feedbackGenerator.impactOccurred()
                                                     buttonStarted[.ButtonR] = true
                                                 }
-                                                emulator?.updateInput(.ButtonR, true)
+                                                try! emulator?.updateInput(.ButtonR, true)
                                             }
-                                            .onEnded() { result in
+                                            .onEnded { result in
                                                 buttonStarted[.ButtonR] = false
-                                                emulator?.updateInput(.ButtonR, false)
+                                                try! emulator?.updateInput(.ButtonR, false)
                                             }
                                     )
-                                    .frame(width: shoulderButton!.size.width * buttonScale, height: shoulderButton!.size.height * buttonScale)
+                                    .frame(
+                                        width: shoulderButton!.size.width * buttonScale,
+                                        height: shoulderButton!.size.height * buttonScale)
                             }
                             Spacer()
                         }

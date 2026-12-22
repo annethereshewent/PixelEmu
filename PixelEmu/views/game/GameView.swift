@@ -5,19 +5,19 @@
 //  Created by Anne Castrillon on 9/18/24.
 //
 
-import SwiftUI
 import DSEmulatorMobile
 import GBAEmulatorMobile
 import GBCEmulatorMobile
-import GoogleSignIn
 import GameController
+import GoogleSignIn
+import PSXMacIOSEmulator
+import SwiftData
+import SwiftUI
 
 struct GameView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.modelContext) var context
-
-    @EnvironmentObject var orientationInfo: OrientationInfo
 
     @State private var debounceTimer: Timer? = nil
 
@@ -27,7 +27,7 @@ struct GameView: View {
     @State private var controlStickKeyPressed = false
     @State private var shouldGoHome = false
 
-    @State private var buttonStarted: [PressedButton:Bool] = [PressedButton:Bool]()
+    @State private var buttonStarted: [PressedButton: Bool] = [PressedButton: Bool]()
 
     @State private var isHoldButtonsPresented = false
     @State private var heldButtons: Set<PressedButton> = []
@@ -39,10 +39,15 @@ struct GameView: View {
 
     @State private var controller: GCController? = GCController.controllers().first
 
+    @State private var windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+    @State private var touchpadLatch = false
+    @State private var ps1BackupFile: PS1BackupFile? = nil
+
     @Binding var isMenuPresented: Bool
     @Binding var emulator: (any EmulatorWrapper)?
     @Binding var bios7Data: Data?
     @Binding var bios9Data: Data?
+    @Binding var biosPS1Data: Data?
     @Binding var firmwareData: Data?
     @Binding var gbaBiosData: Data?
     @Binding var romData: Data?
@@ -67,24 +72,28 @@ struct GameView: View {
     @Binding var image: CGImage?
 
     @Binding var isPaused: Bool
-    @Binding var buttonDict: [ButtonMapping:PressedButton]
+    @Binding var buttonDict: [ButtonMapping: PressedButton]
 
     @Binding var renderingData: RenderingData
     @Binding var renderingDataBottom: RenderingData
+    @Binding var memoryCard: String?
+    @Binding var fromState: Bool
+    @Binding var ps1View: PS1UIView?
 
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
 
     private let graphicsParser = GraphicsParser()
 
     private var screenPadding: CGFloat {
-        if orientationInfo.orientation == .portrait {
-            if controller?.extendedGamepad == nil {
+        if gameController?.controller?.extendedGamepad == nil {
+            if windowScene?.interfaceOrientation.isPortrait ?? false {
                 return 120
             }
+
+            return 0
         }
 
-
-        return 0
+        return 30
     }
 
     private func getWidth() -> Int {
@@ -92,6 +101,7 @@ struct GameView: View {
         case .gba: GBA_SCREEN_WIDTH
         case .gbc: GBC_SCREEN_WIDTH
         case .nds: NDS_SCREEN_WIDTH
+        case .ps1: PS1_SCREEN_WIDTH
         }
     }
 
@@ -100,6 +110,7 @@ struct GameView: View {
         case .gba: GBA_SCREEN_HEIGHT
         case .gbc: GBC_SCREEN_HEIGHT
         case .nds: NDS_SCREEN_HEIGHT
+        case .ps1: PS1_SCREEN_HEIGHT
         }
     }
 
@@ -160,8 +171,11 @@ struct GameView: View {
 
                     do {
                         switch game.type {
-                        case .nds: try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
-                        case .gba, .gbc: try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
+                        case .nds:
+                            try stateManager?.loadNdsSaveState(currentState: nil, isQuickSave: true)
+                        case .gba, .gbc:
+                            try stateManager?.loadGbSaveState(currentState: nil, isQuickSave: true)
+                        case .ps1: break  // PS1 doesn't have any available buttons for this. can only save states via the touch menu.
                         }
                     } catch {
                         print(error)
@@ -179,23 +193,28 @@ struct GameView: View {
                     quickSaveLoadKeyPressed = true
 
                     if let emu = emulator {
-                        let dataPtr = emu.createSaveState()
-                        let dataSize = emu.compressedLength()
+                        let dataPtr = try! emu.createSaveState()
+                        let dataSize = try! emu.compressedLength()
 
-                        let bufferPtr = UnsafeBufferPointer(start: dataPtr, count: Int(dataSize))
+                        let bufferPtr = UnsafeBufferPointer(
+                            start: dataPtr, count: Int(dataSize))
                         let data = Data(bufferPtr)
 
                         do {
                             switch game.type {
                             case .nds:
-                                try stateManager?.createNdsSaveState(data: data, saveName: "quick_save.save", timestamp: Int(Date().timeIntervalSince1970))
+                                try stateManager?.createNdsSaveState(
+                                    data: data, saveName: "quick_save.save",
+                                    timestamp: Int(Date().timeIntervalSince1970))
                             case .gba, .gbc:
-                                try stateManager?.createGbSaveState(data: data, saveName: "quick_save.save", timestamp: Int(Date().timeIntervalSince1970))
+                                try stateManager?.createGbSaveState(
+                                    data: data, saveName: "quick_save.save",
+                                    timestamp: Int(Date().timeIntervalSince1970))
+                            case .ps1: break  // PS1 doesn't have any dedicated hot key buttons. this will be handled by the touch menu
                             }
                         } catch {
                             print(error)
                         }
-
 
                         Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { _ in
                             quickSaveLoadKeyPressed = false
@@ -212,29 +231,49 @@ struct GameView: View {
 
     private func checkSaves() {
         if let emu = emulator {
-            if emu.hasSaved() {
-                if game.type != .gbc {
-                    try! emu.setSaved(false)
+            if game.type != .ps1 {
+                if emu.hasSaved() {
+                    if game.type != .gbc {
+                        try! emu.setSaved(false)
+                    }
+                    debounceTimer?.invalidate()
+
+                    debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: false) {
+                        _ in
+                        saveGame()
+                    }
                 }
+            } else if let memoryBytes = try! emu.getMemoryBytes() {
                 debounceTimer?.invalidate()
 
                 debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: false) { _ in
-                    var saveType: SaveType!
-                    switch game.type {
-                        case .nds: saveType = .nds
-                        case .gbc: saveType = .gbc
-                        case .gba: saveType = .gba
-                    }
-                    saveGame(saveType: saveType)
+                    savePs1Game(memoryBytes: memoryBytes)
                 }
             }
         }
     }
 
-    private func saveGame(saveType: SaveType) {
+    private func savePs1Game(memoryBytes: [UInt8]) {
+        if let memoryCard = memoryCard {
+            let data = Data(memoryBytes)
+            if let cloudService = cloudService {
+                Task {
+                    await cloudService.uploadFile(
+                        fileName: memoryCard,
+                        data: data,
+                        gameType: .ps1
+                    )
+                }
+            } else {
+                ps1BackupFile?.saveGame(data)
+            }
+        }
+    }
+
+    private func saveGame() {
         if let emu = emulator {
-            let ptr = emu.backupPointer()
-            let backupLength = Int(emu.backupLength())
+            let ptr = try! emu.backupPointer()
+            let backupLength = try! Int(emu.backupLength())
 
             if let cloudService = cloudService {
                 if let url = gameUrl {
@@ -246,7 +285,7 @@ struct GameView: View {
                         await cloudService.uploadFile(
                             fileName: BackupFile.getSaveName(gameUrl: url),
                             data: data,
-                            saveType: saveType
+                            gameType: game.type
                         )
                     }
                 }
@@ -256,16 +295,164 @@ struct GameView: View {
         }
     }
 
-    private func updateInput(_ mapping: ButtonMapping, _ defaultButton: PressedButton, _ pressed: Bool) {
+    private func updateInput(
+        _ mapping: ButtonMapping, _ defaultButton: PressedButton, _ pressed: Bool
+    ) {
         if let emu = emulator {
             if let value = buttonDict[mapping] {
                 if value != .MainMenu {
-                    emu.updateInput(value, pressed)
+                    try! emu.updateInput(value, pressed)
                 }
             } else {
-                emu.updateInput(defaultButton, pressed)
+                try! emu.updateInput(defaultButton, pressed)
             }
         }
+    }
+
+    private func addPS1ControllerEventListeners(_ controller: GCController?) {
+        if let controller = controller?.extendedGamepad as? GCDualSenseGamepad {
+            handleExtendedGamepadInput(controller as GCExtendedGamepad)
+            handleDsenseGamepadInput(controller)
+        } else if let controller = controller?.extendedGamepad as? GCDualShockGamepad {
+            handleExtendedGamepadInput(controller as GCExtendedGamepad)
+            handleDshockGamepadInput(controller)
+        } else if let controller = controller?.extendedGamepad {
+            handleExtendedGamepadInput(controller)
+        }
+    }
+
+    private func handleDsenseGamepadInput(_ controller: GCDualSenseGamepad) {
+        controller.touchpadButton.pressedChangedHandler = { (button, value, pressed) in
+            toggleDigitalMode(pressed)
+        }
+    }
+
+    private func handleDshockGamepadInput(_ controller: GCDualShockGamepad) {
+        controller.touchpadButton.pressedChangedHandler = { (button, value, pressed) in
+            toggleDigitalMode(pressed)
+        }
+    }
+
+    private func toggleDigitalMode(_ pressed: Bool) {
+        if !touchpadLatch && pressed {
+            touchpadLatch = true
+        } else if touchpadLatch && !pressed {
+            try! emulator?.toggleDigitalMode()
+            Timer.scheduledTimer(withTimeInterval: 0.3, repeats: false) { _ in
+                self.touchpadLatch = false
+            }
+        }
+    }
+
+    // note: PS1 buttons are not configurable on gamepad as they all map 1:1 to the gamepad buttons
+    // they also don't have hotkeys, but doing a long press will bring up the appropriate menu
+    // even when controller is connected
+    private func handleExtendedGamepadInput(_ controller: GCExtendedGamepad?) {
+        if let controller = controller {
+            controller.buttonB.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.circle, pressed)
+
+            }
+            controller.buttonA.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.cross, pressed)
+            }
+            controller.buttonX.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.square, pressed)
+            }
+            controller.buttonY.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.triangle, pressed)
+
+            }
+            controller.leftShoulder.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.l1, pressed)
+            }
+            controller.rightShoulder.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.r1, pressed)
+            }
+            controller.buttonMenu.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.start, pressed)
+            }
+            controller.buttonOptions?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.select, pressed)
+            }
+            controller.dpad.up.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.up, pressed)
+            }
+            controller.dpad.down.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.down, pressed)
+            }
+            controller.dpad.left.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.left, pressed)
+            }
+            controller.dpad.right.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.right, pressed)
+            }
+            controller.buttonHome?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.home, pressed)
+            }
+            controller.leftThumbstickButton?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.leftStick, pressed)
+            }
+
+            controller.rightThumbstickButton?.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.rightStick, pressed)
+            }
+
+            controller.leftThumbstick.valueChangedHandler = { (controller, x, y) in
+                let xValue =
+                    if x < 0.0 {
+                        (Int16(-x * -32768) >> 8)
+                    } else {
+                        (Int16(x * 32767) >> 8)
+                    }
+
+                let yValue =
+                    if y < 0.0 {
+                        (Int16(-y * 32767) >> 8)
+                    } else {
+                        (Int16(y * -32768) >> 8)
+                    }
+
+                let normalizedX = UInt8(xValue + 128)
+                let normalizedY = UInt8(yValue + 128)
+
+                try! emulator?.setLeftThumbstick(normalizedX, normalizedY)
+            }
+
+            controller.rightThumbstick.valueChangedHandler = { (controller, x, y) in
+                let xValue =
+                    if x < 0.0 {
+                        (Int16(-x * -32768) >> 8)
+                    } else {
+                        (Int16(x * 32767) >> 8)
+                    }
+
+                let yValue =
+                    if y < 0.0 {
+                        (Int16(-y * 32767) >> 8)
+                    } else {
+                        (Int16(y * -32768) >> 8)
+                    }
+
+                let normalizedX = UInt8(xValue + 128)
+                let normalizedY = UInt8(yValue + 128)
+
+                try! emulator?.setRightThumbstick(normalizedX, normalizedY)
+            }
+
+            controller.leftTrigger.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.l2, pressed)
+
+            }
+
+            controller.rightTrigger.pressedChangedHandler = { (button, value, pressed) in
+                updatePS1Input(.r2, pressed)
+            }
+        }
+    }
+
+    private func updatePS1Input(_ mapping: ButtonMapping, _ pressed: Bool) {
+        try! emulator?.updatePS1Input(mapping, pressed)
     }
 
     private func addControllerEventListeners(_ controller: GCController) {
@@ -378,12 +565,16 @@ struct GameView: View {
                 if user != nil {
                     if let url = gameUrl {
                         loading = true
-                        if let saveData = await self.cloudService!.getFile(fileName: BackupFile.getSaveName(gameUrl: url), saveType: .nds) {
+                        if let saveData = await self.cloudService!.getFile(
+                            fileName: BackupFile.getSaveName(gameUrl: url), gameType: .nds)
+                        {
                             let ptr = BackupFile.getPointer(saveData)
-                            try! emulator?.setBackup(entries[0].saveType, entries[0].ramCapacity, ptr)
+                            try! emulator?.setBackup(
+                                entries[0].saveType, entries[0].ramCapacity, ptr)
                         } else {
                             let ptr = BackupFile.getPointer(Data())
-                            try! emulator?.setBackup(entries[0].saveType, entries[0].ramCapacity, ptr)
+                            try! emulator?.setBackup(
+                                entries[0].saveType, entries[0].ramCapacity, ptr)
                         }
 
                         loading = false
@@ -391,10 +582,12 @@ struct GameView: View {
                 } else {
                     var isStale = false
                     do {
-                        let url = try URL(resolvingBookmarkData: game.bookmark, bookmarkDataIsStale: &isStale)
+                        let url = try URL(
+                            resolvingBookmarkData: game.bookmark, bookmarkDataIsStale: &isStale)
                         backupFile = BackupFile(entry: entries[0], gameUrl: url)
                         if let data = backupFile!.createBackupFile() {
-                            try! emulator?.setBackup(entries[0].saveType, entries[0].ramCapacity, data)
+                            try! emulator?.setBackup(
+                                entries[0].saveType, entries[0].ramCapacity, data)
                         }
                     } catch {
                         print(error)
@@ -404,14 +597,17 @@ struct GameView: View {
         }
     }
 
-    private func loadGbSave(saveType: SaveType) async {
+    private func loadGbSave() async {
         if let emu = emulator, let gameUrl = gameUrl {
             loading = true
-            if let saveData = await self.cloudService?.getFile(fileName: BackupFile.getSaveName(gameUrl: gameUrl), saveType: saveType) {
+            if let saveData = await self.cloudService?.getFile(
+                fileName: BackupFile.getSaveName(gameUrl: gameUrl), gameType: game.type)
+            {
                 let ptr = BackupFile.getPointer(saveData)
                 try! emu.loadSave(ptr)
             } else {
-                gbBackupFile = GBBackupFile(gameUrl: gameUrl, backupSize: Int(emu.backupLength()))
+                gbBackupFile = GBBackupFile(
+                    gameUrl: gameUrl, backupSize: Int(try! emu.backupLength()))
 
                 if let ptr = gbBackupFile!.createBackupFile() {
                     try! emu.loadSave(ptr)
@@ -423,10 +619,30 @@ struct GameView: View {
         }
     }
 
+    private func loadPS1Save() async {
+        if let emu = emulator, let memoryCard = memoryCard {
+            loading = true
+            if let saveData = await cloudService?.getFile(fileName: memoryCard, gameType: .ps1) {
+                let ptr = BackupFile.getPointer(saveData)
+                try! emu.loadSave(ptr)
+            } else {
+                ps1BackupFile = PS1BackupFile(memoryCard)
+
+                if let data = ps1BackupFile!.createBackupFile() {
+                    try! emu.loadSave(data)
+                }
+            }
+
+            loading = false
+        }
+    }
+
     private func updateRtc() async {
         if let cloudService = cloudService, let emu = emulator {
             let json = try! emu.fetchRtc()
-            await cloudService.uploadFile(fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), data: json.data(using: .utf8)!, saveType: .gbc)
+            await cloudService.uploadFile(
+                fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!),
+                data: json.data(using: .utf8)!, gameType: .gbc)
         } else {
             if let gbBackupFile = gbBackupFile {
                 gbBackupFile.saveRtc(try! emulator!.fetchRtc())
@@ -435,10 +651,13 @@ struct GameView: View {
     }
 
     private func run() async {
-        let romArr: [UInt8] = Array(romData!)
         var romPtr: UnsafeBufferPointer<UInt8>? = nil
-        romArr.withUnsafeBufferPointer() { ptr in
-            romPtr = ptr
+        if game.type != .ps1 {
+            let romArr = Array(romData!)
+
+            romArr.withUnsafeBufferPointer { ptr in
+                romPtr = ptr
+            }
         }
 
         if emulator == nil {
@@ -446,36 +665,37 @@ struct GameView: View {
             case .nds:
                 let bios7Arr: [UInt8] = Array(bios7Data!)
                 let bios9Arr: [UInt8] = Array(bios9Data!)
-                let firmwareArr: [UInt8] = if let firmware = firmwareData {
-                    Array(firmware)
-                } else {
-                    []
-                }
+                let firmwareArr: [UInt8] =
+                    if let firmware = firmwareData {
+                        Array(firmware)
+                    } else {
+                        []
+                    }
 
                 var bios7Ptr: UnsafeBufferPointer<UInt8>? = nil
                 var bios9Ptr: UnsafeBufferPointer<UInt8>? = nil
                 var firmwarePtr: UnsafeBufferPointer<UInt8>? = nil
 
-
-                bios7Arr.withUnsafeBufferPointer() { ptr in
+                bios7Arr.withUnsafeBufferPointer { ptr in
                     bios7Ptr = ptr
                 }
 
-                bios9Arr.withUnsafeBufferPointer() { ptr in
+                bios9Arr.withUnsafeBufferPointer { ptr in
                     bios9Ptr = ptr
                 }
 
-                firmwareArr.withUnsafeBufferPointer() { ptr in
+                firmwareArr.withUnsafeBufferPointer { ptr in
                     firmwarePtr = ptr
                 }
 
-
-                emulator = DSEmulatorWrapper(emu: MobileEmulator(
-                    bios7Ptr!,
-                    bios9Ptr!,
-                    firmwarePtr!,
-                    romPtr!
-                ))
+                emulator = DSEmulatorWrapper(
+                    emu: MobileEmulator(
+                        bios7Ptr!,
+                        bios9Ptr!,
+                        firmwarePtr!,
+                        romPtr!
+                    )
+                )
             case .gba:
                 let biosArr = Array(gbaBiosData!)
                 var biosPtr: UnsafeBufferPointer<UInt8>!
@@ -493,6 +713,22 @@ struct GameView: View {
                     emulator = GBCEmulatorWrapper(emu: GBCMobileEmulator())
 
                     try! emulator!.load(romPtr)
+                }
+            case .ps1:
+                ps1View = PS1UIView(frame: .zero)
+
+                emulator = PS1EmulatorWrapper(layer: ps1View!.metalLayer)
+
+                if let url = gameUrl, let biosPS1Data = biosPS1Data {
+                    let biosArr = Array(biosPS1Data)
+                    var biosPtr: UnsafeBufferPointer<UInt8>!
+
+                    biosArr.withUnsafeBufferPointer { ptr in
+                        biosPtr = ptr
+                    }
+
+                    try! emulator!.loadBios(biosPtr)
+                    try! emulator!.loadPath(path: url.path)
                 }
             }
 
@@ -512,7 +748,9 @@ struct GameView: View {
                 biosData: gbaBiosData,
                 bios7Data: bios7Data,
                 bios9Data: bios9Data,
-                romData: romData!,
+                biosPS1Data: biosPS1Data,
+                gameUrl: gameUrl,
+                romData: romData,
                 firmwareData: firmwareData
             )
         }
@@ -520,24 +758,21 @@ struct GameView: View {
         if let game = game {
             switch game.type {
             case .nds: await loadNdsSave(game as! Game)
-            case .gba: await loadGbSave(saveType: .gba)
+            case .gba: await loadGbSave()
             case .gbc:
-                await loadGbSave(saveType: .gbc)
+                await loadGbSave()
                 if emulator!.hasRtc() {
                     loading = true
                     await loadRtc()
                     loading = false
                 }
+            case .ps1: await loadPS1Save()
             }
             isRunning = true
 
             audioManager = AudioManager()
 
-            if game.type == .nds {
-                audioManager!.startMicrophoneAndAudio()
-            } else {
-                audioManager!.startAudio()
-            }
+            audioManager?.startAudio(withMicrophone: game.type == .nds)
 
             if !isSoundOn {
                 audioManager?.muteAudio()
@@ -564,7 +799,9 @@ struct GameView: View {
 
     private func loadRtc() async {
         if let cloudService = cloudService {
-            if let data = await cloudService.getFile(fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), saveType: .gbc) {
+            if let data = await cloudService.getFile(
+                fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!), gameType: .gbc)
+            {
                 if let json = String(data: data, encoding: .utf8) {
                     try! emulator!.loadRtc(json)
                 }
@@ -574,7 +811,7 @@ struct GameView: View {
                 await cloudService.uploadFile(
                     fileName: GBBackupFile.getRtcName(gameUrl: gameUrl!),
                     data: json.data(using: .utf8)!,
-                    saveType: .gbc
+                    gameType: .gbc
                 )
             }
         } else {
@@ -608,7 +845,9 @@ struct GameView: View {
                             let audioBufferLength = try! emu.audioBufferLength()
                             let audioBufferPtr = try! emu.audioBufferPtr()
 
-                            let audioSamples = Array(UnsafeBufferPointer(start: audioBufferPtr, count: Int(audioBufferLength)))
+                            let audioSamples = Array(
+                                UnsafeBufferPointer(
+                                    start: audioBufferPtr, count: Int(audioBufferLength)))
 
                             self.audioManager?.updateBuffer(samples: audioSamples)
                         case .gba, .gbc:
@@ -616,11 +855,18 @@ struct GameView: View {
                                 let audioBufferPtr = try! emu.audioBufferPtr()
                                 let audioBufferLength = try! emu.audioBufferLength()
 
-                                let audioSamples = Array(UnsafeBufferPointer(start: audioBufferPtr, count: Int(audioBufferLength)))
+                                let audioSamples = Array(
+                                    UnsafeBufferPointer(
+                                        start: audioBufferPtr, count: Int(audioBufferLength)))
 
                                 audioManager?.updateBuffer(samples: audioSamples)
                             }
                             break
+                        case .ps1:
+                            let samples = try! Array(emu.drainSamples()).map({ Float($0) / 32768.0 }
+                            )
+
+                            audioManager?.updateBuffer(samples: samples)
                         }
                     }
 
@@ -632,14 +878,17 @@ struct GameView: View {
                         }
                     }
 
-
                     switch game.type {
                     case .nds:
                         let aPixels = try! emu.getEngineAPicturePointer()
                         let bPixels = try! emu.getEngineBPicturePointer()
 
-                        let aBuffer = Array(UnsafeBufferPointer(start: aPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
-                        let bBuffer = Array(UnsafeBufferPointer(start: bPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
+                        let aBuffer = Array(
+                            UnsafeBufferPointer(
+                                start: aPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
+                        let bBuffer = Array(
+                            UnsafeBufferPointer(
+                                start: bPixels, count: NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4))
 
                         if emu.isTopA() {
                             renderingData.framebuffer = aBuffer
@@ -650,9 +899,11 @@ struct GameView: View {
                         }
                     case .gba:
                         let ptr = try! emu.getPicturePtr()
-                        let arr = Array(UnsafeBufferPointer(start: ptr,  count: GBA_SCREEN_HEIGHT * GBA_SCREEN_WIDTH * 4))
+                        let arr = Array(
+                            UnsafeBufferPointer(
+                                start: ptr, count: GBA_SCREEN_HEIGHT * GBA_SCREEN_WIDTH * 4))
 
-                        var arrCopy:  [UInt8] = []
+                        var arrCopy: [UInt8] = []
 
                         // cloning array because metal doesn't like the pointer above for some reason
                         for el in arr {
@@ -670,7 +921,9 @@ struct GameView: View {
 
                         let ptr = try! emu.getPicturePtr()
 
-                        let arr = Array(UnsafeBufferPointer(start: ptr, count: GBC_SCREEN_WIDTH * GBC_SCREEN_HEIGHT * 4))
+                        let arr = Array(
+                            UnsafeBufferPointer(
+                                start: ptr, count: GBC_SCREEN_WIDTH * GBC_SCREEN_HEIGHT * 4))
 
                         var arrCopy: [UInt8] = []
 
@@ -680,6 +933,7 @@ struct GameView: View {
                         }
 
                         renderingData.framebuffer = arrCopy
+                    case .ps1: break  // no need to render a frame for PS1; this is handled automatically by metal
                     }
 
                     checkSaves()
@@ -705,25 +959,33 @@ struct GameView: View {
         }
     }
 
-    func resumeGame() {
+    func resumeGame() async {
         emulator?.setPaused(false)
         if audioManager == nil {
             audioManager = AudioManager()
         }
 
-        if !audioManager!.audioNode.isPlaying {
-            if game.type == .nds {
-                audioManager!.startMicrophoneAndAudio()
-            } else {
-                audioManager!.startAudio()
-            }
-        }
+        audioManager?.startAudio(withMicrophone: game.type == .nds)
 
-        if isSoundOn {
-            audioManager?.resumeAudio()
+        if !isSoundOn {
+            audioManager?.muteAudio()
         }
 
         isPaused = false
+
+        if game.type == .ps1 {
+            if ps1View == nil {
+                ps1View = PS1UIView(frame: .zero)
+
+                (emulator as! PS1EmulatorWrapper?)?.layer = ps1View!.metalLayer
+
+                try! emulator?.updateLayer()
+            }
+            if fromState {
+                await loadPS1Save()
+                fromState = false
+            }
+        }
 
         workItem = DispatchWorkItem {
             mainGameLoop()
@@ -736,7 +998,9 @@ struct GameView: View {
             biosData: gbaBiosData,
             bios7Data: bios7Data,
             bios9Data: bios9Data,
-            romData: romData!,
+            biosPS1Data: biosPS1Data,
+            gameUrl: gameUrl,
+            romData: romData,
             firmwareData: firmwareData
         )
 
@@ -752,7 +1016,7 @@ struct GameView: View {
             }
             if !loading {
                 VStack(spacing: 0) {
-                    if orientationInfo.orientation == .portrait {
+                    if windowScene?.interfaceOrientation.isPortrait ?? false {
                         Spacer()
                     }
                     switch game.type {
@@ -789,37 +1053,35 @@ struct GameView: View {
                             )
                         }
                     case .gba:
-                        VStack {
-                            GBScreenViewWrapper(
+                        GBScreenViewWrapper(
+                            gameType: .gba,
+                            gameController: $gameController,
+                            image: $image,
+                            emulator: $emulator,
+                            buttonStarted: $buttonStarted,
+                            audioManager: $audioManager,
+                            isSoundOn: $isSoundOn,
+                            isHoldButtonsPresented: $isHoldButtonsPresented,
+                            heldButtons: $heldButtons,
+                            themeColor: $themeColor,
+                            renderingData: renderingData
+                        )
+                        .padding(.top, screenPadding)
+                        if gameController?.controller?.extendedGamepad == nil {
+                            GBTouchControlsView(
                                 gameType: .gba,
-                                gameController: $gameController,
-                                image: $image,
                                 emulator: $emulator,
-                                buttonStarted: $buttonStarted,
                                 audioManager: $audioManager,
-                                isSoundOn: $isSoundOn,
+                                workItem: $workItem,
+                                isRunning: $isRunning,
+                                buttonStarted: $buttonStarted,
+                                gameName: $gameName,
+                                isMenuPresented: $isMenuPresented,
                                 isHoldButtonsPresented: $isHoldButtonsPresented,
                                 heldButtons: $heldButtons,
-                                themeColor: $themeColor,
-                                renderingData: renderingData
+                                isPaused: $isPaused,
+                                shouldGoHome: $shouldGoHome
                             )
-                            .padding(.top, screenPadding)
-                            if gameController?.controller?.extendedGamepad == nil {
-                                GBTouchControlsView(
-                                    gameType: .gba,
-                                    emulator: $emulator,
-                                    audioManager: $audioManager,
-                                    workItem: $workItem,
-                                    isRunning: $isRunning,
-                                    buttonStarted: $buttonStarted,
-                                    gameName: $gameName,
-                                    isMenuPresented: $isMenuPresented,
-                                    isHoldButtonsPresented: $isHoldButtonsPresented,
-                                    heldButtons: $heldButtons,
-                                    isPaused: $isPaused,
-                                    shouldGoHome: $shouldGoHome
-                                )
-                            }
                         }
                     case .gbc:
                         GBScreenViewWrapper(
@@ -852,7 +1114,20 @@ struct GameView: View {
                                 shouldGoHome: $shouldGoHome
                             )
                         }
+                    case .ps1:
+                        if let ps1View = ps1View {
+                            PS1ViewWrapper(
+                                gameController: $gameController,
+                                ps1View: ps1View
+                            )
+                            Spacer()
+                            Spacer()
+                        }
                     }
+                }
+                .onLongPressGesture {
+                    emulator?.setPaused(true)
+                    isMenuPresented = true
                 }
             } else {
                 VStack {
@@ -878,6 +1153,8 @@ struct GameView: View {
                     biosData: $gbaBiosData,
                     bios7Data: $bios7Data,
                     bios9Data: $bios9Data,
+                    biosPS1Data: $biosPS1Data,
+                    gameUrl: $gameUrl,
                     firmwareData: $firmwareData,
                     romData: $romData,
                     shouldGoHome: $shouldGoHome,
@@ -892,14 +1169,19 @@ struct GameView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
+
             Task {
                 if !isRunning {
-                    gameController = GameController() { controller in
-                        addControllerEventListeners(controller)
+                    gameController = GameController { controller in
+                        if game.type == .ps1 {
+                            addPS1ControllerEventListeners(controller)
+                        } else {
+                            addControllerEventListeners(controller)
+                        }
                     }
                     await run()
                 } else {
-                   resumeGame()
+                    await resumeGame()
                 }
             }
         }
@@ -915,7 +1197,9 @@ struct GameView: View {
             switch scenePhase {
             case .active:
                 if isPaused {
-                    resumeGame()
+                    Task {
+                        await resumeGame()
+                    }
                 }
                 break
             case .inactive:

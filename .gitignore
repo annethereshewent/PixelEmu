@@ -1,2 +1,5 @@
 
 Pods/
+.swift-format
+shaders/Shaders.metal
+shaders/ShadersFb.metal
